@@ -1,0 +1,59 @@
+# Cursus de l'entraîneur (§3.9) : ordre d'étude imposé, cinq niveaux. Déblocage d'un niveau à ≥ 90 % de bonnes réponses
+# ET EV perdue moyenne < 0,2 BB sur 200 questions entrelacées (les séances sont construites entrelacées par
+# core/trainer/scheduler.py). Poker Sciences : le préflop vaut ≈ 70 % de l'EV disponible jusqu'à 5 € [COACH/MARKETING].
+version: 1
+date: 2026-10-23
+label: "[COACH] cursus de l'entraîneur (cahier des charges §3.9, §7.4)"
+source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.9 (cursus), §7.4 (entraîneur), §3.7 (solveurs : drills espacés, entrelacés, notés en EV perdue)"
+unlock:
+  min_accuracy: 0.90          # ≥ 90 % de bonnes réponses
+  max_ev_lost_bb: 0.20        # ET EV perdue moyenne < 0,2 BB par question
+  window_questions: 200       # sur les 200 dernières questions du niveau
+  interleaved: true           # les séances sont entrelacées (jamais > 3 items consécutifs du même nœud)
+session:
+  minutes: 15
+  decisions: 30               # 15 min ≈ 30 décisions
+  hands_per_day: [50, 100]    # 50–100 mains par jour conseillées
+  theme_share: 0.40           # ≈ 40 % des items sur le thème de la semaine
+  pressure: {spots: [2, 4], seconds_each: 8}
+levels:
+  - level: 1
+    key: preflop_auto
+    name: "Préflop automatique"
+    description: "Tapis/jeter tête-à-tête et au bouton, ouvertures, call face à tapis (grilles Nash et R3), transitions de niveau, tapis inégaux."
+    item_categories: [preflop_auto]
+    item_sources: [preflop, mistake]
+    drill_kinds: [hu_push, hu_call, btn_push, btn_open, call_vs_shove_sb3, call_vs_shove_bb3, call_vs_shove_hu_r3, unequal_stacks, transition]
+    prerequisites: []
+  - level: 2
+    key: hu_preflop
+    name: "Tête-à-tête préflop"
+    description: "Limp / min-raise / iso / 3-bet par profondeur (§3.3) : ligne limp-jam à 8–10 BB, iso 3 BB / tapis face au limp, défense de la grosse blinde."
+    item_categories: [hu_preflop]
+    item_sources: [preflop, mistake]
+    drill_kinds: [iso_vs_limp]
+    prerequisites: [preflop_auto]
+  - level: 3
+    key: hu_postflop
+    name: "Tête-à-tête postflop"
+    description: "Pots limpés puis pots relancés, menu de tailles (⅓ / ⅔ / pot / tapis), SPR, règles R1–R2–R7 (§3.4)."
+    item_categories: [hu_postflop]
+    item_sources: [mistake, manual]
+    drill_kinds: []
+    prerequisites: [hu_preflop]
+  - level: 4
+    key: bvb_3way
+    name: "Blinde contre blinde à 3 et pots à 3"
+    description: "SB quand le bouton couche (limp / relance 3 BB / tapis), BB face au min-raise du bouton, pots à trois joueurs (modificateur 3-way)."
+    item_categories: [bvb_3way]
+    item_sources: [mistake, manual]
+    drill_kinds: []
+    prerequisites: [hu_postflop]
+  - level: 5
+    key: exploit
+    name: "Exploitation"
+    description: "Typage de l'adversaire (6.9), couche récréatif puis couche reg (3.8) ; drills population (fréquences mesurées avec effectif)."
+    item_categories: [exploit]
+    item_sources: [population, mistake, manual]
+    drill_kinds: [population]
+    prerequisites: [bvb_3way]
