@@ -25,6 +25,8 @@ FAMILIES_FR = {
     "multitable": "effet du nombre de tables",
     "late_session": "fin de séance / après minuit",
     "mistyped_villain": "adversaire mal typé",
+    "preflop_overfold": "préflop : main jetée alors qu'elle est dans la zone à jouer",
+    "preflop_too_wide": "préflop : main jouée hors de la zone cible",
     "preflop_other": "autre erreur préflop",
     "postflop_other": "autre erreur postflop",
 }

@@ -213,3 +213,11 @@ sont prises « au plus raisonnable » et consignées ici.
   jour est déjà < −20 € ; « pas fatigué » et « pause au premier signe de tilt » déclarées non mesurables.
 - Palier 3 (5 € à 2 tables → 3–4 tables) : critère repris des paliers 1–2 (la spec n'en donnait pas) ; réglable.
 - `ci_half_width(10 000, 430)` = 8,4 (le ±9 de la spec suppose σ ≥ 445).
+- **Zones préflop (décision du 23/10 au soir)** : pour les ouvertures, la défense face à un min-raise et face à un limp,
+  le verdict s'appuie sur les **fréquences cibles du solveur** (3.2–3.3) : la main est située par son rang (part des
+  combos meilleurs, `knowledge/preflop_rank_169.json`) et comparée à la part de mains que la référence joue (± 5 points :
+  « jouer » / « jeter » / « limite »). Jeter une main de la zone à jouer = manque à gagner (`preflop_overfold`) ; jouer
+  une main hors zone = erreur (`preflop_too_wide`). Le modèle d'EV d'ouverture (réalisation postflop approchée) reste
+  affiché mais ne juge plus seul un fold : il produisait des « manques » sur presque tous les folds de la SB.
+- API : `sublabels` et `evidence_json` des étiquettes sont lus comme du JSON (liste de preuves) ; `trend_4w` vaut `null`
+  sans période précédente.

@@ -73,7 +73,7 @@ def leak_table(conn: sqlite3.Connection, stake: Optional[float] = None, since_is
         d["chips_per_100"] = round(-100 * d["chips"] / games, 1)
         d["freq_per_100"] = round(100 * d["n"] / games, 1)
         d["examples"] = sorted(d["examples"], key=lambda e: -e["delta_ev_bb"])[:examples]
-        d["trend_4w"] = round(-100 * (d["recent_chips"] - d["prev_chips"]) / games, 1)
+        d["trend_4w"] = round(-100 * (d["recent_chips"] - d["prev_chips"]) / games, 1) if d["prev_n"] > 0 else None
         d["chips"] = round(d["chips"], 1)
         d["bb"] = round(d["bb"], 1)
         d["cost_actual_chips"] = round(d["cost_actual_chips"], 1)

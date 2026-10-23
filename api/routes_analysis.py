@@ -22,14 +22,22 @@ def _evidence(raw):
     except Exception:
         return []
     if isinstance(ev, dict):
-        out = []
-        for k, v in ev.items():
-            if isinstance(v, list):
-                out += [{"marker": k, **(x if isinstance(x, dict) else {"detail": x})} for x in v[:2]]
-            else:
-                out.append({"marker": k, "detail": v})
-        return out[:6]
-    return list(ev)[:6]
+        inner = ev.get("evidence")
+        if isinstance(inner, list):
+            return inner[:8]
+        return []
+    return list(ev)[:8]
+
+
+def _sublabels(raw) -> list:
+    if not raw:
+        return []
+    if isinstance(raw, str) and raw.strip().startswith("["):
+        try:
+            return [str(x) for x in json.loads(raw)]
+        except Exception:
+            pass
+    return [x.strip().strip('"') for x in str(raw).split(",") if x.strip()]
 
 
 @router.get("/hands/{hand_id}/decisions")
@@ -59,7 +67,7 @@ def hand_decisions(hand_id: str):
         if spots:
             tid = spots[0]["tournament_id"]
             for r in conn.execute("SELECT player, label, sublabels, confidence, evidence_json FROM villain_labels WHERE tournament_id = ?", (tid,)):
-                labels[r["player"]] = {"label": r["label"], "sublabels": (r["sublabels"] or "").split(",") if r["sublabels"] else [],
+                labels[r["player"]] = {"label": r["label"], "sublabels": _sublabels(r["sublabels"]),
                                        "confidence": r["confidence"], "evidence": _evidence(r["evidence_json"])}
         return {"hand_id": hand_id, "spots": out, "villain_labels": labels}
 

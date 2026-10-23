@@ -18,6 +18,7 @@ from core import KNOWLEDGE_DIR
 from core.decision import nash_adapter as nash
 from core.decision.ev import Option, ev_bet, ev_call, ev_check, folds_needed, required_equity
 from core.decision.families import family_for
+from core.decision.preflop_targets import ZONE_FR, hand_percentile, play_target, zone_for
 from core.decision.ranges import (CLASS_ORDER, STRONG, dist_from_counts, equity_vs_dist_relative as equity_vs_class_dist,
                                   equity_vs_combos, equity_vs_freqs, range_pct, strong_part, top_fraction_of_dist, top_pct_range)
 from core.decision.rules import evaluate_rules, guardrail_for
@@ -196,8 +197,42 @@ class Engine:
                 and not g and {verdict.taken, verdict.best_option} <= {"minraise", "shove"} and verdict.delta_ev < 1.5):
             verdict.verdict = "borderline"
             verdict.notes.append("relance 2 BB et tapis : deux lignes standard, écart du modèle < 1,5 BB")
+        # préflop : ouverture / défense face à un min-raise ou un limp → zone solveur (jouer / jeter / limite)
+        tgt = play_target(spot.street, spot.facing, bool(spot.heads_up), spot.hero_position, spot.players_in_hand, spot.eff_stack_bb) \
+            if spot.street == "preflop" and spot.facing in ("nothing", "minraise", "limp") and spot.hero_hand_class else None
+        if tgt and not g:
+            hp = hand_percentile(spot.hero_hand_class)
+            z = zone_for(hp, tgt["target"])
+            slots.update({"target_pct": tgt["target"], "hand_pct": hp, "zone_fr": ZONE_FR[z], "target_source": tgt["source"]})
+            passive = verdict.taken in ("fold",) or (spot.facing == "limp" and verdict.taken == "check")
+            if passive and z == "play":
+                if verdict.verdict not in ("mistake",):
+                    verdict.verdict = "missed_value"
+                verdict.delta_ev = max(verdict.delta_ev, 0.5)
+                verdict.best_option = tgt["lines"][0] if verdict.best_option in ("fold", "check") else verdict.best_option
+                verdict.notes.append(f"zone solveur : {spot.hero_hand_class} est dans les {hp:.0%} meilleures mains, la référence en joue {tgt['target']:.0%} ({tgt['source']})")
+            elif passive and z == "fold":
+                verdict.verdict = "good"
+                verdict.delta_ev = 0.0
+                verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est hors des {tgt['target']:.0%} joués → jeter est la référence")
+            elif not passive and z == "fold":
+                verdict.verdict = "mistake"
+                verdict.delta_ev = max(verdict.delta_ev, 0.5)
+                verdict.best_option = "fold" if spot.facing != "limp" else "check"
+                verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est hors des {tgt['target']:.0%} que la référence joue ({tgt['source']})")
+            elif z == "edge":
+                if verdict.verdict in ("mistake", "missed_value"):
+                    verdict.verdict = "borderline"
+                verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est à la limite des {tgt['target']:.0%} joués")
+            else:  # jouée dans la zone : les lignes standard entre elles ne sont pas des erreurs sous 1,5 BB
+                if verdict.verdict in ("mistake", "missed_value") and verdict.taken != "fold" and verdict.delta_ev < 1.5:
+                    verdict.verdict = "borderline"
+                    verdict.notes.append("lignes standard : écart du modèle < 1,5 BB")
         verdict.cost_vs_actual = self._cost_vs_actual(spot, hand, options, verdict)
         fam = family_for(spot, verdict.verdict, verdict.taken, verdict.best_option, g.rule_id if g else None, vt)
+        if tgt and not g and verdict.verdict in ("mistake", "missed_value") and fam in ("preflop_other", None, "sb_hu_overfold_push", "bb_hu_no_iso"):
+            if fam not in ("sb_hu_overfold_push", "bb_hu_no_iso"):
+                fam = "preflop_overfold" if verdict.verdict == "missed_value" else "preflop_too_wide"
         verdict.leak_family = fam
         slots.update({"villain_type": vt, "evidence_fr": evidence_fr, "verdict": verdict.verdict, "delta_ev": verdict.delta_ev,
                       "cost_vs_actual": verdict.cost_vs_actual, "n_pop": n_pop or None, "ev_table": [o.as_dict() for o in options],

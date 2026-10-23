@@ -4,5 +4,6 @@
 {% if equity_if_called %}Équité si payé ≈ {{ equity_if_called|pct }}.{% endif %}
 {% if limp_option_ev is defined %}Le limp/jam du solveur est aussi évalué : {{ limp_option_ev|bb }}.{% endif %}
 {% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
+{% if target_pct is defined %}Référence : jouer ≈ {{ target_pct|pct }} des mains ici ({{ target_source }}) ; {{ hero_hand_class }} est dans les {{ hand_pct|pct }} meilleures → {{ zone_fr }}.{% endif %}
 {% include "_ev_table.j2" %}
 {% include "_hypothesis.j2" %}

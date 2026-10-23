@@ -119,8 +119,8 @@ def cmd_weekly(args) -> int:
     if args.json:
         print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
     else:
-        for line in rep.get("lines", []) or [json.dumps(rep, ensure_ascii=False, default=str)[:4000]]:
-            print(line)
+        from core.coach.weekly import format_weekly
+        print(format_weekly(rep))
     return 0
 
 
@@ -130,7 +130,8 @@ def cmd_leaks(args) -> int:
     t = leak_table(conn, stake=args.stake, since_iso=parse_date(args.since).isoformat() if args.since else None)
     print(f"=== Fuites sur {t['games']} parties (jetons par 100 parties, contre la population) ===")
     for d in t["leaks"][:15]:
-        print(f"{d['chips_per_100']:+8.1f}  n = {d['n']:4d}  ({d['freq_per_100']:.1f}/100)  tendance 4 sem. {d['trend_4w']:+.1f}  {d['label']}")
+        trend = f"{d['trend_4w']:+.1f}" if d.get("trend_4w") is not None else "—"
+        print(f"{d['chips_per_100']:+8.1f}  n = {d['n']:4d}  ({d['freq_per_100']:.1f}/100)  tendance 4 sem. {trend}  {d['label']}")
     th = choose_theme(conn, stake=args.stake)
     print(f"Thème de la semaine : {th.get('label')} — {th.get('reason')}")
     return 0

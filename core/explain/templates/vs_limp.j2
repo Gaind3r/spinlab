@@ -3,5 +3,6 @@
 {% if fold_to_shove is defined %}Face à un tapis sur son limp, il jette {{ fold_to_shove|pct }}{% if fold_to_shove_n %} (n = {{ fold_to_shove_n }}){% endif %}.{% endif %}
 {% if iso_size_bb %}Taille d'iso de référence : {{ iso_size_bb|num }} BB{% if iso_source %} ({{ iso_source }}){% endif %}.{% endif %}
 {% if both_good %}Les deux lignes ({{ both_good }}) sont à moins de 0,3 BB : les deux sont bonnes.{% endif %}
+{% if target_pct is defined %}Référence : jouer ≈ {{ target_pct|pct }} des mains ici ({{ target_source }}) ; {{ hero_hand_class }} est dans les {{ hand_pct|pct }} meilleures → {{ zone_fr }}.{% endif %}
 {% include "_ev_table.j2" %}
 {% include "_hypothesis.j2" %}
