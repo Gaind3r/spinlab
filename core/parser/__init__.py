@@ -6,5 +6,6 @@ from .winamax import (  # noqa: F401
     parse_summary_text,
     load_directory,
     load_source,
+    load_exclusions,
     apply_conventions,
 )

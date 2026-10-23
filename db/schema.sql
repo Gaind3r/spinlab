@@ -51,6 +51,14 @@ CREATE TABLE IF NOT EXISTS hands (
   winners TEXT,
   went_to_showdown INTEGER NOT NULL DEFAULT 0,
   allin INTEGER NOT NULL DEFAULT 0,
+  hero_decile INTEGER,                      -- tranche de 10 % de la main reçue (1 = meilleures)
+  zone TEXT,                                -- HU préflop / 3J préflop / HU postflop / 3J postflop / limpé
+  position_zone TEXT,                       -- BTN / SB HU / BB HU / SB 3J / BB 3J
+  luck_last_action REAL NOT NULL DEFAULT 0, -- jetons de chance des tapis, méthode last_action
+  luck_hero_called REAL NOT NULL DEFAULT 0, -- idem, méthode hero_called
+  allin_street TEXT,
+  allin_equity REAL,
+  allin_won REAL,
   luck_json TEXT                            -- détail des couches à tapis (CEV)
 );
 CREATE INDEX IF NOT EXISTS idx_hands_tournament ON hands(tournament_id, idx);
@@ -82,6 +90,7 @@ CREATE TABLE IF NOT EXISTS actions (
   pot_before INTEGER NOT NULL,
   to_call INTEGER NOT NULL,
   is_allin INTEGER NOT NULL DEFAULT 0,
+  stack_before INTEGER,
   PRIMARY KEY (hand_id, ord)
 );
 

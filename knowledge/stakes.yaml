@@ -27,39 +27,10 @@ tables:
       x100: 2000
       x1000: 100
       x500000: 1
-    # Tables 1 € / 5 € / 10 € (pourcentages publiés : x2 53,1 / 52,5 / 52,5 ; x3 33,2 / 33,3 / 33,3 ; x4 8,5 / 9 / 9 ; x20 0,10 / 0,15 / 0,15) ;
-    # le reste du pool (x5, x10, x100, x1000, x500000) complète pour une moyenne 2,79. Les fréquences fines non publiées
-    # sont reprises de la table 2 € : à remplacer si Winamax publie le détail.
-    "1":
-      x2: 5310000
-      x3: 3320000
-      x4: 850000
-      x5: 400000
-      x10: 100000
-      x20: 10000
-      x100: 2000
-      x1000: 100
-      x500000: 1
-    "5":
-      x2: 5250000
-      x3: 3330000
-      x4: 900000
-      x5: 400000
-      x10: 100000
-      x20: 15000
-      x100: 2000
-      x1000: 100
-      x500000: 1
-    "10":
-      x2: 5250000
-      x3: 3330000
-      x4: 900000
-      x5: 400000
-      x10: 100000
-      x20: 15000
-      x100: 2000
-      x1000: 100
-      x500000: 1
+    # Tables 1 € / 5 € / 10 € : Winamax publie x2 53,1 / 52,5 / 52,5 %, x3 33,2 / 33,3 / 33,3 %, x4 8,5 / 9 / 9 %,
+    # x20 0,10 / 0,15 / 0,15 % avec la même moyenne 2,79. Le détail fin (x5, x10, x100…) n'est pas publié : l'application
+    # applique la table 2 € à toutes les caves (écart < 1 point sur x2/x3, même moyenne). Pour une table par cave, ajouter
+    # une clé "1", "5", "10" ici avec les fréquences sur 10 M.
   legacy_2023:
     label: "[OFFICIEL ancien] ancienne table avec palier x50 (x2 ≈ 59 %), encore citée sur certains forums"
     date: 2023-01-01

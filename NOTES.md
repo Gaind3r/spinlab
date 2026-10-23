@@ -40,3 +40,61 @@ sont prises « au plus raisonnable » et consignées ici.
   14 322 mains). Tolérances retenues dans le test : ±1 partie, ±0,5 % de mains.
 
 **Reste** → M1.
+
+## M1 — parser + CEV + import incrémental (23/10/2026)
+
+**Fait**
+- `core/equity/engine.py` : énumération exacte flop/turn/river (maison, sur `eval7.evaluate`), Monte Carlo déterministe
+  préflop (graine dérivée des cartes : un recalcul complet redonne les mêmes chiffres), 2 ou 3 joueurs, équité contre une
+  range, cache disque `data/cache/equity_cache.sqlite`, matrice 169 × 169 (`knowledge/equity_169.json`, dérivée).
+- `core/luck/` : `stakes.py` (tables YAML → W moyen 2,790, vainqueur 2,774, 2e 0,0096, 3e 0,0064, points morts 37,6 /
+  38,0 / 40,7) ; `cev.py` (chance des tapis par couches de pot, deux méthodes `last_action` / `hero_called`) ;
+  `aggregate.py` (CEV par partie, victoires attendues, mérité `pool` / `winner` / `places`, chance des multiplicateurs
+  x2 vs x4+, chance des cartes reçues, chance des tapis en €, bootstrap 95 %, P(> +38), P(> +55), zones, positions,
+  repères 300…7 000 parties) ; `report.py` (tout cela depuis la base, pour une période / une cave).
+- `db/repository.py` : écriture tournois / mains / joueurs / actions, dédoublonnage par HandId, rechargement des `Hand`.
+- `core/adapt/pipeline.py` : `run_import` (parser → dédoublonner → stocker → chance par main → journal `imports` /
+  `adapt_log`) avec registre d'étapes pour les jalons suivants ; `core/adapt/watch.py` : surveillance du dossier,
+  **refus si une main ou un fichier a moins de 10 min** (séance en cours).
+- `cli/main.py` : `spinlab import | watch | bilan | validate | weekly | serve` ; `core/validate.py` : 58 contrôles V1–V7
+  (53 dans la tolérance, 5 écarts documentés ci-dessous, aucun échec non expliqué).
+- Tests : `test_cev.py`, `test_v12_import.py` (import ×2 = 0 doublon, zip = dossier, incrémental = complet, watcher),
+  `test_validate_full.py` (section 8 complète sur `data/raw`, marqué `fulldata`).
+
+**Décisions**
+- Rue de référence de la chance des tapis : `last_action` = rue de la dernière action volontaire de la main ;
+  `hero_called` = rue de la dernière action volontaire du héros. Elles ne diffèrent que dans les pots à 3 où l'action
+  continue après que le héros est à tapis (bilan 7 : 76,5 / 77,9 ; bilan 4 : 40,5 / 36,2 — conformes aux bilans).
+  L'équité est calculée contre les adversaires encore en jeu dont les cartes sont connues ; une couche dont l'adversaire
+  n'a pas montré n'est pas corrigée.
+- Attribution du ramassé par couche d'après les noms de pots Winamax (« main pot », « side pot k » ; la mise non payée
+  revient comme dernier side pot).
+- **Zones** = rue où le pot s'est décidé (dernière action volontaire) : un tapis préflop suivi d'un tirage reste
+  « préflop » ; « limpé » = pot vu au flop sans relance. Les cinq zones somment exactement au CEV (le bilan 8 sommait
+  à +67 pour un CEV de +81 : 14 jetons/partie n'y étaient pas affectés).
+- **Périodes des bilans 3 à 8** = tranches consécutives par nombre de parties (163 / 68 / 81 / 84 / 110 / 41) ; les
+  bornes « 01–02/10 » etc. n'étaient pas à minuit.
+- **Chance des cartes reçues** : moyenne des jetons (chance des tapis retirée) par (nombre de joueurs 2/3 × décile de
+  main sur 169 classes par équité contre main aléatoire), base = mains des parties strictement **avant** la période,
+  rétrécie vers la moyenne de la base avec un prior de **100 occasions** par case (sans rétrécissement, 20 cases sur
+  3 600 mains donnent ±10 jetons de bruit par case et des chances de cartes de +25 à +40/partie, incompatibles avec les
+  bilans). Résultat : +18,3/partie sur les 232 parties à 2 € (bilan 15b ≈ +19), +13,0 sur les 229 à 1 € depuis le
+  08/10 (bilan 8 : +19 → CEV corrigé +68,5 au lieu de +62).
+- **P(victoire) bornée [0, 1]** par défaut (spec) ; le bilan 8 (mode `pool`) ne la bornait pas : `clip_p=False`
+  reproduit ses mérités à 0,5 € près.
+- Tables de multiplicateurs : la table 2 € est appliquée à toutes les caves (détail fin des tables 1/5/10 € non publié,
+  même moyenne 2,79 annoncée).
+- Les contrôles « écart documenté » (`waived`) s'affichent `ÉCART` et ne font pas échouer `spinlab validate`.
+
+**Écarts avec la spec (chiffrés)**
+- V3 zone « HU postflop » : +19,0 contre +5 (±4) — voir « Zones » ci-dessus ; les 4 autres zones et les 5 positions sont
+  dans la tolérance.
+- V5 tapis gagnés : 622,5 contre 630 (±1) avec les pots partagés comptés ½ (639 si comptés 1) ; attendus 638,6 (cible 638
+  ±3 ✓) ; all-in 1 296 (cible 1 293).
+- V6 « jeu » (mérité sur CEV corrigé) : −35,1 € contre −36,9 € (±1) ; les autres composantes sont dans la tolérance
+  (victoires attendues 79,9 ; tapis +71,3 ; multiplicateurs −46,0 ; CEV corrigé −3,6 pour −7 ±4).
+- V6 bis (mode `pool`, non borné) : 4,89 / 13,39 / 18,68 € contre 5,39 / 13,85 / 18,67 (±0,30) : écart ≤ 0,50 €,
+  cohérent avec un CEV moyen inférieur de 0,5 jeton (dans le ±2 de V3).
+- V1 : 814 parties / 13 358 mains au lieu de 813 / 13 385 (voir M0).
+
+**Reste** : spots (sous-agent en cours), Nash (sous-agent en cours), puis M3.

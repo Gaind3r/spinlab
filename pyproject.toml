@@ -29,7 +29,7 @@ packages = { find = { include = ["core*", "api*", "cli*", "db*"] } }
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q"
+addopts = "-q -p no:warnings"
 markers = [
   "fulldata: tests qui demandent les historiques complets dans data/raw (sautés sinon)",
   "slow: tests longs (Nash, bootstrap)",
