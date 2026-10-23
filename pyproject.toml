@@ -1,0 +1,36 @@
+[project]
+name = "spinlab"
+version = "0.1.0"
+description = "SpinLab : analyse et entraînement pour l'Expresso Winamax (hors ligne, sans IA à l'exécution)."
+requires-python = ">=3.12"
+dependencies = [
+  "eval7==0.1.11",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "pyyaml>=6.0",
+  "jinja2>=3.1",
+  "numpy>=1.26",
+  "pydantic>=2.7",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[project.scripts]
+spinlab = "cli.main:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = { find = { include = ["core*", "api*", "cli*", "db*"] } }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = [
+  "fulldata: tests qui demandent les historiques complets dans data/raw (sautés sinon)",
+  "slow: tests longs (Nash, bootstrap)",
+]

@@ -1,0 +1,277 @@
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 1 - HandId: #5182353516978503681-1-1792599910 - Holdem no limit (10/20) - 2026/10/21 16:25:10 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #2 is the button
+Seat 1: Villain1B (500)
+Seat 2: Villain1A (500)
+Seat 3: Hero (500)
+*** ANTE/BLINDS ***
+Hero posts small blind 10
+Villain1B posts big blind 20
+Dealt to Hero [Ts 3c]
+*** PRE-FLOP *** 
+Villain1A raises 20 to 40
+Hero folds
+Villain1B calls 20
+*** FLOP *** [7h 4d 6d]
+Villain1B checks
+Villain1A bets 40
+Villain1B calls 40
+*** TURN *** [7h 4d 6d][4h]
+Villain1B bets 20
+Villain1A raises 60 to 80
+Villain1B folds
+Villain1A collected 270 from pot
+*** SUMMARY ***
+Total pot 270 | No rake
+Board: [7h 4d 6d 4h]
+Seat 2: Villain1A (button) won 270
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 1 - HandId: #5182353516978503681-2-1792599938 - Holdem no limit (10/20) - 2026/10/21 16:25:38 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #3 is the button
+Seat 1: Villain1B (400)
+Seat 2: Villain1A (610)
+Seat 3: Hero (490)
+*** ANTE/BLINDS ***
+Villain1B posts small blind 10
+Villain1A posts big blind 20
+Dealt to Hero [4s 6s]
+*** PRE-FLOP *** 
+Hero folds
+Villain1B calls 10
+Villain1A checks
+*** FLOP *** [Kc Qc Ah]
+Villain1B checks
+Villain1A bets 20
+Villain1B folds
+Villain1A collected 60 from pot
+*** SUMMARY ***
+Total pot 60 | No rake
+Board: [Kc Qc Ah]
+Seat 2: Villain1A (big blind) won 60
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 1 - HandId: #5182353516978503681-3-1792599951 - Holdem no limit (10/20) - 2026/10/21 16:25:51 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #1 is the button
+Seat 1: Villain1B (380)
+Seat 2: Villain1A (630)
+Seat 3: Hero (490)
+*** ANTE/BLINDS ***
+Villain1A posts small blind 10
+Hero posts big blind 20
+Dealt to Hero [Ac 4h]
+*** PRE-FLOP *** 
+Villain1B folds
+Villain1A raises 30 to 50
+Hero calls 30
+*** FLOP *** [Jd Js 2c]
+Villain1A bets 35
+Hero folds
+Villain1A collected 135 from pot
+*** SUMMARY ***
+Total pot 135 | No rake
+Board: [Jd Js 2c]
+Seat 2: Villain1A (small blind) won 135
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 1 - HandId: #5182353516978503681-4-1792599964 - Holdem no limit (10/20) - 2026/10/21 16:26:04 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #2 is the button
+Seat 1: Villain1B (380)
+Seat 2: Villain1A (680)
+Seat 3: Hero (440)
+*** ANTE/BLINDS ***
+Hero posts small blind 10
+Villain1B posts big blind 20
+Dealt to Hero [5d Tc]
+*** PRE-FLOP *** 
+Villain1A raises 20 to 40
+Hero folds
+Villain1B calls 20
+*** FLOP *** [3d 6c 9h]
+Villain1B checks
+Villain1A bets 40
+Villain1B calls 40
+*** TURN *** [3d 6c 9h][Js]
+Villain1B checks
+Villain1A bets 80
+Villain1B calls 80
+*** RIVER *** [3d 6c 9h Js][4h]
+Villain1B bets 220 and is all-in
+Villain1A folds
+Villain1B collected 550 from pot
+*** SUMMARY ***
+Total pot 550 | No rake
+Board: [3d 6c 9h Js 4h]
+Seat 1: Villain1B (big blind) won 550
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 1 - HandId: #5182353516978503681-5-1792599990 - Holdem no limit (10/20) - 2026/10/21 16:26:30 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #3 is the button
+Seat 1: Villain1B (550)
+Seat 2: Villain1A (520)
+Seat 3: Hero (430)
+*** ANTE/BLINDS ***
+Villain1B posts small blind 10
+Villain1A posts big blind 20
+Dealt to Hero [5c 6c]
+*** PRE-FLOP *** 
+Hero folds
+Villain1B calls 10
+Villain1A checks
+*** FLOP *** [7h Ac 4s]
+Villain1B checks
+Villain1A checks
+*** TURN *** [7h Ac 4s][8h]
+Villain1B bets 20
+Villain1A calls 20
+*** RIVER *** [7h Ac 4s 8h][2d]
+Villain1B bets 20
+Villain1A calls 20
+*** SHOW DOWN ***
+Villain1A shows [Ts 4d] (One pair : 4)
+Villain1B shows [Jc 8s] (One pair : 8)
+Villain1B collected 120 from pot
+*** SUMMARY ***
+Total pot 120 | No rake
+Board: [7h Ac 4s 8h 2d]
+Seat 1: Villain1B (small blind) showed [Jc 8s] and won 120 with One pair : 8
+Seat 2: Villain1A (big blind) showed [Ts 4d] and lost with One pair : 4
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 2 - HandId: #5182353516978503681-6-1792600018 - Holdem no limit (15/30) - 2026/10/21 16:26:58 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #1 is the button
+Seat 1: Villain1B (610)
+Seat 2: Villain1A (460)
+Seat 3: Hero (430)
+*** ANTE/BLINDS ***
+Villain1A posts small blind 15
+Hero posts big blind 30
+Dealt to Hero [3c 9h]
+*** PRE-FLOP *** 
+Villain1B folds
+Villain1A calls 15
+Hero checks
+*** FLOP *** [9c 8s 4c]
+Villain1A checks
+Hero bets 30
+Villain1A calls 30
+*** TURN *** [9c 8s 4c][Tc]
+Villain1A checks
+Hero bets 30
+Villain1A calls 30
+*** RIVER *** [9c 8s 4c Tc][3h]
+Villain1A checks
+Hero bets 117
+Villain1A folds
+Hero collected 297 from pot
+*** SUMMARY ***
+Total pot 297 | No rake
+Board: [9c 8s 4c Tc 3h]
+Seat 3: Hero (big blind) won 297
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 2 - HandId: #5182353516978503681-7-1792600052 - Holdem no limit (15/30) - 2026/10/21 16:27:32 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #2 is the button
+Seat 1: Villain1B (610)
+Seat 2: Villain1A (370)
+Seat 3: Hero (520)
+*** ANTE/BLINDS ***
+Hero posts small blind 15
+Villain1B posts big blind 30
+Dealt to Hero [2d 2h]
+*** PRE-FLOP *** 
+Villain1A folds
+Hero raises 30 to 60
+Villain1B calls 30
+*** FLOP *** [5s 2c 4s]
+Hero bets 30
+Villain1B calls 30
+*** TURN *** [5s 2c 4s][9d]
+Hero bets 63
+Villain1B calls 63
+*** RIVER *** [5s 2c 4s 9d][7d]
+Hero bets 199
+Villain1B calls 199
+*** SHOW DOWN ***
+Villain1B shows [6h 7c] (One pair : 7)
+Hero shows [2d 2h] (Trips of 2)
+Hero collected 704 from pot
+*** SUMMARY ***
+Total pot 704 | No rake
+Board: [5s 2c 4s 9d 7d]
+Seat 1: Villain1B (big blind) showed [6h 7c] and lost with One pair : 7
+Seat 3: Hero (small blind) showed [2d 2h] and won 704 with Trips of 2
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 2 - HandId: #5182353516978503681-8-1792600076 - Holdem no limit (15/30) - 2026/10/21 16:27:56 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #3 is the button
+Seat 1: Villain1B (258)
+Seat 2: Villain1A (370)
+Seat 3: Hero (872)
+*** ANTE/BLINDS ***
+Villain1B posts small blind 15
+Villain1A posts big blind 30
+Dealt to Hero [2s As]
+*** PRE-FLOP *** 
+Hero raises 30 to 60
+Villain1B calls 45
+Villain1A calls 30
+*** FLOP *** [Ad 3d 7s]
+Villain1B bets 198 and is all-in
+Villain1A folds
+Hero calls 198
+*** TURN *** [Ad 3d 7s][7c]
+*** RIVER *** [Ad 3d 7s 7c][6s]
+*** SHOW DOWN ***
+Villain1B shows [6d 5d] (Two pairs : 7 and 6)
+Hero shows [2s As] (Two pairs : Aces and 7)
+Hero collected 576 from pot
+*** SUMMARY ***
+Total pot 576 | No rake
+Board: [Ad 3d 7s 7c 6s]
+Seat 1: Villain1B (small blind) showed [6d 5d] and lost with Two pairs : 7 and 6
+Seat 3: Hero (button) showed [2s As] and won 576 with Two pairs : Aces and 7
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 3 - HandId: #5182353516978503681-9-1792600100 - Holdem no limit (20/40) - 2026/10/21 16:28:20 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #2 is the button
+Seat 2: Villain1A (310)
+Seat 3: Hero (1190)
+*** ANTE/BLINDS ***
+Villain1A posts small blind 20
+Hero posts big blind 40
+Dealt to Hero [Qs Jh]
+*** PRE-FLOP *** 
+Villain1A calls 20
+Hero raises 1150 to 1190 and is all-in
+Villain1A folds
+Hero collected 1230 from pot
+*** SUMMARY ***
+Total pot 1230 | No rake
+Seat 3: Hero (big blind) won 1230
+
+
+Winamax Poker - Tournament "Expresso" buyIn: 1.86€ + 0.14€ level: 3 - HandId: #5182353516978503681-10-1792600107 - Holdem no limit (20/40) - 2026/10/21 16:28:27 UTC
+Table: 'Expresso(1206610705)#0' 3-max (real money) Seat #3 is the button
+Seat 2: Villain1A (270)
+Seat 3: Hero (1230)
+*** ANTE/BLINDS ***
+Hero posts small blind 20
+Villain1A posts big blind 40
+Dealt to Hero [Td Kd]
+*** PRE-FLOP *** 
+Hero raises 1190 to 1230 and is all-in
+Villain1A calls 230 and is all-in
+*** FLOP *** [Qc 7d 6d]
+*** TURN *** [Qc 7d 6d][6s]
+*** RIVER *** [Qc 7d 6d 6s][Jd]
+*** SHOW DOWN ***
+Villain1A shows [Kh 9c] (One pair : 6)
+Hero shows [Td Kd] (Flush King high)
+Hero collected 1500 from pot
+*** SUMMARY ***
+Total pot 1500 | No rake
+Board: [Qc 7d 6d 6s Jd]
+Seat 2: Villain1A (big blind) showed [Kh 9c] and lost with One pair : 6
+Seat 3: Hero (small blind) (button) showed [Td Kd] and won 1500 with Flush King high
+
+

@@ -1,0 +1,52 @@
+# Règles du joueur devenues garde-fous situationnels (3.5). Le moteur EV tranche quand n ≥ min_n ; sinon le garde-fou s'applique.
+version: 1
+date: 2026-10-23
+min_n_for_ev: 30
+unknown_is_rec_below_stake: 10
+rules:
+  R1:
+    name: "Face à une relance / tapis / grosse mise postflop d'un joueur ≥ 15 BB"
+    villain_min_bb: 15
+    big_bet_pct_pot: 80
+    default: "une paire ou moins → jeter ; overpaire et deux paires+ → EV"
+    short_villain_top_pair_ok: true
+    source: "bilans 7, 13, 14, 15 [JOUEUR] ; SPR [SOLVEUR]"
+  R2:
+    name: "River"
+    weak_pair_bet: forbidden
+    bluff_size_pct: 60
+    no_bluff_if_villain_stack_lt_pot: true
+    source: "bilan 8 [JOUEUR] ; river [SOLVEUR]"
+  R3:
+    name: "Call face à tapis préflop"
+    range_gt_10bb: "33+, A5s+, A7o+, KTs+, KJo+"
+    range_6_10bb: "22+, A2s+, A2o+, K2s+, K5o+, Q7s+, Q8o+, J9s+, JTo, T9s"
+    combos_gt_10bb: 228
+    combos_6_10bb: 502
+    source: "bilan 8 [JOUEUR]"
+  R4:
+    name: "Face à un limp, le joueur en BB"
+    borderline_bb: 0.3
+    iso_size_bb: 3
+    source: "bilan 8, analyse du 19/10 [JOUEUR] ; iso [SOLVEUR]"
+  R5:
+    name: "SB tête-à-tête"
+    pushfold_max_bb: 12
+    source: "analyse du 19/10 [JOUEUR] ; [SOLVEUR]"
+  R6:
+    name: "SB et BB à 3"
+    bb_vs_minraise_max_bb: 15
+    call_minraise_cost_bb: -1.17
+    source: "analyse du 19/10 [JOUEUR]"
+  R7:
+    name: "Pas de tapis avec rien après le flop"
+    source: "bilan 7 [JOUEUR]"
+  R8:
+    name: "Séance"
+    see: config/session.yaml
+  R9:
+    name: "Tapis d'ouverture > 15 BB"
+    allowed: "77+, AJs+, AJo+, KQs, KQo"
+    normal_rate_per_100: 0.45
+    tilt_rate_per_100: 2.0
+    source: "bilan 9 [JOUEUR]"

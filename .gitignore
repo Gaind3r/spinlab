@@ -1,0 +1,27 @@
+# Données personnelles (historiques Winamax, base SQLite, caches) : jamais versionnées.
+data/
+!tests/fixtures/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.cache/
+
+# Node / Vite
+web/node_modules/
+web/dist/
+npm-debug.log*
+
+# OS / éditeurs
+.DS_Store
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,16 @@
+# Cas particuliers d'import, par identifiant de tournoi Winamax.
+# Règle automatique (sans entrée ici) :
+#   - fichier sans résumé où le héros est éliminé à la dernière main → défaite comptée (ex. 20/10 18h23, 26/09 00h59) ;
+#   - fichier coupé (héros encore en jeu à la dernière main, pas de résumé) → hors totaux, mains analysées (06/10, 13/10, 26/09 01h56) ;
+#   - freerolls (buyIn 0 €) et tournois non Expresso → exclus ;
+#   - doublons (même HandId) → ignorés.
+# Les entrées ci-dessous forcent une convention pour un tournoi donné.
+version: 1
+date: 2026-10-23
+overrides: {}
+# Exemple :
+# overrides:
+#   1191554652: { treat_as: loss }       # coupée mais comptée comme défaite
+#   1197386638: { treat_as: excluded }   # hors totaux, mains analysées
+#   1234567890: { treat_as: ignore }     # ni totaux ni mains
+hero: Hero

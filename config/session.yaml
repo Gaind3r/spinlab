@@ -1,0 +1,14 @@
+# Règles de séance personnelles du joueur (R8). Ce sont des règles personnelles, pas de la science.
+version: 1
+date: 2026-10-23
+source: "bilans 9 et 15 [JOUEUR]"
+rules:
+  tables_max: 2
+  duration_max_min: 120
+  no_play_after: "00:00"          # heure locale Europe/Paris
+  daily_loss_cap_eur: 20
+  pause_after_two_cooler_bustouts_min: 10
+  cooler_window_min: 10
+timezone: Europe/Paris
+block_min: 75                     # chrono de bloc 60–90 min
+pause_min: 10

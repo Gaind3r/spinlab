@@ -1,0 +1,40 @@
+# Paliers de montée (7.5), valeurs initiales réglables.
+version: 1
+date: 2026-10-23
+source: "section 7.5 du cahier des charges [JOUEUR]"
+cev_sigma_default: 430             # écart-type du CEV par partie (2+2 : 400–460 ; le joueur : 390–455)
+steps:
+  - id: 1
+    stake: 2
+    tables: 2
+    criterion: { games: 1000, cev_corrected_min: 55, r1_violations_max: 0 }
+    move_down: { stake: 1, below_eur: 100, until_eur: 150 }
+  - id: 2
+    stake: 2
+    tables: 3
+    criterion: { games: 1000, cev_corrected_min: 55, r1_violations_max: 0 }
+    move_down: { stake: 1, below_eur: 100, until_eur: 150 }
+  - id: 3
+    stake: 5
+    tables: 2
+    bankroll_required_eur: 375
+    move_down: { stake: 2, below_eur: 250 }
+    target_date: 2027-01-31
+  - id: 4
+    stake: 5
+    tables: 4
+    criterion: { games: 3000, cev_corrected_min: 55 }
+    move_down: { stake: 2, below_eur: 250 }
+  - id: 5
+    stake: 10
+    tables: 4
+    bankroll_required_eur: 1000
+    move_down: { stake: 5, below_eur: 700 }
+simulator:
+  start_bankroll_eur: 150
+  start_stake: 2
+  move_down_below_eur: 100
+  move_up_again_at_eur: 150
+  target_eur: 375
+  max_games: 8000
+  runs: 4000

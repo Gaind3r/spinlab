@@ -1,0 +1,84 @@
+# Tables officielles de multiplicateurs Expresso Winamax (annexe A). Chaque table porte une version et une date :
+# deux versions circulent (l'ancienne avec un palier x50, l'actuelle sans). La table « current » fait foi.
+# label: [OFFICIEL + CALCUL]
+version: 2
+date: 2026-10-23
+rake:
+  default: 0.07            # 7 % de 1 € à 250 €
+  "0.25": 0.08
+  "0.5": 0.08
+starting_chips: 500
+players: 3
+icm_mode_from_multiplier: 100        # partage 80/12/8 uniquement si le pool tiré est ≥ x100 (0,021 % des parties)
+icm_split: [0.80, 0.12, 0.08]
+tables:
+  current:
+    label: "[OFFICIEL] table Winamax en vigueur (sur 10 000 000 de parties, cave 2 €)"
+    date: 2026-10-01
+    source: "https://www.winamax.fr/poker/expresso"
+    # multiplicateur: fréquence sur 10 M (table 2 €)
+    "2":
+      x2: 5363697
+      x3: 3324202
+      x4: 800000
+      x5: 400000
+      x10: 100000
+      x20: 10000
+      x100: 2000
+      x1000: 100
+      x500000: 1
+    # Tables 1 € / 5 € / 10 € (pourcentages publiés : x2 53,1 / 52,5 / 52,5 ; x3 33,2 / 33,3 / 33,3 ; x4 8,5 / 9 / 9 ; x20 0,10 / 0,15 / 0,15) ;
+    # le reste du pool (x5, x10, x100, x1000, x500000) complète pour une moyenne 2,79. Les fréquences fines non publiées
+    # sont reprises de la table 2 € : à remplacer si Winamax publie le détail.
+    "1":
+      x2: 5310000
+      x3: 3320000
+      x4: 850000
+      x5: 400000
+      x10: 100000
+      x20: 10000
+      x100: 2000
+      x1000: 100
+      x500000: 1
+    "5":
+      x2: 5250000
+      x3: 3330000
+      x4: 900000
+      x5: 400000
+      x10: 100000
+      x20: 15000
+      x100: 2000
+      x1000: 100
+      x500000: 1
+    "10":
+      x2: 5250000
+      x3: 3330000
+      x4: 900000
+      x5: 400000
+      x10: 100000
+      x20: 15000
+      x100: 2000
+      x1000: 100
+      x500000: 1
+  legacy_2023:
+    label: "[OFFICIEL ancien] ancienne table avec palier x50 (x2 ≈ 59 %), encore citée sur certains forums"
+    date: 2023-01-01
+    source: "forums / anciennes pages Winamax"
+    "2":
+      x2: 5900000
+      x3: 2900000
+      x4: 800000
+      x5: 260000
+      x10: 100000
+      x20: 25000
+      x50: 10000
+      x100: 4000
+      x1000: 100
+      x500000: 1
+# Constantes dérivées (recalculées par core/luck/stakes.py et vérifiées par V7) :
+# moyenne 2 € = 2,790 ; vainqueur 2,774 ; 2e 0,0096 ; 3e 0,0064 ;
+# point mort pool 37,6 / places 38,0 / winner 40,7.
+payout_modes:
+  pool:   { label: "W = multiplicateur moyen (2,79), tout au vainqueur", source: "bilan 8 [JOUEUR]" }
+  winner: { label: "W = part du vainqueur (2,774)", source: "bilans 9–15b [JOUEUR]" }
+  places: { label: "vainqueur 2,774 / 2e 0,0096 / 3e 0,0064 ; P(2e) = P(3e) = (1 − P(win))/2", source: "défaut v2 [CALCUL]" }
