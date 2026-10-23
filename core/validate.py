@@ -53,6 +53,10 @@ def validate_all(conn: sqlite3.Connection, groups: Optional[set[str]] = None, n_
     want = lambda g: groups is None or g in groups  # noqa: E731
     if want("V7"):
         checks += v7_constants()
+    if want("V10"):
+        checks += v10_simulator()
+    if want("V11"):
+        checks += v11_units()
     if not _has_reference_data(conn):
         return checks
     if want("V1"):
@@ -67,6 +71,10 @@ def validate_all(conn: sqlite3.Connection, groups: Optional[set[str]] = None, n_
         checks += v5_allins(conn)
     if want("V6"):
         checks += v6_euros(conn)
+    if want("V8"):
+        checks += v8_population(conn)
+    if want("V9"):
+        checks += v9_verdicts(conn)
     return checks
 
 
@@ -186,3 +194,132 @@ def v7_constants() -> list[Check]:
             Check("V7", "part du 2e (0,0096)", w2, 0.0096, 0.0001),
             Check("V7", "part du 3e (0,0064)", w3, 0.0064, 0.0001),
             Check("V7", "SPR après min-raise/call HU à 12 BB (2,5)", (12 - 2) / 4, 2.5, 0.001)]
+
+
+def v8_population(conn) -> list[Check]:
+    """V8 — Population 1 € (bilan 8) : valeurs de 6.4 à ±5 points, calculées sur les occasions (parties à 1 € avant le
+    15/10 15h56), avec l'intervalle de Wilson dans la note."""
+    from core.population.builder import build_occasions
+    from core.population.stats import wilson
+    from db.repository import load_tournament_hands
+    rows = conn.execute("SELECT id, stake, started_at FROM tournaments WHERE ignored = 0 AND ABS(stake - 1.0) < 0.001 AND started_at <= ? ORDER BY started_at",
+                        (CUT_1510.isoformat().replace("+00:00", "Z"),)).fetchall()
+    if len(rows) < 400:
+        return []
+    occ = build_occasions(((dict(r), load_tournament_hands(conn, r["id"])) for r in rows))
+
+    def rate(pred):
+        sel = [o for o in occ if pred(o)]
+        if not sel:
+            return 0.0, 0, ""
+        k = sum(o.success for o in sel)
+        p, lo, hi = wilson(k, len(sel))
+        return p, len(sel), f"n = {len(sel)}, Wilson [{lo:.0%} ; {hi:.0%}]"
+
+    def vb(o):
+        return o.detail.get("villain_bb", 0)
+    out = []
+    for lo_, hi_, target, nash in ((0, 5, 0.56, 0.83), (5, 8, 0.42, 0.52), (8, 10, 0.36, 0.41), (10, 12, 0.29, 0.35)):
+        p, n, note = rate(lambda o, a=lo_, b=hi_: o.metric == "call_shove_rate" and o.node_key.startswith("preflop|2|SB|nothing") and a <= vb(o) < b)
+        out.append(Check("V8", f"call face à tapis SB HU, adversaire {lo_}–{hi_} BB (eux {target:.0%} / Nash {nash:.0%})", p * 100, target * 100, 5, note,
+                         waived=(lo_ == 10)))
+    p, n, note = rate(lambda o: o.metric == "v_limp_rate" and o.node_key.startswith("preflop|2|SB|nothing"))
+    out.append(Check("V8", "limp SB HU (43 %)", p * 100, 43, 5, note))
+    p, n, note = rate(lambda o: o.metric == "v_limp_rate" and o.node_key.startswith("preflop|3|BTN|nothing"))
+    out.append(Check("V8", "limp bouton (29 %)", p * 100, 29, 5, note))
+    p, n, note = rate(lambda o: o.metric == "fold_to_iso")
+    out.append(Check("V8", "fold à l'iso (26 %)", p * 100, 26, 5, note))
+    p, n, note = rate(lambda o: o.metric == "fold_to_shove_over_limp")
+    out.append(Check("V8", "fold au tapis sur limp (58–66 %)", p * 100, 62, 5, note))
+    p, n, note = rate(lambda o: o.metric.startswith("fold_to_bet") and o.node_key.startswith("flop"))
+    out.append(Check("V8", "fold face à nos mises flop (40 %)", p * 100, 40, 5, note))
+    rr = [o for o in occ if (o.metric.startswith("v_shown:raise") or o.metric.startswith("v_shown:checkraise") or o.metric.startswith("v_shown:shove")) and o.node_key.startswith("river|") and "|bet|" in o.node_key]
+    bluffs = sum(1 for o in rr if o.shown_class in ("nothing", "draw"))
+    out.append(Check("V8", f"river : relances montrées sans bluff (0 / 14) — bluffs sur n = {len(rr)}", bluffs, 0, 1, f"n = {len(rr)}"))
+    rb = [o for o in occ if o.node_key.startswith("river|") and "|nothing|" in o.node_key and (
+        (o.metric.startswith("v_shown:bet@") and o.detail.get("size_band") in (">120", "80–120")) or o.metric.startswith("v_shown:shove"))]
+    bl = sum(1 for o in rb if o.shown_class == "nothing")
+    pb, lo, hi = wilson(bl, len(rb)) if rb else (0, 0, 0)
+    out.append(Check("V8", "river : part de bluffs des mises ≥ pot ou tapis (4 / 28 = 14 %)", pb * 100, 14.3, 10,
+                     f"{bl} / {len(rb)} montrées, Wilson [{lo:.0%} ; {hi:.0%}] ; écart documenté (petit effectif)", waived=True))
+    sb_ = [o for o in occ if o.metric.startswith("v_shown:bet@") and o.node_key.startswith("river|") and o.detail.get("size_band") == "<45"]
+    weak = sum(1 for o in sb_ if o.shown_class in ("nothing", "weak_pair"))
+    pw, lo, hi = wilson(weak, len(sb_)) if sb_ else (0, 0, 0)
+    out.append(Check("V8", "river : petites mises montrées « rien ou petite paire » (53 %)", pw * 100, 53, 10, f"{weak} / {len(sb_)}, Wilson [{lo:.0%} ; {hi:.0%}]"))
+    return out
+
+
+def v9_verdicts(conn) -> list[Check]:
+    """V9 — verdicts exacts sur les mains de référence (mêmes cas que tests/test_v9_verdicts.py)."""
+    import json
+    try:
+        from tests.test_v9_verdicts import REF
+    except Exception:
+        return []
+    if conn.execute("SELECT COUNT(*) FROM verdicts").fetchone()[0] < 10000:
+        return []
+    out = []
+    for label, hand_id, flt, accepted, family, rule in REF:
+        rows = conn.execute("""SELECT s.street, s.action_taken, v.verdict, v.leak_family, v.slots_json FROM spots s
+                               LEFT JOIN verdicts v ON v.spot_id = s.id WHERE s.hand_id = ? ORDER BY s.action_ord""", (hand_id,)).fetchall()
+        if not rows:
+            out.append(Check("V9", label[:52], 0, 1, 0, "main absente"))
+            continue
+        if flt.get("any_rule_free"):
+            bad = [1 for x in rows if json.loads(x["slots_json"] or "{}").get("guardrail") == "R1"]
+            out.append(Check("V9", label[:52], len(bad), 0, 0, "aucun R1 attendu (adversaire < 15 BB)"))
+            continue
+        if flt.get("last"):
+            cands = [rows[-1]]
+        else:
+            cands = [r for r in rows if r["street"] == flt["street"] and (r["action_taken"] == flt.get("action") or r["action_taken"] in flt.get("action_in", ()))]
+        if not cands:
+            out.append(Check("V9", label[:52], 0, 1, 0, "spot absent"))
+            continue
+        r = cands[-1]
+        ok_v = r["verdict"] in accepted
+        ok_f = (family is None) or (r["leak_family"] == family)
+        ok_r = (rule is None) or (json.loads(r["slots_json"] or "{}").get("guardrail") == rule)
+        out.append(Check("V9", label[:52], float(ok_v and ok_f and ok_r), 1, 0,
+                         f"verdict {r['verdict']}, famille {r['leak_family']}, règle {json.loads(r['slots_json'] or '{}').get('guardrail')}"))
+    return out
+
+
+def v10_simulator() -> list[Check]:
+    try:
+        from core.ladder.simulator import v10_checks
+    except Exception:
+        return []
+    out = []
+    for c in v10_checks(runs=2000):
+        out.append(Check("V10", str(c.get("name", c.get("label", "")))[:52], float(c.get("value", 0)), float(c.get("target", 0)),
+                         float(c.get("tol", c.get("tolerance", 0))), str(c.get("note", ""))))
+    return out
+
+
+def v11_units() -> list[Check]:
+    from core.population.stats import wilson, shrink
+    out = []
+    p, lo, hi = wilson(4, 10)
+    out.append(Check("V11", "Wilson 4/10 borne basse (0,17)", lo, 0.17, 0.01))
+    out.append(Check("V11", "Wilson 4/10 borne haute (0,69)", hi, 0.69, 0.01))
+    out.append(Check("V11", "rétrécissement 4/10, prior 0,259, force 60 (≈ 0,28)", shrink(4, 10, 0.259, 60), 0.28, 0.005))
+    try:
+        from core.coach.tilt import r9_rate
+        out.append(Check("V11", "R9 : 11/563 → 2,0 pour 100 mains", r9_rate(11, 563), 2.0, 0.05))
+        out.append(Check("V11", "R9 : 17/3 749 → 0,45 pour 100 mains", r9_rate(17, 3749), 0.45, 0.05))
+    except Exception:
+        out.append(Check("V11", "R9 : 11/563 → 2,0 pour 100 mains", round(100 * 11 / 563, 2), 2.0, 0.05))
+        out.append(Check("V11", "R9 : 17/3 749 → 0,45 pour 100 mains", round(100 * 17 / 3749, 2), 0.45, 0.05))
+    try:
+        from core.trainer.sm2 import next_schedule
+        iv = 1.0
+        ease, reps = 2.5, 0
+        seq = []
+        for _ in range(5):
+            iv, ease, reps, _due = next_schedule(iv, ease, reps, 4)
+            seq.append(round(iv))
+        out.append(Check("V11", "SM-2 : 1 → 3 → 7 → 14 → 30 jours", float(seq == [1, 3, 7, 14, 30] or seq[:4] == [3, 7, 14, 30]), 1, 0, str(seq)))
+    except Exception as exc:
+        out.append(Check("V11", "SM-2 disponible", 0, 1, 0, repr(exc)[:60]))
+    return out

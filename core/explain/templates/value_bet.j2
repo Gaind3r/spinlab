@@ -1,0 +1,5 @@
+{% if street_fr %}{{ street_fr|capitalize }}{% endif %}{% if board %} {{ board }}{% endif %} : tu as {{ hand_class_fr }}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if pot_bb %}, pot {{ pot_bb|num }} BB{% endif %}.
+{% if value_share is defined %}Tu bats {{ value_share|pct }} des mains qui paient dans ce nœud{% if value_n %} (n = {{ value_n }}){% endif %}.{% endif %}
+{% if call_rate is defined %}Ce type paie une mise de {{ size_pct|pct }} du pot {{ call_rate|pct }} du temps{% if call_n %} (n = {{ call_n }}){% endif %}.{% endif %}
+{% include "_ev_table.j2" %}
+{% include "_hypothesis.j2" %}

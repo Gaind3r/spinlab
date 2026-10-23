@@ -57,7 +57,10 @@ make validate         # spinlab validate (V1–V13)
 .venv/bin/python -m cli.main import <zip|dossier>   # import incrémental + pipeline d'adaptation
 .venv/bin/python -m cli.main watch <dossier>        # surveillance (refuse en séance)
 .venv/bin/python -m cli.main bilan [--since JJ/MM] [--stake 2]
+.venv/bin/python -m cli.main leaks [--stake 2] ; theme [--set famille] ; weekly [--week 2026-W43]
 ```
+Pipeline d'import (`core/adapt/steps.py`) : spots → typage → population → décisions → fuites/thème → entraînement →
+paliers (→ tilt, hebdo). Les sous-modules ont leurs notes : `core/*/NOTES_*.md`, `web/NOTES_WEB.md`.
 
 ## Façon de travailler
 Un jalon à la fois (M0 → M8, section 9), **tests du critère de passage écrits avant le code**, un commit + push par jalon,

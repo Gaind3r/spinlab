@@ -1,0 +1,68 @@
+# Priors externes de population (6.4), à remplacer par les mesures dès que n ≥ 30. Chaque entrée : valeur, étiquette,
+# source. Force du rétrécissement : α0 + β0 = 60 occasions (choix d'ingénierie, réglable).
+version: 1
+date: 2026-10-23
+shrink_strength: 60
+reliability:
+  unreliable_below: 30       # « peu fiable »
+  trend_below: 100           # « tendance » 30–100, « fiable » ≥ 100
+  rules_of_thumb: { preflop: 100, turn: 300, river: 500 }
+priors:
+  bb_fold_vs_minraise_rec: { value: 0.55, label: "[COACH]", source: "BB récréative couche 50–60 % face à 2 BB (solveur ≈ 30 %)" }
+  bb_fold_vs_minraise_reg: { value: 0.30, label: "[SOLVEUR]", source: "défense 65–70 % (3.2)" }
+  fold_to_cbet_half_pot_reg: { value: 0.33, label: "[SOLVEUR]", source: "GTO Wizard nodelock" }
+  fold_to_cbet_half_pot_rec: { value: 0.50, label: "[SOLVEUR]", source: "GTO Wizard nodelock" }
+  river_bluff_deficit_small: { value: -0.06, label: "[COACH données]", source: "rivers bluffées 6 points de moins que l'équilibre (petite taille)" }
+  river_bluff_deficit_big: { value: -0.12, label: "[COACH données]", source: "12 points de moins (grosse taille)" }
+  rec_shove_tighter_than_nash: { value: 0.85, label: "[COACH]", source: "recs poussent plus serré que Nash (facteur sur la fréquence Nash)" }
+  rec_call_tighter_than_nash: { value: 0.80, label: "[JOUEUR]", source: "bilan 8 : call face à tapis 56/83, 42/52, 36/41, 29/35 selon la profondeur" }
+  sb_rec_10bb: { limp: 0.33, shove: 0.20, raise: 0.17, fold: 0.30, label: "[COACH]", source: "SB récréative à 10 BB" }
+  fold_to_shove_over_limp: { value: 0.62, label: "[JOUEUR]", source: "bilan 8 : 58–66 %" }
+  fold_to_iso: { value: 0.26, label: "[JOUEUR]", source: "bilan 8" }
+  fold_to_flop_bet: { value: 0.40, label: "[JOUEUR]", source: "bilan 8 : 40–45 %" }
+  river_raise_bluff_share: { value: 0.0, label: "[JOUEUR]", source: "0 bluff sur 14 relances river montrées (1 €)" }
+  river_big_bet_bluff_share: { value: 0.14, label: "[JOUEUR]", source: "4 bluffs / 28 mises ≥ pot" }
+  river_small_bet_weak_share: { value: 0.53, label: "[JOUEUR]", source: "petites mises : 53 % rien ou petite paire" }
+  turn_raise_deep_shown: { strong: 14, top_pair: 7, weak_pair: 5, nothing: 6, n: 32, label: "[JOUEUR]", source: "relances turn de joueurs ≥ 15 BB montrées" }
+  river_raise_deep_shown: { two_pair_plus: 26, n: 31, label: "[JOUEUR]", source: "2 € joueurs profonds" }
+# Valeurs de référence mesurées à 1 € (bilan 8), à retrouver à ±5 points (V8) :
+reference_1eur:
+  call_shove_sb_hu: { "<5": [0.56, 0.83], "5-8": [0.42, 0.52], "8-10": [0.36, 0.41], "10-12": [0.29, 0.35], note: "[eux, Nash]" }
+  limp_sb_hu: 0.43
+  limp_btn: 0.29
+  fold_to_iso: 0.26
+  fold_to_shove_over_limp: [0.58, 0.66]
+  fold_to_our_flop_bet: 0.40
+  river_raise_bluffs: [0, 14]
+  river_bigbet_bluffs: [4, 28]
+  river_small_bet_weak: 0.53
+# Priors de ranges adverses par classe de main (distribution en parts), utilisés quand la range montrée du nœud a
+# n < 10. Classes : nothing / draw / weak_pair / mid_pair / top_pair / overpair / two_pair / set_plus / straight_plus.
+range_priors:
+  river_raise: { two_pair: 0.35, set_plus: 0.25, straight_plus: 0.25, top_pair: 0.10, mid_pair: 0.03, weak_pair: 0.02, nothing: 0.0,
+                 label: "[JOUEUR]", source: "26 relances river sur 31 montrées ≥ deux paires (2 €) ; 0 bluff / 14 (1 €)" }
+  turn_raise_deep: { two_pair: 0.20, set_plus: 0.15, straight_plus: 0.09, top_pair: 0.22, weak_pair: 0.16, nothing: 0.12, draw: 0.06,
+                     label: "[JOUEUR]", source: "relances turn de joueurs ≥ 15 BB montrées : 14 fort / 7 top paire / 5 petite paire / 6 rien (n = 32)" }
+  flop_raise: { two_pair: 0.15, set_plus: 0.15, straight_plus: 0.05, top_pair: 0.25, mid_pair: 0.10, weak_pair: 0.08, draw: 0.12, nothing: 0.10,
+                label: "[COACH]", source: "lectures par défaut d'un inconnu aux micros : « ne pas interpréter chaque relance comme un move »" }
+  river_big_bet: { two_pair: 0.25, set_plus: 0.15, straight_plus: 0.20, top_pair: 0.20, mid_pair: 0.03, weak_pair: 0.03, nothing: 0.14,
+                   label: "[JOUEUR]", source: "mises river ≥ pot : 4 bluffs / 28 montrées" }
+  river_small_bet: { nothing: 0.28, weak_pair: 0.25, mid_pair: 0.12, top_pair: 0.20, two_pair: 0.08, set_plus: 0.04, straight_plus: 0.03,
+                     label: "[JOUEUR]", source: "petites mises river : 53 % rien ou petite paire" }
+  river_big_bet_caller: { two_pair: 0.30, set_plus: 0.15, straight_plus: 0.15, top_pair: 0.30, overpair: 0.05, mid_pair: 0.04, weak_pair: 0.01,
+                          label: "[COACH + TIM]", source: "une grosse mise river est payée par deux paires+ ou top paire ; la population paie 4e paire sur deux rues rarement à la river" }
+  river_bet_caller: { top_pair: 0.35, two_pair: 0.20, set_plus: 0.08, straight_plus: 0.07, mid_pair: 0.15, weak_pair: 0.10, overpair: 0.05,
+                      label: "[COACH]", source: "stations : paient avec une paire" }
+  flop_bet_caller: { top_pair: 0.28, mid_pair: 0.15, weak_pair: 0.12, draw: 0.22, two_pair: 0.08, set_plus: 0.06, overpair: 0.04, nothing: 0.05,
+                     label: "[SOLVEUR]", source: "BB continue ≈ 37 % sur A-K-Q, ≈ 50 % sur K-8-7 (3.4)" }
+  turn_bet_caller: { top_pair: 0.32, mid_pair: 0.12, weak_pair: 0.08, draw: 0.20, two_pair: 0.12, set_plus: 0.08, straight_plus: 0.04, overpair: 0.04,
+                     label: "[SOLVEUR]", source: "barrels turn (3.4)" }
+  shove_caller_postflop: { top_pair: 0.35, two_pair: 0.20, set_plus: 0.12, straight_plus: 0.08, overpair: 0.08, draw: 0.12, mid_pair: 0.05,
+                           label: "[COACH]", source: "une population qui paie avec une paire (R7)" }
+  bet_caller_vs_hero_after_check: { top_pair: 0.3, mid_pair: 0.2, weak_pair: 0.15, draw: 0.15, two_pair: 0.1, set_plus: 0.05, nothing: 0.05,
+                                    label: "[COACH]" }
+  flop_bet: { nothing: 0.22, draw: 0.18, weak_pair: 0.10, mid_pair: 0.10, top_pair: 0.22, overpair: 0.06, two_pair: 0.06, set_plus: 0.04, straight_plus: 0.02,
+              label: "[COACH]", source: "le c-bet d'un récréatif est chargé en value et moins fréquent que GTO (3.4)" }
+  turn_bet: { nothing: 0.15, draw: 0.15, weak_pair: 0.08, mid_pair: 0.10, top_pair: 0.26, overpair: 0.06, two_pair: 0.10, set_plus: 0.06, straight_plus: 0.04,
+              label: "[COACH]", source: "barrels turn de population : plus de value que de bluffs" }
+  preflop_minraise_defend: { label: "[SOLVEUR]", source: "BB défend 65–70 % vs min-raise (3.2) ; récréative ≈ 45 %", rec: 0.45, reg: 0.68 }

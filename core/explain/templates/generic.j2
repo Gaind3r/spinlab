@@ -1,0 +1,4 @@
+{% if street_fr %}{{ street_fr|capitalize }}{% endif %}{% if board %} {{ board }}{% endif %}{% if hero_hand_class %} : tu as {{ hand_class_fr }}{% endif %}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if pot_bb %}, pot {{ pot_bb|num }} BB{% endif %}{% if facing_fr %}, {{ facing_fr }}{% endif %}.
+{% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
+{% include "_ev_table.j2" %}
+{% include "_hypothesis.j2" %}

@@ -123,3 +123,93 @@ sont prises « au plus raisonnable » et consignées ici.
   BB et bouton qu'à partir de 8 BB.
 - Les caches JSON dérivés (`nash_hu.json`, `nash_calls3.json`, `equity_169.json`, `preflop_rank_169.json`) sont
   versionnés avec `label`, `version`, `date` : un Mac neuf n'a rien à recalculer (sinon ≈ 10 min).
+
+## M3 — typage + population + décision + verdicts (23/10/2026)
+
+**Fait**
+- `core/parser/spots.py` + `handclass.py` (sous-agent) : une ligne par décision volontaire du héros (23 834 spots sur
+  868 parties), classe de main relative au tableau, texture, tapis effectif avant de poster, bandes, SPR de début de
+  rue, nœud de population `street|players|position|facing|bande|taille`. Détails : `core/parser/NOTES_SPOTS.md`.
+- `core/typing/` (sous-agent) : classifieur événementiel piloté par `knowledge/markers.yaml` ; **V13** : le joueur à
+  47 BB de la main J8o → rec (limpeur : 4 limps SB sur 4) ; open-limp bouton 20 BB → rec fort ; profil reg 12 mains →
+  reg ; sans événement → unknown traité en rec sous 10 €. Sur la base : 74,7 % rec / 2,2 % reg / 23,1 % unknown (1 736
+  adversaires). Détails : `core/typing/NOTES_TYPING.md`.
+- `core/population/` : Wilson, rétrécissement (α0 + β0 = 60), fiabilité (< 30 / 30–100 / ≥ 100), occasions
+  (réponses aux actions du joueur + fréquences spontanées adverses + ranges montrées), trois fenêtres (cumul, 60 j ou
+  1 000 parties, demi-vie 500), stockage `population_stats` avec repli type → all, taille → toutes, profondeur →
+  toutes, clé grossière rue × action pour les ranges montrées ; alertes de dérive par test z à deux proportions.
+  **V8** : 11/12 dans la tolérance (limp SB HU 43,6 %, bouton 28,7 %, fold à l'iso 27,4 %, fold au tapis sur limp
+  63,3 %, fold face à nos mises flop 41,2 %, calls face à tapis 56,8 / 41,8 / 32,1 % ; river : 0 bluff sur 19 relances
+  montrées, petites mises 50,5 % rien ou petite paire).
+- `core/decision/` : formules d'EV (6.5), règles R1–R9 en garde-fous (`rules.py`), verdicts (`verdict.py`), familles
+  (`families.py`), ranges par classe lues **relativement à la main du héros** et instanciées en combos réels du tableau
+  (`ranges.py`), adaptateur Nash défensif, moteur (`engine.py`) : options et EV sous l'hypothèse du type d'adversaire
+  **et** sous l'équilibre, coût contre la vraie main, audit de range (`audit.py`), évaluation parallèle en base
+  (`evaluate_db.py`, 23 834 spots en ≈ 5 min sur 3 cœurs).
+- `core/explain/` : 12 gabarits Jinja2 (dont les 11 de la spec + générique) avec le bloc « Hypothèse : adversaire …
+  Sous l'équilibre … » ; champ manquant → phrase omise ; test « aucun champ vide ».
+- `core/coach/leaks.py` (fuites × fréquence, forces, manques, thème de la semaine), `core/coach/sessions.py`
+  (séances, tables ouvertes, minute de séance, fenêtre post-perte), étapes du pipeline : spots → typage → population →
+  décisions → fuites/thème → entraînement → paliers.
+- API : `/api/hands/{id}/decisions`, `/api/leaks`, `/api/audit`, `/api/population`, `/api/population/drift`,
+  `/api/villains/{tid}`, routes entraîneur et paliers. CLI : `spinlab leaks`, `spinlab theme`.
+
+**Décisions**
+- `size_taken_pct_pot` des spots est en **pour cent** (25 = 25 % du pot) ; les bandes de taille se calculent sur la
+  fraction.
+- EV relatives au tapis restant au moment de décider (jeter = 0), en BB.
+- Les ranges adverses (mesurées ou prior) sont des distributions de **classes** ; sur le tableau courant on les lit
+  relativement au héros (devant / même classe / paire plus faible / tirage / rien), ce qui reste juste sur les
+  tableaux pairés (« top paire » = brelan). C'est la lecture des bilans (« 14 fort / 7 top paire / 5 petite paire /
+  6 rien → ≈ 25 % »).
+- Mélange mesure / prior : équités pondérées par n/(n + 60) ; priors de ranges dans `knowledge/priors.yaml`
+  (`range_priors`, étiquetés [JOUEUR]/[COACH]/[SOLVEUR]).
+- **Confiance** : un prior étiqueté vaut 30 occasions (« tendance ») : un `mistake` par EV peut être émis avec un prior,
+  l'explication l'écrit (« confiance : prior étiqueté (n population = 0) ») ; `neutral` reste pour les nœuds sans prior.
+- Ouverture ≥ 16 BB : relance 2 BB et tapis sont deux lignes standard ; un écart du modèle < 1,5 BB entre elles donne
+  « cas limite », pas « erreur » (la réalisation postflop du modèle est approchée).
+- R7 (tapis avec rien) prime sur R1 quand les deux s'appliquent (main K9 du 15/10 → `allin_bluff`).
+- R2 « pas de bluff contre un tapis < pot » utilise le tapis **restant** de l'adversaire à la river.
+- Population : chaque occasion compte pour le type observé et pour « all » ; `unknown` est stocké tel quel et le moteur
+  traite unknown comme rec sous 10 €.
+- Verdicts de **taille** : quand l'action prise et la meilleure option sont toutes deux des mises/relances (postflop) et
+  que l'écart est < 3,5 BB, le verdict reste bon/très bon et l'écart est **noté** (le modèle de taille est approché à
+  ± 3 BB) ; exception : sur-mise à tapis avec une paire (famille `river_overbet_one_pair`).
+- R1 : au **flop**, la table SPR (3.4) exempte la top paire à SPR ≤ 3,5 et toute paire à SPR ≤ 1 (main 98s du 20/10
+  « jugée correcte ») ; au turn et à la river, la relance d'un joueur profond reste du ressort de R1.
+- Audit « `river_no_bluff` » : le « 0 bluff sur 74 occasions » des bilans n'est pas retrouvé avec le filtre « river, rien
+  en main, personne n'a misé » (≈ 20 % de mises sur 341 occasions à 1 €) ; l'audit l'affiche avec son n et la cible.
+- Les familles « autre préflop / autre postflop » restent les plus fournies (≈ 4 300 verdicts) : à affiner par nœud dans
+  les jalons suivants (l'écran Fuites montre déjà le nœud de chaque exemple).
+
+## M5 — entraîneur (noyau) · M6 — coach · M7 — paliers (23/10/2026, sous-agents + intégration)
+
+**Fait**
+- `core/trainer/` : SM-2 (1 → 3 → 7 → 14 → 30 j, échec → 1), items (drills préflop HU/bouton/calls/iso/transitions/tapis
+  inégaux, erreurs réelles via `from_verdict`, drills population), entrelacement (aucune série > 3 par nœud), mode
+  pression (2–4 spots, 8 s, enjeu), RNG pour les nœuds mixtes, score en **EV perdue**, déblocage du cursus (≥ 90 % et
+  < 0,2 BB sur 200), tableau de transfert drill ↔ vraies mains, `knowledge/curriculum.yaml`. 25 tests. Détails :
+  `core/trainer/NOTES_TRAINER.md`. API `/api/trainer/*` ; étape de pipeline `training` (régénération + réserve de 150
+  drills préflop).
+- `core/coach/` : `tilt.py` (fenêtre post-perte 12 mains, décision après perte > 1 BB, état de séance, R9, proxies CEV ×
+  minute / tables / heure avec intervalles ; verdict seulement à ≥ 100 occasions), R8 par séance avec note A/B/C
+  (règles personnelles, affichées comme telles), `weekly.py` (bilan, fuites, thème + transfert du thème précédent,
+  audit, dérives, palier, tilt, R8, « ce qui a changé », inchworm, questions pour un humain), `journal.py`,
+  `mental.py` + `knowledge/mental_scripts.yaml` (échauffement, carte « injection de logique », cool-down / mental hand
+  history), `export.py` (pack de mains anonymisé), `hud.py` (« vu par les regs » : BVTP 46 % (n = 2 583), PFR, LSB,
+  BTPR 63 %, C-BET 69 %, BBFR 41 % sur 60 j). 10 tests coach. API `/api/coach/*`, `/api/regs` ; étapes `tilt`, `weekly`.
+  Chiffres réels : fenêtre post-perte VPIP 69 % vs 53 % (+15,9 pts, z = 3,3 → réel), agression +9,1 pts (réel) ; R9
+  0,31/100 ; CEV +70 ±39 à 2 tables (n = 453) vs +1 ±40 à 1 table ; séances 38 A / 26 B / 6 C.
+- `core/ladder/` : simulateur Monte Carlo vectorisé (**V10** : +81 → 98,9 % / médiane 1 792 / retour 1 € 29 % ; +62 →
+  72,5 % / 2 760 / faillite 10,4 %, tout dans la tolérance), paliers (`config/ladder.yaml`), variance (±26,7 / 18,8 /
+  15,4 / 8,4 ; 7 104 parties pour distinguer +40 de +50), Overdrive (`knowledge/overdrive.yaml` : exemple 1 000 parties à
+  2 € → Bronze → 4,67 € / 9,33 € boosté). 18 tests. API `/api/ladder`, `/api/simulate`, `/api/overdrive` ; étape `ladder`.
+- `lancer.command` (Mac : Homebrew/Python/Node si besoin, venv, dépendances, construction de l'interface, import
+  optionnel, lancement sur 127.0.0.1:8765) ; l'API sert l'interface construite (`web/dist`).
+
+**Décisions**
+- `r9_rate` = ratio brut arrondi à deux chiffres significatifs (11/563 → 2,0 ; 17/3 749 → 0,45).
+- « Après minuit » = partie commencée entre 0 h et 6 h (Paris) ; perte du jour = partie lancée alors que le cumul du
+  jour est déjà < −20 € ; « pas fatigué » et « pause au premier signe de tilt » déclarées non mesurables.
+- Palier 3 (5 € à 2 tables → 3–4 tables) : critère repris des paliers 1–2 (la spec n'en donnait pas) ; réglable.
+- `ci_half_width(10 000, 430)` = 8,4 (le ±9 de la spec suppose σ ≥ 445).

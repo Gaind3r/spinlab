@@ -1,0 +1,63 @@
+# Règles postflop à tapis court (3.4) : menu de tailles, c-bets par texture, SPR et engagement, face aux relances,
+# river, pots à 3, lectures par défaut d'un inconnu. Sources : GTO Wizard (Value Bluffing from the Button ; Small Blind
+# Big Problems ; Calling Stations ; Top 5 Mistakes ; SPR ; Four-Point Checklist ; Principles of River Play) [SOLVEUR],
+# coachs convergents [COACH], mesures du joueur [JOUEUR].
+version: 1
+date: 2026-10-23
+size_menu:
+  small: { pct_pot: [0.20, 0.33], use: "boards pairés ou verrouillés, blocks, 1 BB dans un pot limpé (= 50 % du pot de 2 BB)" }
+  medium: { pct_pot: [0.50, 0.67], use: "c-bets quasi-range, barrels turn" }
+  big: { pct_pot: [1.0, 1.5], use: "mises polarisées avec avantage d'overpairs, ou SPR ≤ 1,5 ; tapis" }
+  limped_pot_bet_bb: 1
+cbet_by_texture:
+  - { spot: "BTN vs BB", board: "A-K-Q sec", size_pct: 0.67, freq: "quasi-range", bb_continue: 0.37, turn: "67 %, ≈ 62 %" }
+  - { spot: "BTN vs BB", board: "K-8-7 bicolore", size_pct: 0.67, freq: 0.50, note: "check 2e paire et moins" }
+  - { spot: "BTN vs BB", board: "J-T-5 connecté", size_pct: 0.40, freq: "quasi-range", turn: "pire turn 50/50, meilleur 100 %" }
+  - { spot: "SB vs BB", board: "J-J-9 pairé", size_pct: [0.20, 0.26], freq: "élevée", turn: "check la plupart des turns" }
+  - { spot: "SB vs BB", board: "J-T-9 moyen", size_pct: [0.30, 0.50] }
+  - { spot: "SB vs BB", board: "9-7-3 bas rainbow", size_pct: 1.08, freq: "polarisée", bb_fold: 0.60, turn: "barrel ; pot/tapis si tirages, ½ pot sinon" }
+  - { spot: "SB vs BB", board: "Q-J-7 bicolore (overpair edge)", size_pct: 1.20, freq: "polarisée", turn: "généralement tapis" }
+  - { spot: "HU 15 BB", board: "A-Q-3", freq: 0.96, freq_vs_station: 0.85, turn: "≈ 41 % à 4 BB ; river tapis 9 BB" }
+  - { spot: "Pot limpé HU 22 BB", board: "Q-T-2", size_bb: 1, freq: "polarisée", note: "check top/middle pair" }
+  - { spot: "Pot limpé HU 15 BB", board: "8-7-5", size_bb: 1, bb_fold: 0.37, freq: 0.40, freq_vs_station: 0.49 }
+population_tendency: "les joueurs c-bet plus que le solveur ; les pots sans c-bet adverse sont « du fruit à portée de main »"
+spr:
+  formula_hu_after_minraise_call: "(S − 2) / 4"
+  formula_3way_after_2_5x_call_sb_folds: "(S − 2,5) / 5,5"
+  table:
+    - { spr_max: 1.0, equity_required: 0.33, commit: "toute paire, tout tirage sérieux" }
+    - { spr_max: 2.0, equity_required: 0.40, commit: "top paire+, la plupart des 2e paires, la plupart des tirages couleur, OESD avec backdoor couleur ; les meilleurs gutshots couchent" }
+    - { spr_max: 3.0, equity_required: 0.43, commit: "top paire bon kicker+, combos" }
+    - { spr_max: 99, equity_required: null, commit: "une paire « délicate » ; deux paires+, tirages nuts" }
+  micro_vs_unknown: "descendre d'un cran face à une relance ou une mise ≥ 75 % ; ne jamais payer une relance river avec une paire sans bluff montré [COACH + TIM]"
+  one_pair_commits_at_spr_max: 2.0
+vs_raises:
+  fold_by_size: { "0.75": 0.40, "1.0": 0.50 }
+  prefer: "paires avec redraws sur boards connectés ; payer plus léger quand l'adversaire est cappé (flop As-x, Roi-x sous 10 BB) ; petites paires dont les outs de deux paires battent la value adverse"
+  vs_under_bluffer: { fold_vs_raise: 0.82, stop_3bet: true }
+river:
+  value_bet_if_beats_callers_above: 0.50
+  nuts: "tapis (SPR river ≤ 1 presque toujours)"
+  bluff_ratio_by_size: { "0.75": 0.5, "0.50": 0.333 }
+  folds_needed: "s / (1 + s)"
+  medium_pair: { vs_passive: "petite mise 25–40 %", vs_raiser: "check" }
+  vs_station: { bluffs: 0, value: "élargir" }
+  vs_big_bet_or_raise_with_pair: "fold sauf bluffs montrés"
+  block_bet_oop: 0.10
+  limped_pot_menu_bb: 1
+multiway:
+  cbet: "nettement moins, pas de bluff pur"
+  size_max_pct_pot: 0.50
+  one_pair_commits_at_spr_max_vs_loose: 2.0
+  btn_fold_vs_quarter_pot_cbet_with_player_behind: 0.31
+  hu_equivalent: 0.10
+default_reads_unknown_micro:
+  - "un limp est cappé et faible"
+  - "son c-bet est chargé en value et moins fréquent que GTO"
+  - "une grosse mise est de la force, sauf répétée (sizing tell)"
+  - "un limpeur qui checke le flop est très faible"
+  - "une BB qui paie seulement sur flop As-haut est cappée"
+  - "ne pas interpréter chaque relance adverse comme un move"
+check_continuation:
+  in_position_factor: 1.0        # EV du check ≈ équité × pot en position (6.5)
+  out_of_position_factor: 0.85

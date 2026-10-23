@@ -1,0 +1,8 @@
+{% if villain_name %}{{ villain_name }}{% else %}L'adversaire{% endif %}{% if villain_bb %} ({{ villain_bb|num }} BB){% endif %} {% if facing == "shove" %}fait tapis{% elif facing == "checkraise" %}check-relance{% elif facing == "raise_postflop" %}relance{% else %}mise gros{% endif %}{% if facing_size_bb %} à {{ facing_size_bb|num }} BB{% endif %} {% if street_fr %}au {{ street_fr }}{% endif %}{% if board %} sur {{ board }}{% endif %}. Tu as {{ hand_class_fr }}{% if hero_cards %} ({{ hero_cards }}){% endif %}.
+{% if required_equity %}Il te faut {{ required_equity|pct }} d'équité pour payer{% if to_call_bb %} ({{ to_call_bb|num }} BB dans un pot de {{ pot_bb|num }} BB){% endif %}.{% endif %}
+{% if shown_n %}Range montrée dans ce nœud (n = {{ shown_n }}) : {{ shown_strong }} fort{% if shown_top_pair is defined %} / {{ shown_top_pair }} top paire{% endif %}{% if shown_weak_pair is defined %} / {{ shown_weak_pair }} petite paire{% endif %}{% if shown_nothing is defined %} / {{ shown_nothing }} rien{% endif %}.{% endif %}
+{% if equity %}Ton équité contre cette range ≈ {{ equity|pct }}{% if ev_call is defined %} → payer ≈ {{ ev_call|bb }}{% endif %}.{% endif %}
+{% if spr %}SPR {{ spr|num }}{% if spr_note %} : {{ spr_note }}{% endif %}.{% endif %}
+{% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
+{% include "_ev_table.j2" %}
+{% include "_hypothesis.j2" %}

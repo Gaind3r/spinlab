@@ -108,7 +108,42 @@ def cmd_validate(args) -> int:
 
 
 def cmd_weekly(args) -> int:
-    print("rapport hebdomadaire : disponible au jalon M6")
+    conn = connect(args.db)
+    try:
+        from core.coach.weekly import weekly_report, save_weekly
+    except ImportError:
+        print("rapport hebdomadaire : module coach absent")
+        return 1
+    rep = weekly_report(conn, week=args.week)
+    save_weekly(conn, rep)
+    if args.json:
+        print(json.dumps(rep, ensure_ascii=False, indent=2, default=str))
+    else:
+        for line in rep.get("lines", []) or [json.dumps(rep, ensure_ascii=False, default=str)[:4000]]:
+            print(line)
+    return 0
+
+
+def cmd_leaks(args) -> int:
+    conn = connect(args.db)
+    from core.coach.leaks import leak_table, choose_theme
+    t = leak_table(conn, stake=args.stake, since_iso=parse_date(args.since).isoformat() if args.since else None)
+    print(f"=== Fuites sur {t['games']} parties (jetons par 100 parties, contre la population) ===")
+    for d in t["leaks"][:15]:
+        print(f"{d['chips_per_100']:+8.1f}  n = {d['n']:4d}  ({d['freq_per_100']:.1f}/100)  tendance 4 sem. {d['trend_4w']:+.1f}  {d['label']}")
+    th = choose_theme(conn, stake=args.stake)
+    print(f"Thème de la semaine : {th.get('label')} — {th.get('reason')}")
+    return 0
+
+
+def cmd_theme(args) -> int:
+    conn = connect(args.db)
+    from db import get_setting, set_setting
+    if args.set:
+        set_setting(conn, "theme_override", args.set)
+        print(f"thème forcé : {args.set}")
+    cur = get_setting(conn, "theme_current")
+    print(cur or "aucun thème calculé (lance un import)")
     return 0
 
 
@@ -144,7 +179,16 @@ def main(argv=None) -> int:
     s.add_argument("--groups", help="ex. V1,V2,V3")
     s.set_defaults(fn=cmd_validate)
     s = sub.add_parser("weekly", help="rapport hebdomadaire")
+    s.add_argument("--week", help="semaine ISO ex. 2026-W42 (défaut : dernière complète)")
+    s.add_argument("--json", action="store_true")
     s.set_defaults(fn=cmd_weekly)
+    s = sub.add_parser("leaks", help="fuites, forces, manques")
+    s.add_argument("--stake", type=float)
+    s.add_argument("--since")
+    s.set_defaults(fn=cmd_leaks)
+    s = sub.add_parser("theme", help="thème de la semaine (--set famille pour forcer)")
+    s.add_argument("--set")
+    s.set_defaults(fn=cmd_theme)
     s = sub.add_parser("serve", help="lancer l'API")
     s.add_argument("--port", type=int, default=8765)
     s.set_defaults(fn=cmd_serve)

@@ -1,0 +1,140 @@
+# Marqueurs du classifieur événementiel d'adversaire (6.9). Une action suffit à poser une étiquette (SmartSpin :
+# « si c'est arrivé une fois, ça arrivera encore » [COACH]). A priori « inconnu = récréatif » sous 10 €. Les poids
+# initiaux sont à régler sur la base (adaptation 6.10) ; ils sont additionnés par catégorie (rec / reg) et par
+# sous-étiquette. Chaque marqueur compte une fois par adversaire et par partie (les occurrences restent dans `evidence`).
+# Les champs numériques (profondeurs, seuils, tailles) reprennent le texte de `trigger` sous forme lisible par le code
+# (`core/typing/classifier.py` ne contient aucune valeur de stratégie).
+version: 2
+date: 2026-10-23
+unknown_is_rec_below_stake: 10
+reg_requires_min_hands: 10
+memory_min_hands: 100            # mémoire par pseudo seulement à partir de 100 mains cumulées
+memory_majority: 0.6             # part des parties passées portant la même étiquette pour qu'elle serve de prior
+label_threshold:
+  rec: 1                         # score rec ≥ 1 → rec
+  reg: 3                         # score reg ≥ 3 et aucun marqueur rec → reg
+markers:
+  - id: btn_open_limp_deep
+    label: rec
+    sublabel: limper
+    weight: 3
+    strength: fort
+    trigger: "open-limp du bouton à 15–25 BB"
+    depth_bb: [15, 25]           # tapis effectif du limpeur (plus petit de son tapis et du plus gros tapis adverse)
+    source: "GTO Wizard Top 5 Mistakes ; SmartSpin [SOLVEUR/COACH]"
+  - id: sb_limp_short_often
+    label: rec
+    sublabel: limper
+    weight: 2
+    trigger: "SB qui limpe ≥ 30 % à ≤ 12 BB (≥ 3 occasions)"
+    min_occasions: 3
+    threshold: 0.30
+    depth_bb_max: 12.5           # bande ≤ 12 BB (bornes des bandes de `core.population.depth_band`)
+    source: "SmartSpin [COACH]"
+  - id: sb_limp_only
+    label: rec
+    sublabel: limper
+    weight: 2
+    trigger: "SB (tête-à-tête ou à 3) qui n'entre qu'en limpant : ≥ 75 % de limps parmi ses entrées volontaires et jamais d'ouverture par relance, ≥ 3 limps, toute profondeur"
+    min_occasions: 3
+    threshold: 0.75
+    source: "cahier des charges V13 (joueur à 47 BB : 4 limps SB sur 4, aucune relance) ; SmartSpin [COACH] ; GTO Wizard Isolating Limpers [SOLVEUR]"
+  - id: btn_vpip_extreme
+    label: rec
+    weight: 1
+    trigger: "BTN VPIP ≥ 45 % ou ≤ 25 % à 20–25 BB (≥ 8 occasions)"
+    min_occasions: 8
+    low: 0.25
+    high: 0.45
+    depth_bb: [20, 25]
+    source: "GTO Gecko 38–40 % [SOLVEUR]"
+  - id: big_open_or_big_cbet
+    label: rec
+    sublabel: big_baller
+    weight: 1
+    strength: fort
+    trigger: "ouverture > 2 BB au BTN / SB HU, ou c-bet > ½ pot ; sizing_tell si vu 2× de suite"
+    repeat_sublabel: sizing_tell
+    note: "conflit encodé : les regs bitB ouvrent 2,5× → une ouverture 2,5× seule ne pèse rien (weight 0 si ≤ 2,5 BB)"
+    neutral_up_to_bb: 2.5
+    cbet_max_pct_pot: 0.5        # c-bet (hors tapis) strictement au-dessus → gros c-bet
+    source: "SmartSpin [COACH] ; bitB [MARKETING]"
+  - id: donk_big
+    label: rec
+    sublabel: fast_player
+    weight: 1
+    trigger: "donk ≥ ⅔ pot"
+    threshold_pct_pot: 0.66
+    source: "SmartSpin [COACH]"
+  - id: station_call_down
+    label: rec
+    sublabel: station
+    weight: 3
+    trigger: "call de 4e paire ou pire sur deux rues (abattage)"
+    pair_order_min: 4            # 1 = top paire, 2 = 2e paire… ; sans paire = pire
+    streets_called_min: 2
+    source: "GTO Wizard Calling Stations [SOLVEUR]"
+  - id: non_value_bettor
+    label: rec
+    sublabel: non_value_bettor
+    weight: 2
+    trigger: "check-back d'une main forte (deux paires+) à la river (abattage)"
+    strong_classes: [two_pair, set_plus, straight_plus]
+    source: "SmartSpin [COACH]"
+  - id: under_bluffer
+    label: rec
+    sublabel: under_bluffer
+    weight: 1
+    trigger: "trois checks sans valeur de showdown"
+    no_showdown_value_classes: [nothing, draw]
+    source: "SmartSpin [COACH]"
+  - id: hu_vpip_low
+    label: rec
+    sublabel: passive
+    weight: 2
+    trigger: "VPIP HU < 75 % sous 15 BB (≥ 8 occasions)"
+    min_occasions: 8
+    threshold: 0.75
+    depth_bb_max: 15
+    source: "GTO Wizard : 70–90 % de mains jouées HU [SOLVEUR]"
+  - id: maniac
+    label: rec
+    sublabel: maniac
+    weight: 2
+    trigger: "pousse ≥ 70 % des mains (≥ 5 occasions), ou 3 tapis de suite, ou tapis à ≥ 20 BB"
+    min_occasions: 5
+    threshold: 0.70
+    streak: 3                    # tapis préflop agressifs sur 3 mains consécutives du joueur
+    shove_deep_bb: 20            # tapis préflop (ouverture ou sur-relance) à ≥ 20 BB effectifs
+    source: "GTO Wizard, VIP-Grinders [MARKETING]"
+  - id: nit
+    label: rec
+    sublabel: nit
+    weight: 1
+    trigger: "pousse serré à 8–10 BB (< 20 % sur ≥ 5 occasions), paie les tapis trop serré, limp/fold HU"
+    min_occasions: 5
+    threshold: 0.20
+    depth_bb: [8, 10]
+    limp_fold_min: 2             # limp SB tête-à-tête puis fold sur relance, au moins deux fois
+    source: "GTO Wizard [SOLVEUR] ; VIP-Grinders [MARKETING]"
+  - id: bb_overfolder
+    label: neutral               # étiquette d'exploitation seule : ne pèse ni rec ni reg (3.8)
+    sublabel: bb_overfolder
+    weight: 0
+    trigger: "BB qui couche 2 fois au premier tour face à une relance (hors tapis)"
+    folds_min: 2
+    first_hands: 6               # « premier tour » = deux orbites à 3 joueurs
+    source: "VIP-Grinders [MARKETING] (3.8 : élargir la range de tapis au bouton)"
+  - id: reg_profile
+    label: reg
+    weight: 3
+    trigger: "zéro limp + ouvertures uniformes 2–2,5× + open-shoves aux bonnes profondeurs + c-bets 33–50 % + push/call ≈ Nash ≤ 10 BB, sur ≥ 10 mains, sans aucun marqueur rec"
+    min_hands: 10
+    min_first_in: 3              # occasions d'entrer le premier nécessaires pour juger « zéro limp »
+    open_size_bb: [2, 2.5]
+    open_shove_depth_bb_max: 15  # un open-shove plus profond n'est pas une ouverture de reg
+    cbet_pct_pot: [0.30, 0.55]
+    nash_depth_bb_max: 10
+    nash_min_freq: 0.2           # main poussée / payée dont la fréquence Nash est < 0,2 → écart à Nash
+    min_criteria_met: 3          # critères positivement observés (sur 5) pour que le profil tire
+    source: "bitB [MARKETING] ; GTO Wizard [SOLVEUR]"

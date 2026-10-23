@@ -1,0 +1,5 @@
+Petite blinde à 3 joueurs{% if eff_bb %} à {{ eff_bb|num }} BB{% endif %} avec {{ hero_hand_class }}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if facing_fr %}, {{ facing_fr }}{% endif %}.
+{% if bb_fold_rate is defined %}La BB jette {{ bb_fold_rate|pct }} face à ta relance{% if bb_fold_n %} (n = {{ bb_fold_n }}){% endif %}.{% endif %}
+{% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
+{% include "_ev_table.j2" %}
+{% include "_hypothesis.j2" %}

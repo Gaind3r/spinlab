@@ -1,0 +1,2 @@
+{% if villain_type_fr %}Hypothèse : adversaire {{ villain_type_fr }}{% if evidence_fr %} ({{ evidence_fr }}){% endif %}.{% endif %}
+{% if alt_best %} Sous l'équilibre, la meilleure option serait {{ alt_best|act }}{% if alt_ev is defined %} ({{ alt_ev|bb }}){% endif %}.{% endif %}

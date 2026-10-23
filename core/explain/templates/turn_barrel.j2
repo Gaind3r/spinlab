@@ -1,0 +1,5 @@
+Turn{% if board %} {{ board }}{% endif %} : tu as {{ hand_class_fr }}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if pot_bb %}, pot {{ pot_bb|num }} BB{% endif %}{% if spr %}, SPR {{ spr|num }}{% endif %}.
+{% if folds_observed is defined %}Deuxième mise de {{ size_pct|pct }} du pot : ce type jette {{ folds_observed|pct }}{% if folds_n %} (n = {{ folds_n }}){% endif %} pour {{ folds_needed|pct }} nécessaires.{% endif %}
+{% if equity_if_called %}Si payé, ton équité ≈ {{ equity_if_called|pct }}.{% endif %}
+{% include "_ev_table.j2" %}
+{% include "_hypothesis.j2" %}

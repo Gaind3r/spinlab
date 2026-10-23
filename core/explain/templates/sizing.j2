@@ -1,0 +1,5 @@
+Taille choisie : {{ size_pct|pct }} du pot{% if size_bb %} ({{ size_bb|num }} BB){% endif %}{% if street_fr %} au {{ street_fr }}{% endif %}.
+{% if best_size_pct %}La taille la plus rentable contre ce type est {{ best_size_pct|pct }}{% if best_size_ev is defined %} ({{ best_size_ev|bb }}){% endif %}.{% endif %}
+{% if menu_fr %}Menu de tailles : {{ menu_fr }}.{% endif %}
+{% include "_ev_table.j2" %}
+{% include "_hypothesis.j2" %}

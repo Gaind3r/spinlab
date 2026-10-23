@@ -1,0 +1,5 @@
+{% if ev_table %}
+EV de chaque option{% if villain_type_fr %} contre un {{ villain_type_fr }}{% endif %} :{% for o in ev_table %} {{ o.option|act }} {{ o.ev_bb|bb }}{% if not loop.last %} ;{% endif %}{% endfor %}.
+{% endif %}
+{% if verdict_fr %}Verdict : {{ verdict_fr }}{% if delta_ev is defined and delta_ev > 0 %} ({{ delta_ev|bbabs }} de moins que la meilleure option{% if cost_vs_actual is defined %} ; contre la vraie main adverse : {{ cost_vs_actual|bb }}{% endif %}).{% else %}.{% endif %}{% endif %}
+{% if n_pop is defined %} Effectif de population : n = {{ n_pop }}{% if reliability %} ({{ reliability }}){% endif %}{% if prior_weight is defined %}, prior {{ prior_weight|pct }}{% endif %}.{% endif %}
