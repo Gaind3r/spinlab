@@ -98,3 +98,28 @@ sont prises « au plus raisonnable » et consignées ici.
 - V1 : 814 parties / 13 358 mains au lieu de 813 / 13 385 (voir M0).
 
 **Reste** : spots (sous-agent en cours), Nash (sous-agent en cours), puis M3.
+
+## M2 — base de connaissances préflop (23/10/2026)
+
+**Fait**
+- `core/nash/hu_pushfold.py` : équilibre tapis/jeter tête-à-tête calculé par point fixe sur 169 mains (amortissement 0,5
+  puis moyenne de jeu fictif, exploitabilité < 10⁻⁴), S = 3 → 25 BB par pas de 0,5, cache `knowledge/nash_hu.json`.
+  **V7 : 10 BB → push 57,9 %, call 37,2 %** (HRC 56,6 / 38,5 ; RangeMyHand 58,2). Push conforme à RMH à ±0,2 point de
+  5 à 10 BB.
+- `core/nash/btn3.py` : import de la grille RangeMyHand (`knowledge/nash_btn_rangemyhand.csv`, CC BY 4.0, attribution
+  exposée) : **40,3 / 34,7 / 33,0 / 30,3 / 26,0 %** à 5 / 8 / 10 / 12 / 15 BB (exact) ; secours 0,57 × HU à ±0,8 point.
+- `core/nash/calls3.py` : calls de la SB et de la BB face au tapis du bouton (point fixe à 3 joueurs, bouton fixé à la
+  grille RMH, équité 3-way approchée puis raffinée par Monte Carlo exact sur les mains frontière), `nash_calls3.json`.
+- `core/nash/limp_shove.py` (repère prudent du tapis sur limp, 6.3), `core/nash/tables.py` (`preflop_hu.yaml`,
+  `preflop_3max.yaml` : tableaux 3.2–3.3 en fréquences cibles étiquetées, grilles R3 228 / 502 combos, R9 112 combos).
+- `core/equity` : matrice 169 × 169 (`knowledge/equity_169.json`, 266 s à générer, versionnée pour éviter le recalcul).
+- Tests : `tests/test_v7_nash.py` (36) + `tests/test_equity.py` (12), 1,7 s.
+
+**Décisions / écarts**
+- Call HU à tapis très court plus serré que la colonne HRC (−6,3 / −5,1 / −2,4 / −3,0 points à 5 / 6 / 7 / 8 BB ; ≤ 1,2
+  point dès 10 BB) : modèle standard (call si équité > (S − 1)/2S avec retrait de cartes) ; la convention HRC à tapis
+  court n'est pas identifiable → tolérance de test ±7 sur le call sous 10 BB, ±3 sur le push.
+- Sous 8 BB la BB paie légitimement plus large que le bouton ne pousse (cote du pot) : le test de cohérence ne compare
+  BB et bouton qu'à partir de 8 BB.
+- Les caches JSON dérivés (`nash_hu.json`, `nash_calls3.json`, `equity_169.json`, `preflop_rank_169.json`) sont
+  versionnés avec `label`, `version`, `date` : un Mac neuf n'a rien à recalculer (sinon ≈ 10 min).

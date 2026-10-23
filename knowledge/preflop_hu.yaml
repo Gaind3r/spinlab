@@ -1,0 +1,148 @@
+# Préflop tête-à-tête (SB = bouton, BB) par tapis effectif — encodage du cahier des charges §3.3 (fréquences cibles) et
+# de la table Nash tapis/jeter §3.3 (repères HRC et RangeMyHand). Les pourcentages sont des **cibles par bande**, pas des
+# cases main par main : les grilles main par main viennent de `knowledge/nash_hu.json` (calcul) et du CSV RangeMyHand.
+# Convention : tapis effectif = plus petit tapis avant de poster ; bandes [stack_min, stack_max[ en BB ; la bande la plus
+# étroite qui contient S l'emporte (les points comme 8,5 BB spécialisent leur bande).
+# Étiquettes : [SOLVEUR] sortie de solveur publiée · [NASH] équilibre tapis/jeter · [MARKETING] contenu promotionnel
+# d'un stable · [COACH] consensus d'entraîneurs · [JOUEUR] règle personnelle · [CALCUL] calculé par SpinLab.
+version: 1
+date: 2026-10-23
+label: "[SOLVEUR + NASH] fréquences cibles préflop tête-à-tête (cahier des charges §3.3)"
+source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.3, §3.5 (R4, R5), §6.3"
+stack_convention: "tapis effectif = plus petit tapis avant de poster, en BB, sans ante"
+depth_bands:                      # bandes d'affichage et de statistiques (CLAUDE.md, §2)
+  - {name: "<=7", stack_min: 0, stack_max: 8}
+  - {name: "8-12", stack_min: 8, stack_max: 13}
+  - {name: "13-17", stack_min: 13, stack_max: 18}
+  - {name: "18-25", stack_min: 18, stack_max: 1000}
+
+spots:
+  sb_hu_first_in:
+    description: "SB (bouton) tête-à-tête, première à parler"
+    blocks:
+      - stack_min: 0
+        stack_max: 8
+        label: "[NASH]"
+        source: "HRC / RangeMyHand (§3.3) ; grille calculée : knowledge/nash_hu.json"
+        actions: {shove: [66, 74], limp: 0, raise: 0}
+        notes: "push/fold Nash : pousse 66–74 % ; plus large contre une BB qui couche trop (R5)"
+      - stack_min: 8
+        stack_max: 11
+        label: "[SOLVEUR]"
+        source: "GTO Wizard (§3.3) ; vs récréatifs VPIP ≈ 100 % [COACH]"
+        actions: {limp: [45, 60], shove: [22, 36], fold: [15, 20], raise: 0}
+        notes: "pas de min-raise ; mains fortes et faibles limpent, moyennes poussent ; la ligne limp/jam est une option évaluée, pas une erreur (R5)"
+      - stack_min: 8.25
+        stack_max: 8.75
+        label: "[SOLVEUR]"
+        source: "GTO Wizard 8,5 BB (§3.3)"
+        actions: {limp: 44.3, shove: 36.2, fold: 19.5, raise: 0}
+      - stack_min: 11
+        stack_max: 21
+        label: "[SOLVEUR]"
+        source: "GTO Wizard (§3.3)"
+        actions: {vpip: [70, 90]}
+        raise_size_bb: 2
+        notes: "min-raise 2 BB ou limp sur 70–90 % des mains ; à 20 BB : ≥ 70 % d'équité → min-raise, 50–70 % → mix, < 50 % → limp"
+      - stack_min: 21
+        stack_max: 1000
+        label: "[MARKETING]"
+        source: "Team Bas (§3.3)"
+        actions: {vpip: 95}
+        raise_size_bb: 2
+        notes: "min-raise ou limp ≈ 95 % des mains"
+
+  bb_hu_vs_shove:
+    description: "BB tête-à-tête face au tapis de la SB"
+    blocks:
+      - stack_min: 0
+        stack_max: 8
+        label: "[NASH]"
+        source: "HRC (§3.3) ; vs un récréatif qui pousse serré : resserrer nettement [SOLVEUR]"
+        actions: {call: [51, 69]}
+        notes: "paie 51–69 % face à un tapis Nash (68,6 % à 5 BB, 59,6 à 6, 50,8 à 7 selon HRC)"
+      - stack_min: 8
+        stack_max: 11
+        label: "[NASH]"
+        source: "HRC 10 BB (§3.3)"
+        actions: {call: [38.5, 48.4]}
+        notes: "call Nash : 48,4 % à 8 BB, 38,5 % à 10 BB (HRC) ; grille main par main : knowledge/nash_hu.json"
+      - stack_min: 11
+        stack_max: 1000
+        label: "[NASH + CALCUL]"
+        source: "knowledge/nash_hu.json (calcul) ; repères HRC : 33,0 % à 12, 28,4 à 15, 21,7 à 20"
+        actions: {call: [21.7, 33.0]}
+        notes: "call Nash calculé ; resserrer face aux récréatifs qui poussent plus serré que Nash (6.4)"
+
+  bb_hu_vs_limp:
+    description: "BB tête-à-tête face au limp de la SB"
+    blocks:
+      - stack_min: 0
+        stack_max: 8
+        label: "[JOUEUR]"
+        source: "R4 (§3.5) : ≤ 10 BB tapis selon la grille, sinon check"
+        actions: {}
+        iso_sizes_bb: ["shove"]
+        notes: "tapis ou check ; repère prudent du tapis sur limp : core/nash/limp_shove.py (6.3)"
+      - stack_min: 8
+        stack_max: 11
+        label: "[SOLVEUR]"
+        source: "GTO Wizard (§3.3)"
+        actions: {}
+        iso_sizes_bb: [2.5, 4, "shove"]
+        notes: "iso 2,5 BB / 4 BB / tapis ; vs limpeur récréatif ≤ 10 BB : iso surtout à tapis"
+      - stack_min: 11
+        stack_max: 21
+        label: "[SOLVEUR]"
+        source: "GTO Wizard (§3.3)"
+        actions: {sb_fold_to_shove_at_20bb: 82}
+        iso_sizes_bb: [3, 6, "shove"]
+        notes: "iso 3 BB / 6 BB / tapis ; le tapis fait coucher la SB ≈ 82 % à 20 BB ; checker l'option est une fuite"
+      - stack_min: 21
+        stack_max: 1000
+        label: "[JOUEUR]"
+        source: "R4 (§3.5) : > 15 BB iso 3 BB top 60 %, check le reste"
+        actions: {iso: 60}
+        iso_sizes_bb: [3]
+
+  bb_hu_vs_minraise:
+    description: "BB tête-à-tête face au min-raise 2 BB de la SB"
+    blocks:
+      - stack_min: 11
+        stack_max: 21
+        label: "[SOLVEUR]"
+        source: "GTO Wizard (§3.3)"
+        actions: {defend: [70, 80], call: 50, threebet_shove: [20, 30]}
+        notes: "défend 70–80 % (call ≈ 50 %, 3-bet-tapis le reste) ; 3-bets = tapis à ≤ 18 BB"
+      - stack_min: 21
+        stack_max: 1000
+        label: "[SOLVEUR]"
+        source: "GTO Wizard (§3.3)"
+        actions: {defend: 70}
+
+# Table Nash tapis/jeter de référence (§3.3). HRC [NASH, PokerStrategy/HoldemResources] ; RangeMyHand recalculé sur le jeu
+# de données CC BY 4.0 (nœud 6max SB = SB tête-à-tête ; nœud 6max BTN deux joueurs derrière = bouton à 3) [NASH + CALCUL].
+nash_pushfold_reference:
+  label: "[NASH] tables tapis/jeter de référence (§3.3)"
+  source_hrc: "HoldemResources Calculator via PokerStrategy (cahier des charges §3.3)"
+  source_rmh: "RangeMyHand Nash push/fold ranges (www.rangemyhand.com), CC BY 4.0 — knowledge/nash_btn_rangemyhand.csv"
+  tolerance_points: 3           # tolérance de comparaison du calcul maison avec HRC (écarts documentés dans NOTES_M2.md)
+  rows:
+    - {stack: 5,  hrc_sb_push: 74.1, hrc_bb_call: 68.6, rmh_sb_push: 72.2, rmh_btn3_push: 40.3, ratio_btn_sb: 0.56}
+    - {stack: 6,  hrc_sb_push: 70.1, hrc_bb_call: 59.6, rmh_sb_push: 68.7, rmh_btn3_push: 38.5, ratio_btn_sb: 0.56}
+    - {stack: 7,  hrc_sb_push: 66.2, hrc_bb_call: 50.8, rmh_sb_push: 66.2, rmh_btn3_push: 36.2, ratio_btn_sb: 0.55}
+    - {stack: 8,  hrc_sb_push: 62.6, hrc_bb_call: 48.4, rmh_sb_push: 62.5, rmh_btn3_push: 34.7, ratio_btn_sb: 0.56}
+    - {stack: 10, hrc_sb_push: 56.6, hrc_bb_call: 38.5, rmh_sb_push: 58.2, rmh_btn3_push: 33.0, ratio_btn_sb: 0.57}
+    - {stack: 12, hrc_sb_push: 51.4, hrc_bb_call: 33.0, rmh_sb_push: 51.7, rmh_btn3_push: 30.3, ratio_btn_sb: 0.59}
+    - {stack: 15, hrc_sb_push: 45.7, hrc_bb_call: 28.4, rmh_sb_push: 45.4, rmh_btn3_push: 26.0, ratio_btn_sb: 0.57}
+    - {stack: 18, hrc_sb_push: 42.1, hrc_bb_call: 23.8, rmh_sb_push: 42.0, rmh_btn3_push: 22.3, ratio_btn_sb: 0.53}
+    - {stack: 20, hrc_sb_push: 40.9, hrc_bb_call: 21.7, rmh_sb_push: 40.4, rmh_btn3_push: 19.8, ratio_btn_sb: 0.49}
+    - {stack: 25, hrc_sb_push: null, hrc_bb_call: null, rmh_sb_push: 35.3, rmh_btn3_push: 16.1, ratio_btn_sb: 0.46}
+
+# Repère prudent « tapis sur limp » (§6.3) : le limpeur paie avec la range de call Nash complète ; tapis si EV > 0.
+shove_over_limp:
+  label: "[NASH + CALCUL]"
+  source: "cahier des charges §6.3"
+  pot_bb: 2                      # limp 1 BB + BB 1 BB
+  limper_call_range: "nash_hu_call"   # la range de call Nash HU à S BB (knowledge/nash_hu.json)
+  notes: "ajusté ensuite par le fold-to-shove-over-limp mesuré (6.4)"

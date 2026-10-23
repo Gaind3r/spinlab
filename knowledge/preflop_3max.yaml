@@ -1,0 +1,199 @@
+# Préflop à 3 joueurs par tapis effectif — encodage du cahier des charges §3.2 (consensus GTO Wizard / GTO Gecko /
+# SimpleGTO [SOLVEUR], compléments Nash §3.3 [NASH]) et des grilles R3 / R9 de §3.5 [JOUEUR]. Les pourcentages sont des
+# **fréquences cibles par bande**, pas des cases main par main : les grilles main par main du bouton viennent du CSV
+# RangeMyHand (`knowledge/nash_btn_rangemyhand.csv`, CC BY 4.0, attribution obligatoire) et les calls à 3 de
+# `knowledge/nash_calls3.json` (calcul).
+# Convention : tapis effectif = plus petit tapis avant de poster ; bandes [stack_min, stack_max[ en BB ; la bande la plus
+# étroite qui contient S l'emporte (les points 13 BB et 15 BB spécialisent la bande 11–15).
+version: 1
+date: 2026-10-23
+label: "[SOLVEUR + NASH] fréquences cibles préflop à 3 joueurs (cahier des charges §3.2)"
+source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.2, §3.3, §3.5"
+stack_convention: "tapis effectif = plus petit tapis avant de poster, en BB, sans ante"
+fixed_rules:
+  - "le bouton ouvre toujours à 2 BB et ne limpe jamais"
+  - "la décision se prend sur le tapis effectif, pas sur le niveau"
+  - "chaque niveau dure 3–5 mains : l'entraînement porte sur les transitions raise-or-fold → mix raise/jam → push/fold"
+  - "tapis inégaux = stratégie différente (GTO Wizard : 187 configurations) → toujours afficher les trois tapis"
+
+spots:
+  btn_open:
+    description: "Bouton à 3, personne n'a ouvert"
+    blocks:
+      - stack_min: 20
+        stack_max: 1000
+        label: "[SOLVEUR]"
+        source: "GTO Gecko 25 BB (via cahier des charges §3.2)"
+        actions: {raise: [38, 40], limp: 0, shove: 0}
+        raise_size_bb: 2
+        range_raise: "22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, A2o+, K8o+, Q9o+, J9o+, T9o"
+        notes: "min-raise 2 BB sur 38–40 %, zéro limp ; A2o+ mixés bas"
+      - stack_min: 16
+        stack_max: 20
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {limp: 0}
+        raise_size_bb: 2
+        notes: "min-raise 2 BB ; les 3-bets deviennent des tapis vers 18 BB"
+      - stack_min: 11
+        stack_max: 16
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {limp: 0}
+        raise_size_bb: 2
+        notes: "arbre « 2 BB ou tapis », main par main : min-raise + open-jam des As assortis et paires moyennes"
+      - stack_min: 7
+        stack_max: 11
+        label: "[NASH]"
+        source: "RangeMyHand BTN à 3 (knowledge/nash_btn_rangemyhand.csv) via §3.2"
+        actions: {shove: [33.0, 34.7], limp: 0}
+        raise_size_bb: 2
+        notes: "open-jam ≈ un tiers des mains (Nash BTN 33,0 % à 10 BB, 34,7 % à 8 BB) ; min-raise le haut"
+      - stack_min: 0
+        stack_max: 7
+        label: "[NASH]"
+        source: "RangeMyHand BTN à 3 via §3.2 (40,3 % à 5 BB, 38,5 à 6, 36,2 à 7)"
+        actions: {shove: [38, 40], raise: 0, limp: 0}
+        notes: "push/fold pur"
+
+  sb_vs_btn_fold:
+    description: "SB à 3 quand le bouton couche (tête-à-tête de blindes)"
+    blocks:
+      - stack_min: 20
+        stack_max: 1000
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {fold: 33}
+        raise_size_bb: 3
+        notes: "relance ~3 BB polarisée + limp large (AA inclus) + fold du tiers bas ; ≈ ⅓ des mains jouées (texte source, ambigu : lu comme « le tiers bas est jeté »)"
+      - stack_min: 16
+        stack_max: 20
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {}
+        raise_size_bb: 3
+        notes: "mix relance ~3× / limp large"
+      - stack_min: 11
+        stack_max: 16
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {}
+        notes: "limp-jam ou open-jam, presque pas de raise-fold"
+      - stack_min: 14.5
+        stack_max: 16
+        label: "[SOLVEUR]"
+        source: "GTO Wizard 15 BB via bitB (§3.2)"
+        actions: {shove: 19.6, raise: 23.3, limp: 19.5, fold: 37.7}
+        raise_size_bb: 2.5
+      - stack_min: 12.5
+        stack_max: 13.5
+        label: "[SOLVEUR]"
+        source: "GTO Wizard 13 BB, arbre sans limp (§3.2)"
+        actions: {shove: 24.6, raise: 29.8, fold: 45.6, limp: 0}
+        raise_size_bb: 2
+        notes: "arbre sans limp"
+      - stack_min: 7
+        stack_max: 11
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {}
+        notes: "limp-jam / open-jam"
+      - stack_min: 0
+        stack_max: 7
+        label: "[NASH]"
+        source: "HRC (§3.3) ; grille calculée : knowledge/nash_hu.json"
+        actions: {shove: [70, 74], limp: 0, raise: 0}
+        notes: "push/fold tête-à-tête"
+
+  bb_vs_btn_raise:
+    description: "BB à 3 face au min-raise 2 BB du bouton"
+    blocks:
+      - stack_min: 20
+        stack_max: 1000
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {defend: [65, 70], threebet: [10, 14]}
+        threebet_size_bb: 6
+        notes: "3-bet ≈ 6 BB (3× l'ouverture ; SB 2,75× / BB 3,25× ou tapis) ; 4-bet = tapis"
+      - stack_min: 16
+        stack_max: 20
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {}
+        notes: "3-bet = tapis à ≤ 18 BB"
+      - stack_min: 11
+        stack_max: 16
+        label: "[SOLVEUR + TIM]"
+        source: "cahier des charges §3.2 (15 BB : fold ou tapis dominent) ; R6 (BB vs 2 BB ≤ 15 BB : tapis ou jeter, jamais payer, call −1,17 BB/main mesuré)"
+        actions: {call: 0}
+        notes: "fold ou tapis dominent"
+      - stack_min: 0
+        stack_max: 11
+        label: "[JOUEUR]"
+        source: "R6 (§3.5)"
+        actions: {call: 0}
+        notes: "tapis ou jeter"
+
+  bb_vs_sb_limp:
+    description: "BB à 3 face au limp de la SB (bouton couché)"
+    blocks:
+      - stack_min: 20
+        stack_max: 1000
+        label: "[SOLVEUR]"
+        source: "cahier des charges §3.2"
+        actions: {}
+        raise_size_bb: [3, 4]
+        notes: "relance 3–4 BB large : « checker l'option est une fuite »"
+
+  bb_vs_btn_shove:
+    description: "BB (ou SB) à 3 face au tapis du bouton"
+    blocks:
+      - stack_min: 11
+        stack_max: 16
+        label: "[NASH + CALCUL]"
+        source: "knowledge/nash_calls3.json (calcul propre point fixe à 3 joueurs, §6.3)"
+        actions: {}
+        notes: "ranges de call Nash, resserrées vs récréatifs"
+      - stack_min: 7
+        stack_max: 11
+        label: "[NASH + CALCUL]"
+        source: "knowledge/nash_calls3.json (§6.3)"
+        actions: {}
+        notes: "call Nash à 3"
+      - stack_min: 0
+        stack_max: 7
+        label: "[NASH]"
+        source: "HRC (§3.2 / §3.3)"
+        actions: {call_hu: [60, 69]}
+        notes: "call Nash tête-à-tête : 69 % à 5 BB, 60 % à 6 BB ; à 3 joueurs utiliser nash_calls3.json"
+
+# Grille du bouton : RangeMyHand (CC BY 4.0). Secours si le CSV manque : 0,57 × la fréquence HU (la règle orale
+# « seuil HU divisé par deux » est 3–4 points trop serrée ; 0,57 est le ratio BTN/SB observé à 5–15 BB, §3.3).
+btn_pushfold:
+  label: "[NASH]"
+  source: "RangeMyHand Nash push/fold ranges (www.rangemyhand.com), CC BY 4.0 — knowledge/nash_btn_rangemyhand.csv (v0.3.0, vérifié le 2026-10-12)"
+  csv: "nash_btn_rangemyhand.csv"
+  node_btn3: {table: "6max", seat: "BTN", players_behind: 2}
+  node_sb_hu: {table: "6max", seat: "SB", players_behind: 1}
+  fallback_ratio_btn_over_hu: 0.57
+  fallback_label: "[NASH + CALCUL] secours 0,57 × HU"
+  examples:
+    - {stack: 10, range: "22+, A2s+, A2o+ (A2o 56 %), K6s+ (K6s 85 %), KTo+, Q8s+, QTo+, J8s+, JTo, T7s+, T9o (77 %), 96s+ (96s 46 %), 86s+, 76s, 65s, 54s (66 %)"}
+    - {stack: 15, range: "22+, A2s+, A8o+ (A7o 17 %), K7s+, KTo+, Q8s+, QJo (87 %), QTo (82 %), J8s+, JTo, T7s+, 97s+, 86s+, 76s, 65s (65 %)"}
+
+# Garde-fous préflop de §3.5 (adversaire inconnu ou n < 30). Attention : dans les bilans 13 à 15, « règle 2 » = R3.
+guardrails:
+  r3_call_vs_shove:
+    label: "[JOUEUR] R3 call face à tapis préflop (bilan 8)"
+    source: "cahier des charges §3.5"
+    bands:
+      - {villain_bb_min: 10, villain_bb_max: 1000, inclusive_min: false, inclusive_max: true, range: "33+, A5s+, A7o+, KTs+, KJo+", combos: 228, pct: 17.2}
+      - {villain_bb_min: 6, villain_bb_max: 10, inclusive_min: true, inclusive_max: true, range: "22+, A2s+, A2o+, K2s+, K5o+, Q7s+, Q8o+, J9s+, JTo, T9s", combos: 502, pct: 37.9}
+      - {villain_bb_min: 0, villain_bb_max: 6, inclusive_min: true, inclusive_max: false, range: null, combos: null, pct: null, notes: "large : pas de grille fixe, utiliser le call Nash face à la range de tapis mesurée"}
+  r9_deep_shove:
+    label: "[JOUEUR] R9 tapis d'ouverture > 15 BB (bilan 9)"
+    source: "cahier des charges §3.5"
+    min_bb: 15
+    range: "77+, AJs+, AJo+, KQs, KQo"
+    combos: 112
+    notes: "sinon 2 BB ou jeter ; taux de tapis profonds hors liste = signal de tilt (0,45/100 mains en jeu normal, ≈ 2/100 le 15/10 soir)"
