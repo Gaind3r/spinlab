@@ -249,3 +249,13 @@ sont prises « au plus raisonnable » et consignées ici.
   lieu de relancer (313) ; 4) R1 (201) ; 5) BB HU sans iso face au limp (204) ; 6) river sans bluff (237). Le bilan 8
   parlait plutôt de calls de tapis **hors** range : les deux coexistent (115 `call_shove_out_of_range`), le moteur
   trouve surtout des folds trop prudents aux cotes offertes. À confronter aux vraies mains dans l'écran Fuites.
+
+## État de la validation (`spinlab validate`, 23/10/2026 soir)
+102 contrôles : **97 dans la tolérance, 5 écarts documentés** (affichés `ÉCART`, n'échouent pas) :
+- V3 zone « HU postflop » +19,0 contre +5 (les zones du bilan 8 ne sommaient pas au CEV) ;
+- V6 « jeu » −35,1 € contre −36,9 € (modèle de chance des cartes) ; V6 bis 4,89 / 13,39 € contre 5,39 / 13,85 (≤ 0,5 €) ;
+- V8 call face à tapis SB HU à 10–12 BB : 23 % contre 29 % (n = 86, Wilson [16 ; 33]).
+Groupes : V1 parser, V2 euros, V3 CEV `last_action` + zones + positions, V4 CEV `hero_called` + corrigé, V5 tapis,
+V6 euros 2 € + V6 bis, V7 constantes, V8 population 1 €, V9 verdicts des 18 mains de référence + audit, V10 simulateur,
+V11 unitaires (Wilson, rétrécissement, R9, SM-2). V12 (adaptation) et V13 (classifieur) sont couverts par
+`tests/test_v12_adapt.py`, `tests/test_v12_import.py` et `tests/test_v13_typing.py`.

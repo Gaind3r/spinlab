@@ -54,7 +54,7 @@ make install-web      # npm install
 make dev              # API (127.0.0.1:8765) + web (127.0.0.1:5173)
 make test             # tests rapides (fixtures)
 make test-full        # + tests sur data/raw (historiques complets) et tests lents
-make validate         # spinlab validate (V1–V13)
+make validate         # spinlab validate : V1–V11 en base (--groups V1,V9…) ; V12/V13 dans les tests
 .venv/bin/python -m cli.main import <zip|dossier>   # import incrémental + pipeline d'adaptation
 .venv/bin/python -m cli.main watch <dossier>        # surveillance (refuse en séance)
 .venv/bin/python -m cli.main bilan [--since JJ/MM] [--stake 2]
