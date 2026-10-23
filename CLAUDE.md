@@ -48,6 +48,7 @@ config/    rules.yaml, ladder.yaml, session.yaml, exclusions.yaml ; tests/ fixtu
 
 ## Commandes
 ```
+./lancer.command       # Mac : installe (Python/Node si besoin), construit l'interface, importe, lance sur 127.0.0.1:8765
 make install          # venv + dépendances Python
 make install-web      # npm install
 make dev              # API (127.0.0.1:8765) + web (127.0.0.1:5173)
@@ -67,4 +68,4 @@ Un jalon à la fois (M0 → M8, section 9), **tests du critère de passage écri
 pas de refonte après M1. Décision non couverte par la spec → la plus raisonnable, notée dans `NOTES.md`. Blocage > 2 h →
 `NOTES.md`, contourner. Interdits : UI lourde, authentification, cloud, Docker, microservices, optimisation prématurée,
 réécriture du parser pour un format non observé. Les données personnelles (`data/`) ne sont jamais versionnées ; seules les
-3 fixtures anonymisées de `tests/fixtures/` le sont.
+3 fixtures anonymisées de `tests/fixtures/` le sont. Mode d'emploi utilisateur : `LISEZMOI.md`.

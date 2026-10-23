@@ -205,10 +205,12 @@ class Engine:
             z = zone_for(hp, tgt["target"])
             slots.update({"target_pct": tgt["target"], "hand_pct": hp, "zone_fr": ZONE_FR[z], "target_source": tgt["source"]})
             passive = verdict.taken in ("fold",) or (spot.facing == "limp" and verdict.taken == "check")
+            # coût gradué : 0,5 BB à la frontière, +2 BB par tranche de 100 % d'écart au seuil (proxy monotone, documenté)
+            graded = 0.5 + 2.0 * abs(tgt["target"] - hp)
             if passive and z == "play":
                 if verdict.verdict not in ("mistake",):
                     verdict.verdict = "missed_value"
-                verdict.delta_ev = max(verdict.delta_ev, 0.5)
+                verdict.delta_ev = max(verdict.delta_ev, graded)
                 verdict.best_option = tgt["lines"][0] if verdict.best_option in ("fold", "check") else verdict.best_option
                 verdict.notes.append(f"zone solveur : {spot.hero_hand_class} est dans les {hp:.0%} meilleures mains, la référence en joue {tgt['target']:.0%} ({tgt['source']})")
             elif passive and z == "fold":
@@ -217,7 +219,7 @@ class Engine:
                 verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est hors des {tgt['target']:.0%} joués → jeter est la référence")
             elif not passive and z == "fold":
                 verdict.verdict = "mistake"
-                verdict.delta_ev = max(verdict.delta_ev, 0.5)
+                verdict.delta_ev = max(verdict.delta_ev, graded)
                 verdict.best_option = "fold" if spot.facing != "limp" else "check"
                 verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est hors des {tgt['target']:.0%} que la référence joue ({tgt['source']})")
             elif z == "edge":

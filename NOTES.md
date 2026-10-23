@@ -221,3 +221,12 @@ sont prises « au plus raisonnable » et consignées ici.
   affiché mais ne juge plus seul un fold : il produisait des « manques » sur presque tous les folds de la SB.
 - API : `sublabels` et `evidence_json` des étiquettes sont lus comme du JSON (liste de preuves) ; `trend_4w` vaut `null`
   sans période précédente.
+
+## Performances mesurées (conteneur 4 cœurs ; un Mac M3 Max va ≈ 3× plus vite)
+- Import complet de bout en bout (868 parties, 14 341 mains, 23 834 spots, toutes les étapes) : **469 s**, dont
+  décisions 434 s (3 processus), spots 6 s, typage 4 s, population 11 s, entraînement 2 s, paliers 2 s, tilt 1 s, hebdo 3 s.
+- Import incrémental de **50 parties nouvelles** : **137 s**, dont la ré-évaluation des 1 000 dernières parties de la
+  limite touchée (ici 332 parties à 2 €, 9 584 spots) comme le demande 6.10 (« les priors ont bougé »). Pour 1 000 parties
+  nouvelles la spec vise < 2 min : non tenu sur 4 cœurs (≈ 8–10 min), probablement tenu à ±50 % sur 12 cœurs. Levier
+  si besoin : limiter la ré-évaluation aux 300 dernières parties (une ligne dans `core/adapt/steps.py`).
+- `make test` (suite rapide, 210 tests) : ≈ 4 min, dont la moitié pour les pipelines complets sur les fixtures.
