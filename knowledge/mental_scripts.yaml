@@ -1,0 +1,75 @@
+# Scripts mentaux du coach de séance (3.7 « Mental », 7.6). Des scripts, pas des conseils : échauffement, carte
+# « injection de logique », cool-down avec mental hand history, note A/B/C, inchworm.
+# Étiquettes : [COACH] = pratique de coaching (pas mesurée) ; [SCIENCE] = fondé sur la littérature (voir core/coach/tilt.py).
+version: 1
+date: 2026-10-23
+label: "[COACH]"
+sources:
+  - "Jared Tendler & Barry Carter, The Mental Game of Poker (2011) et vol. 2 (2013) : échauffement, cool-down, mental hand history, injection de logique, inchworm, note A/B/C [COACH]"
+  - "Elliot Roe (A-Game Poker Masterclass, Primed Mind) : routine d'avant-séance courte, respiration, téléphone rangé [COACH]"
+  - "bitB Staking, interviews de joueurs Spin & Go (2019–2023) : volume, blocs courts, revue hebdomadaire [COACH]"
+  - "Détecteurs de tilt : Smith, Levere & Kurtzman 2009 ; Haaf et al. 2021 ; Eil & Lien 2014 [SCIENCE] — affichés à part des règles personnelles"
+language: fr
+
+warmup:
+  duration_min: [2, 3]
+  steps:
+    - key: breathing
+      seconds: 60
+      text: "Respire une minute : 6 cycles lents, 4 s pour inspirer, 6 s pour expirer. Les épaules descendent."
+    - key: phone
+      seconds: 10
+      text: "Téléphone en mode avion, hors de portée. Rien d'autre d'ouvert que les tables."
+    - key: theme
+      seconds: 20
+      text: "Thème de la semaine : {theme}. Une seule correction à la fois."
+    - key: fixed_leaks
+      seconds: 20
+      text: "Ce qui s'améliore déjà (4 semaines) : {fixed_leaks}. Tu sais déjà le faire : continue."
+    - key: recall
+      seconds: 40
+      text: "Rappel de 10 questions à tirer de l'entraîneur, sur : {recall}."
+    - key: logic_card
+      seconds: 15
+      text: "Relis ta carte « injection de logique »."
+    - key: rules
+      seconds: 15
+      text: "Règles de séance : {rules}. Règles personnelles, pas de la science."
+    - key: process
+      seconds: 10
+      text: "Objectif du jour : une décision à la fois, chiffres à l'appui. Pas d'objectif d'argent."
+
+logic_card_default: |
+  Je joue contre une population, pas contre une personne : 889 adversaires sur 979 vus une seule fois.
+  La chance se retire, pas le jeu : un tapis perdu à 60 % n'est pas une erreur.
+  Une paire face à la relance d'un joueur profond, je jette (R1) ; sans rien, pas de tapis après le flop (R7).
+  Après une main perdue de plus de 20 BB, je relâche la souris 10 secondes avant la main suivante.
+  Si je veux « me refaire », j'arrête : −20 € par jour, 2 tables, 2 heures, pas après minuit.
+  Le CEV d'une séance ne prouve rien (σ ≈ 430 jetons par partie). Ce qui compte, c'est la décision.
+
+cooldown:
+  title: "Cool-down (2 min) : mental hand history + note A/B/C"
+  fields:
+    - key: trigger
+      label: "Déclencheur"
+      prompt: "Quelle main, quel moment, quel chiffre a fait bouger quelque chose ?"
+    - key: thought
+      label: "Pensée"
+      prompt: "Qu'est-ce que je me suis dit à ce moment-là, mot pour mot ?"
+    - key: emotion
+      label: "Émotion"
+      prompt: "Qu'est-ce que j'ai ressenti (colère, peur, excitation, ennui) et à quelle intensité de 1 à 10 ?"
+    - key: action
+      label: "Action"
+      prompt: "Qu'est-ce que j'ai fait ensuite (ligne jouée, tables ouvertes, pause ou non) ?"
+    - key: next_time
+      label: "La prochaine fois"
+      prompt: "Quelle phrase de logique je m'injecte dès que ce déclencheur revient ?"
+  grades:
+    A: "Séance jouée comme prévu : règles tenues, décisions prises avec les chiffres, arrêt à l'heure."
+    B: "Une dérive repérée et corrigée pendant la séance (une règle ou un moment de tilt)."
+    C: "Deux dérives ou plus, ou une dérive non corrigée : la séance a été jouée en pilote automatique."
+  note: "La note A/B/C juge le processus, jamais le résultat en euros ni le CEV de la séance (σ ≈ 430)."
+
+inchworm:
+  text: "Vue inchworm (Tendler) : ton niveau est une distribution, pas un point. On progresse en remontant les pires séances ; les meilleures suivront."
