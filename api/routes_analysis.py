@@ -55,6 +55,9 @@ def hand_decisions(hand_id: str):
                 except Exception:
                     d[k[:-5]] = {}
             d["verdict"] = dict(v) if v else None
+            if v:
+                from core.decision.families import family_label
+                d["verdict"]["leak_family_label"] = family_label(v["leak_family"]) if v["leak_family"] else None
             if v and v["slots_json"]:
                 try:
                     d["verdict"]["slots"] = json.loads(v["slots_json"])

@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Optional
 
 from core.coach.sessions import PARIS
-from core.decision.families import FAMILIES_FR
+from core.decision.families import FAMILIES_FR, family_label
 from core.explain.render import FR, VERDICT_FR, VILLAIN_FR, fr_action
 from core.models import Action, Hand
 from db.repository import load_hand
@@ -198,7 +198,7 @@ def render_hand(conn: sqlite3.Connection, hand_id: str, index: int = 1, total: i
             if v.get("delta_ev_bb") and v["delta_ev_bb"] > 0:
                 vtxt += f" ({_num(v['delta_ev_bb'], 2)} BB de moins que la meilleure option : {fr_action(v.get('best_option'))})"
             if v.get("leak_family"):
-                vtxt += f" — famille : {FAMILIES_FR.get(v['leak_family'], v['leak_family'])}"
+                vtxt += f" — famille : {family_label(v['leak_family'])}"
             lines.append(f"Verdict : {vtxt}")
             vt = v.get("villain_type_used") or "unknown"
             if pop:
@@ -224,7 +224,7 @@ def export_pack(conn: sqlite3.Connection, hand_ids: Optional[list[str]] = None, 
     """Pack de mains en texte brut. Sans `hand_ids` : les pires erreurs (de la famille si donnée) depuis `since_iso`."""
     ids = list(hand_ids) if hand_ids else select_hands(conn, family=family, limit=limit, since_iso=since_iso, stake=stake)
     ids = ids[:limit] if limit else ids
-    header = [f"SpinLab — pack de {len(ids)} main(s)" + (f" — famille : {FAMILIES_FR.get(family, family)}" if family else "")
+    header = [f"SpinLab — pack de {len(ids)} main(s)" + (f" — famille : {family_label(family)}" if family else "")
               + f" — généré le {datetime.now(PARIS).strftime('%d/%m/%Y %Hh%M')} (Paris)",
               "Montants en BB (jetons entre parenthèses). Les EV sont contre la population typée ; l'alternative sous l'équilibre est donnée quand elle existe.",
               "Pseudos adverses remplacés par Joueur 1/2." if anonymize else "Pseudos réels conservés (anonymize=False).", ""]

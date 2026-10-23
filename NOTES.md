@@ -230,3 +230,22 @@ sont prises « au plus raisonnable » et consignées ici.
   nouvelles la spec vise < 2 min : non tenu sur 4 cœurs (≈ 8–10 min), probablement tenu à ±50 % sur 12 cœurs. Levier
   si besoin : limiter la ré-évaluation aux 300 dernières parties (une ligne dans `core/adapt/steps.py`).
 - `make test` (suite rapide, 210 tests) : ≈ 4 min, dont la moitié pour les pipelines complets sur les fixtures.
+
+## Reste / non fait (état au 23/10/2026 au soir)
+- **M9 (optionnel) non réalisé** : pas de bibliothèque TexasSolver HU précalculée (6.8). L'hypothèse « équilibre » du
+  moteur repose sur des approximations documentées (MDF, ranges polarisées théoriques, Nash préflop), pas sur des
+  solves. L'architecture prévoit l'emplacement (`knowledge/solver_hu/`, second affichage « sous l'équilibre »).
+- Pas de panneau « confrontations aux tapis / tableau dans les pots sans tapis » (v2.1 optionnel).
+- Les familles de fuites fines (`postflop:turn:bet:check>bet_medium`) remplacent les « autre préflop / postflop » ;
+  elles restent nombreuses : l'écran Fuites les classe par coût, le thème de la semaine prend la plus coûteuse.
+- Le modèle d'EV postflop (ranges par classe lues relativement au héros, priors étiquetés quand n < 10) est volontairement
+  simple et transparent ; ses verdicts « par EV » portent la mention « confiance : prior étiqueté » quand la population
+  n'a pas 30 occasions. Les garde-fous R1–R9 et les zones préflop du solveur sont les parties les plus robustes.
+- `watch` tourne en une passe ou en boucle (`--loop`) ; pas de démon installé au démarrage du Mac (volontaire : jamais
+  pendant une séance).
+- Classement des fuites après affinage des familles (23/10 soir, 866 parties) : 1) préflop, face à un tapis : jeter au
+  lieu de payer (348 occasions, ≈ 1,5 BB chacune : folds de mains dont l'EV de call contre la range de tapis Nash × 0,85
+  dépasse +0,5 BB) ; 2) préflop, premier à parler : jeter au lieu de 2 BB (490) ; 3) flop, face à une mise : jeter au
+  lieu de relancer (313) ; 4) R1 (201) ; 5) BB HU sans iso face au limp (204) ; 6) river sans bluff (237). Le bilan 8
+  parlait plutôt de calls de tapis **hors** range : les deux coexistent (115 `call_shove_out_of_range`), le moteur
+  trouve surtout des folds trop prudents aux cotes offertes. À confronter aux vraies mains dans l'écran Fuites.

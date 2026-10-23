@@ -12,7 +12,7 @@ from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from core.coach.sessions import PARIS
-from core.decision.families import FAMILIES_FR
+from core.decision.families import FAMILIES_FR, family_label
 from db import get_setting, now_iso
 
 KINDS = ("hypothese", "drill", "relance", "mental", "note")
@@ -36,7 +36,7 @@ def _row(r: sqlite3.Row) -> dict:
     d = dict(r)
     d["data"] = json.loads(d.pop("data_json")) if d.get("data_json") else None
     d["kind_fr"] = KINDS_FR.get(d["kind"], d["kind"])
-    d["theme_label"] = FAMILIES_FR.get(d["theme"], d["theme"]) if d.get("theme") else None
+    d["theme_label"] = family_label(d["theme"]) if d.get("theme") else None
     try:
         d["created_paris"] = datetime.fromisoformat(d["created_at"].replace("Z", "+00:00")).astimezone(PARIS).strftime("%d/%m/%Y %Hh%M")
     except ValueError:
@@ -85,7 +85,7 @@ def theme_timeline(conn: sqlite3.Connection, family: str, stake: Optional[float]
     since = theme_start(conn, family, entries)
     transfer = transfer_report(conn, family, since, stake=stake)
     steps = {k: [e for e in entries if e["kind"] == k] for k in KINDS}
-    texts = [f"thème « {FAMILIES_FR.get(family, family)} » depuis le {datetime.fromisoformat(since.replace('Z', '+00:00')).astimezone(PARIS).strftime('%d/%m/%Y')} : "
+    texts = [f"thème « {family_label(family)} » depuis le {datetime.fromisoformat(since.replace('Z', '+00:00')).astimezone(PARIS).strftime('%d/%m/%Y')} : "
              f"{len(steps['hypothese'])} hypothèse(s), {len(steps['drill'])} drill(s), {len(steps['relance'])} relance(s), {len(steps['mental'])} note(s) mentales"]
     for e in entries:
         texts.append(f"{e['created_paris']} — {e['kind_fr']} : {e['text']}")
@@ -93,5 +93,5 @@ def theme_timeline(conn: sqlite3.Connection, family: str, stake: Optional[float]
     missing = [KINDS_FR[k] for k in ("hypothese", "drill", "relance") if not steps[k]]
     if missing:
         texts.append("étape(s) manquante(s) dans le cycle hypothèse → drill → relance : " + ", ".join(missing))
-    return {"family": family, "label": FAMILIES_FR.get(family, family), "since": since, "entries": entries,
+    return {"family": family, "label": family_label(family), "since": since, "entries": entries,
             "counts": {k: len(v) for k, v in steps.items()}, "transfer": transfer, "missing_steps": missing, "texts": texts}

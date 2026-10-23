@@ -7,7 +7,7 @@ import sqlite3
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 
-from core.decision.families import FAMILIES_FR
+from core.decision.families import FAMILIES_FR, family_label
 
 
 def _games(conn, stake, since_iso, until_iso) -> int:
@@ -52,7 +52,7 @@ def leak_table(conn: sqlite3.Connection, stake: Optional[float] = None, since_is
     prev_cut = (now - timedelta(days=56)).isoformat().replace("+00:00", "Z")
     for r in rows:
         f = r["leak_family"] or "autre"
-        d = fam.setdefault(f, {"family": f, "label": FAMILIES_FR.get(f, f), "n": 0, "chips": 0.0, "bb": 0.0, "cost_actual_chips": 0.0,
+        d = fam.setdefault(f, {"family": f, "label": family_label(f), "n": 0, "chips": 0.0, "bb": 0.0, "cost_actual_chips": 0.0,
                                "recent_n": 0, "recent_chips": 0.0, "prev_n": 0, "prev_chips": 0.0, "examples": [], "kinds": {}})
         d["n"] += 1
         d["chips"] += r["delta_ev_chips"] or 0.0
@@ -97,6 +97,7 @@ def choose_theme(conn: sqlite3.Connection, stake: Optional[float] = None, previo
     since = (datetime.now(timezone.utc) - timedelta(days=60)).isoformat().replace("+00:00", "Z")
     table = leak_table(conn, stake=stake, since_iso=since)
     cands = [d for d in table["leaks"] if d["n"] >= 10 and d["family"] not in ("preflop_other", "postflop_other", "autre")]
+    # un thème doit être travaillable : les familles fines (rue:action) restent éligibles, les plus coûteuses d'abord
     if not cands:
         cands = [d for d in table["leaks"] if d["n"] >= 5]
     if previous:

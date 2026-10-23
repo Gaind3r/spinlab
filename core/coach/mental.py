@@ -16,7 +16,7 @@ from core import KNOWLEDGE_DIR
 from core.coach.leaks import choose_theme, leak_table
 from core.coach.sessions import PARIS
 from core.coach.tilt import session_cfg
-from core.decision.families import FAMILIES_FR
+from core.decision.families import FAMILIES_FR, family_label
 from db import get_setting, now_iso, set_setting
 
 SCRIPTS_PATH = KNOWLEDGE_DIR / "mental_scripts.yaml"
@@ -43,7 +43,7 @@ def current_theme(conn: sqlite3.Connection) -> dict:
     if raw:
         t = json.loads(raw)
         if t.get("family"):
-            t.setdefault("label", FAMILIES_FR.get(t["family"], t["family"]))
+            t.setdefault("label", family_label(t["family"]))
             return t
     return choose_theme(conn)
 

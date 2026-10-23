@@ -18,7 +18,7 @@ from core.coach.leaks import choose_theme, leak_table
 from core.coach.sessions import PARIS
 from core.coach.tilt import _fmt, _pct, mean_ci, r8_report, r8_summary, tilt_report, tilt_summary, Z95
 from core.decision.audit import range_audit
-from core.decision.families import FAMILIES_FR
+from core.decision.families import FAMILIES_FR, family_label
 from core.luck.report import period_report
 from core.population.store import PopulationLookup
 from db import get_setting, now_iso
@@ -139,7 +139,7 @@ def transfer_report(conn: sqlite3.Connection, family: Optional[str], since_iso: 
     `since_iso` : delta_ev moyen par occasion, erreurs de la famille pour 100 parties, avec n des deux côtés."""
     if not family:
         return {"family": None, "label": "aucun thème précédent", "text": "transfert : pas de thème précédent, rien à mesurer", "measurable": False}
-    label = FAMILIES_FR.get(family, family)
+    label = family_label(family)
     if not since_iso:
         since_iso = _iso(datetime.now(timezone.utc) - timedelta(days=7))
     filt = FAMILY_FILTERS.get(family)

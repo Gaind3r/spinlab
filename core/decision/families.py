@@ -73,7 +73,7 @@ def family_for(spot, verdict: str, taken: str, best: str, guardrail: Optional[st
             return "bb_hu_no_iso"
         if spot.hero_position == "BB" and spot.facing == "minraise" and taken == "call" and spot.eff_stack_bb <= 15:
             return "call_minraise_bb_short"
-        return "preflop_other"
+        return _fine("preflop", spot, taken, best)
     if spot.players_in_hand >= 3 and taken in ("bet", "bet_small", "bet_medium", "bet_big", "shove") and cls in ("nothing", "draw"):
         return "multiway_bluff"
     if st == "flop" and spot.facing == "nothing" and taken.startswith("bet") and villain_type == "reg" and verdict == "mistake":
@@ -82,4 +82,34 @@ def family_for(spot, verdict: str, taken: str, best: str, guardrail: Optional[st
         return "overfold_vs_reg_cbet"
     if st == "flop" and spot.facing == "bet" and taken == "call" and villain_type == "rec" and verdict == "mistake":
         return "overcall_vs_rec_cbet"
-    return "postflop_other"
+    return _fine("postflop", spot, taken, best)
+
+
+ACTION_FR_SHORT = {"fold": "jeter", "check": "check", "call": "payer", "limp": "limper", "complete": "compléter", "minraise": "2 BB",
+                   "raise": "relancer", "3bet": "sur-relancer", "shove": "tapis", "iso": "iso", "iso_shove": "iso-tapis", "bet": "miser",
+                   "bet_small": "miser petit", "bet_medium": "miser moyen", "bet_big": "miser gros", "checkraise": "check-raise", "donk": "donk"}
+FACING_FR_SHORT = {"nothing": "premier à parler", "limp": "face à un limp", "minraise": "face à 2 BB", "raise": "face à une relance",
+                   "3bet": "face à un 3-bet", "shove": "face à un tapis", "bet": "face à une mise", "raise_postflop": "face à une relance",
+                   "checkraise": "face à un check-raise", "donk": "face à un donk"}
+STREET_FR = {"preflop": "préflop", "flop": "flop", "turn": "turn", "river": "river"}
+
+
+def _fine(prefix: str, spot, taken: str, best: str) -> str:
+    """Famille fine de repli : rue, action affrontée, action prise → meilleure (ex. `postflop:turn:bet:check>bet_medium`)."""
+    street = spot.street if prefix == "postflop" else "preflop"
+    return f"{prefix}:{street}:{spot.facing}:{taken}>{best}"
+
+
+def family_label(family: str) -> str:
+    """Libellé français d'une famille, y compris les familles fines générées."""
+    if not family:
+        return "autre"
+    if family in FAMILIES_FR:
+        return FAMILIES_FR[family]
+    parts = family.split(":")
+    if len(parts) == 4 and ">" in parts[3]:
+        _, street, facing, pair = parts
+        taken, best = pair.split(">", 1)
+        return (f"{STREET_FR.get(street, street)}, {FACING_FR_SHORT.get(facing, facing)} : "
+                f"{ACTION_FR_SHORT.get(taken, taken)} au lieu de {ACTION_FR_SHORT.get(best, best)}")
+    return family
