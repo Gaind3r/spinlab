@@ -259,3 +259,5 @@ Groupes : V1 parser, V2 euros, V3 CEV `last_action` + zones + positions, V4 CEV 
 V6 euros 2 € + V6 bis, V7 constantes, V8 population 1 €, V9 verdicts des 18 mains de référence + audit, V10 simulateur,
 V11 unitaires (Wilson, rétrécissement, R9, SM-2). V12 (adaptation) et V13 (classifieur) sont couverts par
 `tests/test_v12_adapt.py`, `tests/test_v12_import.py` et `tests/test_v13_typing.py`.
+- Suites de tests au 23/10 soir : `make test` 211 tests rapides verts ; `pytest -m fulldata` 27 tests sur `data/raw`
+  verts (parser complet, validate V1–V9, spots, classifieur, coach).
