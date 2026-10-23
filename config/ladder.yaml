@@ -3,6 +3,8 @@ version: 1
 date: 2026-10-23
 source: "section 7.5 du cahier des charges [JOUEUR]"
 cev_sigma_default: 430             # écart-type du CEV par partie (2+2 : 400–460 ; le joueur : 390–455)
+reference_tables: 2                # nombre de tables de référence pour l'avertissement « CEV à N tables inférieur de X à 2 tables »
+tables_warning_min_games: 5        # en dessous, l'avertissement n'est pas émis (n trop faible pour être lisible)
 steps:
   - id: 1
     stake: 2
@@ -18,11 +20,15 @@ steps:
     stake: 5
     tables: 2
     bankroll_required_eur: 375
+    # Complément (core/ladder/NOTES_LADDER.md) : la spec ne donne pas de critère pour passer de 2 à 3–4 tables à 5 € ;
+    # on reprend celui des paliers 1–2 (réglable, mettre `criterion: {}` pour ne garder que la bankroll).
+    criterion: { games: 1000, cev_corrected_min: 55, r1_violations_max: 0 }
     move_down: { stake: 2, below_eur: 250 }
     target_date: 2027-01-31
   - id: 4
     stake: 5
     tables: 4
+    tables_min: 3                  # « 5 € à 3 puis 4 tables » : le palier commence à 3 tables
     criterion: { games: 3000, cev_corrected_min: 55 }
     move_down: { stake: 2, below_eur: 250 }
   - id: 5
@@ -33,8 +39,16 @@ steps:
 simulator:
   start_bankroll_eur: 150
   start_stake: 2
+  down_stake: 1                    # limite de repli (= move_down du palier 1)
   move_down_below_eur: 100
   move_up_again_at_eur: 150
   target_eur: 375
   max_games: 8000
   runs: 4000
+  seed: 7
+  bust_rule: "bankroll < une cave de la plus petite limite"
+  # Cibles du test V10 (section 8 [JOUEUR]) : ±3 points sur les probabilités, ±15 % sur les médianes et quartiles.
+  v10_targets:
+    - { cev: 81, p_target: 0.99, median_games: 1820, q25_games: 1160, q75_games: 2830, p_move_down: 0.31 }
+    - { cev: 62, p_target: 0.72, median_games: 2880, p_bust: 0.095 }
+  v10_tolerance: { probability_points: 3, games_pct: 15 }

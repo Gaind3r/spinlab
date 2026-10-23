@@ -1,0 +1,68 @@
+# Programme de fidélité Winamax « Overdrive » (annexe A, 7.6). Toutes les constantes du planificateur sont ici,
+# jamais dans le code. Les cashbacks sont recalculés par core/ladder/overdrive.py et vérifiés par les tests (±0,3 point).
+version: 1
+date: 2026-10-01
+source: "page Winamax Overdrive [OFFICIEL + CALCUL]"
+label: "[OFFICIEL + CALCUL] Overdrive au 1er octobre 2026"
+miles_per_eur_rake:
+  expresso: 2                     # 2 Miles par € de rake Expresso
+period_days: 30                   # statut calculé sur le mois
+# Statuts mensuels : bornes en Miles [min, max), multiplicateur de Miles, prix du bonus (€) et son coût en Miles.
+statuses:
+  - name: Chrome
+    miles_min: 0
+    miles_max: 25
+    miles_multiplier: 1.0
+    bonus_eur: 0.10
+    bonus_cost_miles: 12
+  - name: Aluminium
+    miles_min: 25
+    miles_max: 125
+    miles_multiplier: 1.0
+    bonus_eur: 0.50
+    bonus_cost_miles: 40
+  - name: Bronze
+    miles_min: 125
+    miles_max: 500
+    miles_multiplier: 1.25
+    bonus_eur: 1.00
+    bonus_cost_miles: 75
+  - name: Silver
+    miles_min: 500
+    miles_max: 1500
+    miles_multiplier: 1.5
+    bonus_eur: 2.00
+    bonus_cost_miles: 140
+  - name: Gold
+    miles_min: 1500
+    miles_max: 3000
+    miles_multiplier: 2.0
+    bonus_eur: 5.00
+    bonus_cost_miles: 360
+  - name: Platinum
+    miles_min: 3000
+    miles_max: 25000
+    miles_multiplier: 2.5
+    bonus_eur: 10.00
+    bonus_cost_miles: 750
+# Boost : +25 % par déblocage consécutif (un déblocage toutes les 24 h), jusqu'à +100 % ; 48 h cumulées au maximum.
+# Interprétation retenue [CALCUL] : le Boost multiplie les Miles crédités par (1 + boost) ; « Boost permanent » = +100 %.
+boost:
+  step_pct: 25
+  max_pct: 100
+  window_hours: 24
+  max_cumulated_hours: 48
+# Cashbacks implicites attendus (annexe A), pour contrôle : miles_per_eur × multiplicateur × bonus_eur / bonus_cost_miles.
+expected_cashback_pct:
+  Chrome: 1.7
+  Bronze: 3.3
+  Silver: 4.3
+  Gold: 5.6
+# Exemple de l'annexe A : 1 000 parties/mois à 2 € = 140 € de rake → Bronze → ≈ 4,7 € (≈ 9,3 € boosté).
+example:
+  games_per_month: 1000
+  stake: 2
+  rake_eur: 140
+  status: Bronze
+  bonus_eur: 4.7
+  bonus_eur_boosted: 9.3
