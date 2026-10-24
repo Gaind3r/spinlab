@@ -27,7 +27,7 @@ export function EvRows({ rows, mine, labelOf }: { rows: EvRowView[]; mine?: stri
             <th>EV (BB)</th>
             <th>Écart</th>
             {hasEq && <th>Équité</th>}
-            {hasFe && <th title="folds obtenus (observés) / folds nécessaires">Folds obt. / néc.</th>}
+            {hasFe && <th title="folds obtenus (observés) / folds nécessaires pour que la mise soit rentable">Folds obt./néc.</th>}
             {hasN && <th>n</th>}
           </tr>
         </thead>

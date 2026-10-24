@@ -118,7 +118,7 @@ export function PokerTable({ frame, timer, overlay, quiet }: PokerTableProps) {
   const places = seatLayout(seats.length, heroIdx, mobile)
   const bb = frame.level.bb
   const potShown = useCountUp(frame.pot_bb)
-  const say = frame.last && !quiet ? { name: frame.last.name, text: actionShort(frame.last), key: `${frame.index}`, kind: sayKind(frame.last.type, frame.last.allin) } : null
+  const say = frame.last && !quiet && !frame.reveal ? { name: frame.last.name, text: actionShort(frame.last), key: `${frame.index}`, kind: sayKind(frame.last.type, frame.last.allin) } : null
   const boardAria = frame.board.length ? `tableau : ${frame.board.join(' ')}` : 'pas de tableau'
   const shownOpp = frame.seats.some((s) => s.cards && !s.is_hero && !s.folded)
   const endLabel = frame.reveal ? (shownOpp ? 'Abattage' : 'Fin de la main') : STREET_LABEL[frame.street]

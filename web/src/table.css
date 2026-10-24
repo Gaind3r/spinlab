@@ -965,7 +965,7 @@
 .ev-rows {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   margin: 6px 0;
   font-variant-numeric: tabular-nums;
 }
@@ -985,6 +985,12 @@
 .ev-rows td:first-child {
   text-align: left;
   white-space: normal;
+  min-width: 96px;
+}
+.ev-rows td:first-child .rv-badge {
+  display: inline-block;
+  margin-left: 0;
+  margin-top: 2px;
 }
 .ev-rows tr.best td {
   color: var(--good, #5fc27e);
@@ -1429,6 +1435,13 @@
 .mini-card h4 span:first-child {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+.mini-card h4 .ts-pill {
+  flex: none;
+  max-width: 48%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.2;
 }
 .mini-card p {
   margin: 4px 0;

@@ -350,3 +350,80 @@ Replayer (refaits en parallèle autour du composant de table, `components/table/
 - Les pages Entraîneur et Replayer sont de l'autre agent : si leur build échoue, ce n'est pas corrigé ici.
 - Les étapes d'échauffement dont le texte dépasse 110 caractères sont coupées à la première « : » avec le texte
   complet derrière « détail » (le gabarit `recall` liste les nœuds) ; un gabarit plus court côté API serait mieux.
+
+## Table / entraîneur (24/10/2026)
+
+**Fait**
+- Nouveau dossier `src/components/table/` : `PokerTable` (table ovale CSS vue de dessus : héros en bas au centre, à 3 les
+  adversaires en haut à gauche / à droite, en tête-à-tête en haut au centre ; jeton « D », mises devant les sièges avec
+  jeton et montant, pot qui monte en douceur, tableau avec emplacements vides, rue et niveau de blindes, chrono circulaire
+  du mode pression, bandeau « passer l'animation / vitesse »), `Seat` (cartes du héros en 4 couleurs, dos pour les
+  adversaires, cartes retournées à l'abattage, plaque nom + tapis en BB (jetons), position, badges TAPIS / COUCHÉ /
+  GAGNE / PERD, halo sur le siège qui doit agir), `ActionBar` (trois gros boutons façon Winamax [Se coucher]
+  [Parole / Suivre X] [Miser / Relancer / Tapis], rangée de tailles, touches F / C / R / A, 1…9, flèches, Entrée, Échap,
+  tirage RNG, options absentes grisées ; drills population en trois gros boutons 1/2/3), `HandHistory` (par rue,
+  héros surligné, rue courante ouverte, pot après chaque action, badges de verdict cliquables, abattage), `RevealPanel`
+  (verdict en grand, EV perdue, meilleure option, table d'EV compacte, source, hypothèse, révision, explication
+  **repliée**, question d'après-drill, bouton Suivant), `DecisionCard` (replayer : verdict, joué vs meilleure, garde-fou,
+  table d'EV population / équilibre, explication repliée, adversaire avec 2–3 preuves, boutons entraînement),
+  `EvRows`, `useTimeline` (lecture image par image, vitesse mémorisée), `replay.ts` (logique pure : images de la main,
+  textes français des actions, regroupement des options).
+- `src/tableTypes.ts` (types de l'état de table), `src/apiTable.ts` (`handState`, `trainerItem`, `trainerSession` typée
+  avec `table`), `src/table.css` (jetons partagés `--felt`, `--accent`… avec repli), `trainerText.ts` remanié
+  (`optionsOf`, `labelOf`, `rngView` ; `optionViews` supprimé).
+- **Entraîneur** refait autour de la table : en-tête compact (mode, thème en badge, compteur k / n, EV perdue cumulée,
+  série), la main se **rejoue** action par action jusqu'au moment de la décision, barre d'action, révélation à droite
+  (historique dessous, toutes rues ouvertes) ; pression : relecture éclair (×2,5) puis chrono 8 s sur la table,
+  correction du lot en cartes compactes ; population : carte question centrée ; synthèse en tuiles (EV perdue moyenne en
+  grand, note, bonnes réponses avec n, série, temps) ; cursus et transfert en cartes à barres.
+- **Replayer** refait : images calculées localement depuis `/api/hands/{id}` (`framesFromHand`), options des décisions
+  via `/api/hands/{id}/state?ord=` (préchargées par spot) ; ← → images, Espace lecture auto, N décision suivante,
+  Home / End, boutons de rue + Abattage / Fin ; à l'abattage les cartes adverses se retournent, résultats sur les
+  sièges ; pré-décision : la lecture s'arrête avant chaque décision, barre d'action active, EV perdue locale (table EV
+  population), compteur `sessionStorage` inchangé ; chance des tapis en encart compact.
+- **Vérifié** : la logique locale des images (`buildFrames`) comparée à `/api/hands/{id}/state?ord=k` sur 120 vraies
+  mains : 847 images, 0 écart (rue, tableau, pot, à payer, qui parle, tapis, mises, couché, tapis, bouton).
+  Chromium/Playwright contre l'API réelle à 1 280 et 390 px : entraîneur avec 6 items réels (main ajoutée KK face à
+  un limp avec 2 tailles iso / tapis, nœud RNG n° 5289 avec tirage 58, erreur flop face à une mise, tête-à-tête flop
+  ⅓ pot, drill population 40/55/70 %, tapis ou jeter en SB), réponses au clavier (R puis 1, C, F, A, 2), révélation,
+  Entrée → suivant, synthèse, cursus, transfert ; pression (lot de 3, chrono visible, correction du lot) ; replayer
+  (tête-à-tête 4 décisions avec tailles ⅓ / ⅔ / pot, tapis + abattage à 3, tapis préflop tête-à-tête), pré-décision
+  (réponse, EV perdue 0,77 BB puis 0,25 BB, Échap dans la rangée des tailles ne passe plus la décision) ; aucune erreur
+  console, aucun débordement horizontal aux deux largeurs. Captures `scratchpad/table-*.png`. `npm run build` passe.
+
+**Décisions**
+- Image k d'une main = état **avant** l'action k (même convention que `/state?ord=k`) ; pour un item d'entraînement la
+  dernière image est l'état de l'API lui-même ; au replayer une image de fin est ajoutée (tableau complet quand les
+  tapis font tomber les cartes, cartes montrées, résultats, mises ramassées). Conséquence assumée : après l'action qui
+  clôt une rue, l'image montre déjà la carte suivante, comme en partie.
+- Pot affiché = pot total, mises de la rue comprises (c'est `pot_bb` de l'API et le chiffre des explications) ; les
+  mises restent devant les sièges jusqu'au changement de rue.
+- Animation : démarre blindes posées, 350 ms par action, 800 ms quand une rue tombe, vitesses lent / normal / rapide
+  (`localStorage` `spinlab.table.speed`) ; Espace / Entrée / Échap la passent ; en pression ×2,5 et le chrono ne
+  démarre qu'à la fin ; le temps de réponse est compté depuis la fin de l'animation. Purement visuelle : construite
+  depuis `history`, rien n'est révélé.
+- Barre d'action : R choisit directement s'il n'y a qu'une taille, sinon ouvre la rangée (1…n, flèches, Entrée,
+  Échap) ; A = tapis direct ; la barre écoute le clavier en phase de capture et marque les touches traitées
+  (`defaultPrevented`) pour que Échap dans la rangée ne « passe » pas la décision. Libellés refaits en français avec
+  virgule (« Suivre 5,2 BB », « Miser 1,3 BB (⅓ pot) », « Tapis 18 BB »).
+- Mot d'action affiché 1,5 s **sur la plaque** du joueur (comme Winamax), couleur par type (gris blindes / couché, bleu
+  parole / suit, or mise / relance, rouge tapis) ; absent sur l'image de fin pour ne pas cacher les résultats.
+- Pré-décision : pas de lecture anticipée — une décision dépassée par un saut de rue n'est pas révélée tant qu'elle n'est
+  pas jouée ou passée (encart « Décision non jouée » avec retour). N depuis l'image courante joue la décision à cet
+  indice (bug de la première version : elle était sautée).
+- « Cas limite » à la révélation = réponse jugée incorrecte par l'API avec EV perdue < 0,10 BB.
+- Mise en page : grille table + colonne de 360 px au-delà de 1 000 px, empilée en dessous ; coordonnées de sièges
+  distinctes écran large / ≤ 720 px (cartes du héros réduites, centre plus bas) ; hauteur de table fixe (430 / 400 /
+  380 px) pour que rien ne saute d'un item à l'autre.
+- Items d'entraînement : adversaires « Joueur n » de l'API ; replayer : noms réels (comme avant).
+- `DecisionPanel.tsx` n'est plus utilisé par le replayer (laissé en place, hors de mon périmètre) ; de `preDecision.ts`
+  seules les fonctions de stockage servent encore (l'évaluation se fait par identifiant d'option).
+- Effets de bord des tests : **6 réponses** envoyées à la vraie route POST le 24/10 à 15h11 (items 1, 5289, 10, 53,
+  5378, 5262, mode normal) ; toutes les captures suivantes ont simulé la route POST côté navigateur pour ne pas
+  avancer davantage la révision espacée.
+
+**Reste**
+- Non vus en vrai avec la table : drill « transition » (série de 3 profondeurs), item à plus de 3 tailles, « temps
+  écoulé » du mode pression (vérifié en code seulement : les captures répondent avant 8 s).
+- Les items d'entraînement sans `table` (anciens items, population) tombent sur la carte question ; un import régénère
+  la table des autres.

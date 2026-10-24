@@ -287,3 +287,47 @@ V11 unitaires (Wilson, rétrécissement, R9, SM-2). V12 (adaptation) et V13 (cla
 ## M8 — finition (24/10/2026)
 - `lancer.command`, `LISEZMOI.md`, `README.md`, tableau de bord, `spinlab validate` 102/102, suites de tests vertes.
 - Non fait : M9 (bibliothèque solveur), voir « Reste / non fait ».
+
+## Refonte frontend (24/10/2026)
+Retour du joueur après la première prise en main : données convaincantes, interface inutilisable (texte partout, tout blanc,
+débordements, « ce qui a changé » et « ce qui coûte » interminables, entraîneur textuel). Refonte complète de `web/`
+sans toucher à `core/` ; trois routes ajoutées côté API pour servir des états de table et des séries.
+
+**Fait**
+- **Identité graphique** : thème sombre unique (jetons de design dans `web/src/styles.css`, `:root` : fond `#121417`,
+  surfaces, texte, accent or `#e6a93b`, bleu `#3987e5`, bon/alerte/mauvais fixes, tapis `#1d5a3c`), primitives
+  `components/ui.tsx` (tuiles, KPI, delta, repli, pagination, jauge, comparatif). Pas de texte en couleur de série ;
+  les chiffres portent leur effectif `n` et leur fourchette à 95 % comme avant.
+- **Graphiques du bilan** (`components/charts/`, SVG maison, aucune dépendance) : CEV cumulé moyen et CEV glissant
+  par partie, euros cumulés, parties par jour / semaine, répartition des places et des multiplicateurs, barres
+  divergentes pour zones et positions. Un seul axe par graphique, légende dès deux séries, info-bulle au survol, palette
+  validée (`#3987e5 #d95926 #199e70` sur fond sombre, méthode « dataviz »). Données : `GET /api/bilan/series`.
+- **Lisibilité** : Hebdo « ce qui a changé » = tableau compact avec ▲▼ et seuils ; Fuites « ce qui coûte » = cinq
+  familles + agrégat « et N autres familles » + « Voir plus » (`GET /api/leaks?limit=8`) ; Progression, Séance, Regs,
+  Parties en tuiles courtes repliées par défaut. 1 280 px et 390 px vérifiés, zéro débordement horizontal.
+- **Table de poker** (`components/table/`, `table.css`) : ovale vu de dessus, héros en bas, bouton D, blinds et
+  mises devant les sièges, pot, tableau avec emplacements, rue et niveau, badges TAPIS / COUCHÉ / GAGNE / PERD, cartes
+  retournées à l'abattage, halo sur le siège qui doit agir, chrono circulaire en mode pression. Barre d'action façon
+  Winamax : [Se coucher] [Parole / Suivre X] [Miser / Relancer / Tapis] + rangée de tailles, touches F/C/R/A.
+- **Entraîneur** : chaque question rejoue la main (350 ms par action) jusqu'à la décision du héros, puis la barre
+  s'active ; drills synthétiques (grilles préflop, population) rendus sur la même table avec blinds postées et action
+  adverse ; panneau de révélation (verdict, EV perdue, meilleure option, table d'EV, source, hypothèse d'adversaire,
+  explication repliée). `GET /api/trainer/items/{id}` et les sessions portent désormais un objet `table`
+  (`core/trainer/table_state.py`).
+- **Replayer** : la même table, images calculées localement depuis `/api/hands/{id}` (vérifié identique à
+  `/api/hands/{id}/state?ord=` sur 120 mains, 847 images, 0 écart), lecture / pas à pas / par rue, mode pré-décision
+  conservé, carte de décision compacte.
+
+**Décisions**
+- Image k = état **avant** l'action k ; pot affiché mises comprises ; mot d'action 1,5 s sur la plaque du joueur.
+- Dans les drills synthétiques, l'adversaire est placé d'après le nœud (limpeur au bouton, tapis de la SB…) et son
+  tapis vient de la bande ; c'est une mise en scène, pas une main réelle, et l'écran le dit (« question de grille »).
+- Cas limite = réponse incorrecte avec EV perdue < 0,10 BB. Temps de réponse compté après la fin de l'animation.
+- Aucun graphique à deux axes ; les mesures d'échelles différentes sont séparées.
+- Détails par écran et captures de contrôle : `web/NOTES_WEB.md`.
+
+**Reste**
+- Non vu en conditions réelles : drill « transition », item à plus de trois tailles, « temps écoulé » en pression.
+- `DecisionPanel.tsx` n'est plus utilisé (remplacé par `DecisionCard`), laissé en place.
+- Six réponses de test envoyées à l'entraîneur le 24/10 à 15h11 (items 1, 5289, 10, 53, 5378, 5262) : elles comptent
+  dans l'historique SM-2 du joueur ; sans conséquence au-delà d'une révision décalée.
