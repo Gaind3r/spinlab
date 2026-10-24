@@ -1,15 +1,15 @@
 import { NavLink, Outlet } from 'react-router-dom'
 
-const NAV: { to: string; label: string; soon?: boolean }[] = [
+const NAV: { to: string; label: string }[] = [
   { to: '/', label: 'Tableau de bord' },
   { to: '/bilan', label: 'Bilan' },
   { to: '/parties', label: 'Parties' },
   { to: '/fuites', label: 'Fuites et forces' },
-  { to: '/entraineur', label: 'Entraîneur', soon: true },
-  { to: '/progression', label: 'Progression', soon: true },
-  { to: '/seance', label: 'Séance', soon: true },
-  { to: '/hebdo', label: 'Hebdo', soon: true },
-  { to: '/regs', label: 'Vu par les regs', soon: true },
+  { to: '/entraineur', label: 'Entraîneur' },
+  { to: '/progression', label: 'Progression' },
+  { to: '/seance', label: 'Séance' },
+  { to: '/hebdo', label: 'Hebdo' },
+  { to: '/regs', label: 'Vu par les regs' },
   { to: '/a-propos', label: 'À propos' },
 ]
 
@@ -22,7 +22,7 @@ export function Layout() {
         </NavLink>
         <nav className="nav" aria-label="Écrans">
           {NAV.map((n) => (
-            <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}${n.soon ? ' soon' : ''}`}>
+            <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
               {n.label}
             </NavLink>
           ))}

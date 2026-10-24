@@ -19,6 +19,65 @@ def _theme(conn) -> Optional[str]:
     return t.get("family") if t else None
 
 
+def _new_by_source(conn, source: str, limit: int = 120, category: Optional[str] = None) -> list:
+    """Items jamais tentés d'une source donnée (le tri général sert les erreurs d'abord)."""
+    from core.trainer.items import TrainingItem
+    sql = "SELECT * FROM training_items WHERE active = 1 AND source = ? AND id NOT IN (SELECT DISTINCT item_id FROM training_attempts)"
+    args: list = [source]
+    if category:
+        sql += " AND category = ?"
+        args.append(category)
+    sql += " ORDER BY RANDOM() LIMIT ?"
+    args.append(limit)
+    return [TrainingItem.from_row(r) for r in conn.execute(sql, args).fetchall()]
+
+
+def _mix_sources(items, limit: int) -> list:
+    """Alterne les sources (erreurs réelles, drills préflop, population, manuels) pour qu'un stock d'erreurs n'étouffe
+    pas les grilles préflop : tour de rôle par source, erreurs en tête."""
+    by: dict = {}
+    for it in items:
+        by.setdefault(getattr(it, "source", "mistake"), []).append(it)
+    order = [s for s in ("mistake", "preflop", "population", "manual") if s in by] + [s for s in by if s not in ("mistake", "preflop", "population", "manual")]
+    out: list = []
+    i = 0
+    while len(out) < limit and any(by[s] for s in order):
+        src = order[i % len(order)]
+        if by[src]:
+            out.append(by[src].pop(0))
+        i += 1
+    return out
+
+
+def _ensure_mix(items: list, pool: list, n: int) -> list:
+    """Garantit au moins un quart de grilles préflop et deux drills population par séance (quand ils existent) : le
+    stock d'erreurs réelles ne doit pas masquer l'entraînement des automatismes (3.9 : le préflop vaut ≈ 70 % de l'EV)."""
+    have_ids = {getattr(i, "id", None) for i in items}
+    want = {"preflop": max(1, n // 4), "population": 2}
+    for src, k in want.items():
+        present = sum(1 for i in items if getattr(i, "source", "") == src)
+        extra = [i for i in pool if getattr(i, "source", "") == src and getattr(i, "id", None) not in have_ids][: max(0, k - present)]
+        if not extra:
+            continue
+        # remplace des erreurs en fin de séance, puis répartit (un item sur quatre) pour garder l'entrelacement
+        replaceable = [idx for idx, i in enumerate(items) if getattr(i, "source", "") == "mistake"][::-1]
+        for e in extra:
+            if not replaceable:
+                break
+            items[replaceable.pop(0)] = e
+        step = max(2, len(items) // max(1, len(extra)))
+        spread = [i for i in items if getattr(i, "source", "") != src]
+        inserts = [i for i in items if getattr(i, "source", "") == src]
+        out: list = []
+        for idx, it in enumerate(spread):
+            out.append(it)
+            if inserts and (idx + 1) % (step - 1 or 1) == 0:
+                out.append(inserts.pop(0))
+        out += inserts
+        items = out[:n]
+    return items
+
+
 def _item_public(it) -> dict:
     d = it.to_row() if hasattr(it, "to_row") else dict(it)
     for k in ("question_json", "ev_table_json", "history_json"):
@@ -37,8 +96,12 @@ def session(n: int = 30, mode: str = "normal", category: Optional[str] = None, s
     from core.trainer.scheduler import build_session, pressure_batches
     with db() as conn:
         due = due_items(conn, limit=200, category=category)
-        new = new_items(conn, limit=200, category=category)
+        new_all = new_items(conn, limit=200, category=category)
+        for src in ("preflop", "population", "manual"):
+            new_all += _new_by_source(conn, src, limit=120, category=category)
+        new = _mix_sources(new_all, n * 3)
         items = build_session(due, new, n=n, theme=_theme(conn), seed=seed)
+        items = _ensure_mix(items, new_all, n)
         out = {"items": [_item_public(i) for i in items], "theme": _theme(conn), "due": len(due), "new": len(new), "mode": mode}
         if mode == "pressure":
             out["batches"] = pressure_batches(items, size=3)

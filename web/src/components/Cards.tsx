@@ -10,11 +10,15 @@ const RANK_NAME: Record<string, string> = {
   A: 'as', K: 'roi', Q: 'dame', J: 'valet', T: 'dix', '9': 'neuf', '8': 'huit', '7': 'sept', '6': 'six', '5': 'cinq', '4': 'quatre', '3': 'trois', '2': 'deux',
 }
 
+const SYMBOL_SUIT: Record<string, Suit> = { '♠': 's', '♥': 'h', '♦': 'd', '♣': 'c' }
+
+/** Accepte `Ah` (Winamax) comme `A♥` (items d'entraînement) ; `10` est lu comme `T`. */
 export function parseCard(code: string): { rank: string; suit: Suit } | null {
-  const c = code.trim()
+  const c = code.trim().replace(/^10/, 'T')
   if (c.length !== 2) return null
   const rank = c[0]!.toUpperCase()
-  const suit = c[1]!.toLowerCase() as Suit
+  const raw = c[1]!
+  const suit = (SYMBOL_SUIT[raw] ?? raw.toLowerCase()) as Suit
   if (!(rank in RANK_NAME) || !(suit in SUIT_GLYPH)) return null
   return { rank, suit }
 }

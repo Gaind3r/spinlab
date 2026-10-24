@@ -2,18 +2,19 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, ApiError, type ImportResult, type Theme } from '../api'
 import { useApi } from '../useApi'
-import { fmtDate, fmtDateTime, fmtNum, fmtSigned, fmtStake } from '../format'
+import { fmtDate, fmtDateTime, fmtEur, fmtNum, fmtSigned, fmtStake, NBSP } from '../format'
 import { ErrorBox, Loading, Notice, Section, Tile, Tiles } from '../components/ui'
+import { GradeBadge } from './Seance'
 
-const SHORTCUTS: { to: string; label: string; text: string; soon?: boolean }[] = [
+const SHORTCUTS: { to: string; label: string; text: string }[] = [
   { to: '/bilan', label: 'Bilan', text: 'Niveau de jeu chance retirée, résultat, décomposition, zones et positions.' },
   { to: '/parties', label: 'Parties', text: 'Toutes les parties, puis chaque main jusqu’au replayer.' },
   { to: '/fuites', label: 'Fuites et forces', text: 'Thème de la semaine, jetons par 100 parties, audit de range.' },
-  { to: '/entraineur', label: 'Entraîneur', text: 'Drills préflop et sur mes erreurs, score en EV perdue.', soon: true },
-  { to: '/progression', label: 'Progression', text: 'Paliers de montée et simulateur.', soon: true },
-  { to: '/seance', label: 'Séance', text: 'Échauffement, chrono, bouton tilt, cool-down.', soon: true },
-  { to: '/hebdo', label: 'Hebdo', text: 'Rapport de la semaine et export de mains.', soon: true },
-  { to: '/regs', label: 'Vu par les regs', text: 'Les stats du HUD Winamax calculées sur toi.', soon: true },
+  { to: '/entraineur', label: 'Entraîneur', text: 'Drills préflop, mes erreurs, population ; score en EV perdue ; cursus et transfert.' },
+  { to: '/progression', label: 'Progression', text: 'Paliers, bankroll, simulateur Monte Carlo, Overdrive, repères de variance.' },
+  { to: '/seance', label: 'Séance', text: 'Échauffement, carte de logique, chrono de bloc, bouton tilt, cool-down, détecteurs.' },
+  { to: '/hebdo', label: 'Hebdo', text: 'Rapport de la semaine, journal, export d’un pack de mains.' },
+  { to: '/regs', label: 'Vu par les regs', text: 'Les stats du HUD Winamax calculées sur toi, et ce qu’un reg en déduit.' },
   { to: '/a-propos', label: 'À propos', text: 'Limites, ce que le logiciel ne remplace pas, attribution.' },
 ]
 
@@ -65,6 +66,8 @@ export function Dashboard() {
         <Tiles>
           <ThemeTile />
           <DriftTile stakes={st.data?.stakes ?? []} />
+          <LastSessionTile />
+          <TrainingTile />
         </Tiles>
       </Section>
 
@@ -73,11 +76,8 @@ export function Dashboard() {
       <Section title="Écrans">
         <div className="shortcuts">
           {SHORTCUTS.map((s) => (
-            <Link key={s.to} to={s.to} className={`shortcut${s.soon ? ' soon' : ''}`}>
-              <strong>
-                {s.label}
-                {s.soon ? ' · prochain jalon' : ''}
-              </strong>
+            <Link key={s.to} to={s.to} className="shortcut">
+              <strong>{s.label}</strong>
               <span className="small">{s.text}</span>
             </Link>
           ))}
@@ -190,6 +190,47 @@ function DriftTile({ stakes }: { stakes: number[] }) {
       value={d.data.alert ? d.data.alert.text : 'aucune dérive'}
       sub={d.data.alert ? `${fmtNum(d.data.count)} alerte${d.data.count > 1 ? 's' : ''} ; la population de la limite est comparée à sa fenêtre récente` : 'les fréquences récentes de la population restent dans leurs intervalles'}
       tone={d.data.alert ? 'accent' : 'muted'}
+    />
+  )
+}
+
+/** Dernière séance détectée (`/api/coach/sessions`) : note A/B/C (règles personnelles R8), parties, résultat. */
+function LastSessionTile() {
+  const d = useApi(() => api.coachSessions(1), [])
+  if (d.loading) return <Tile label="Dernière séance" value="…" tone="muted" />
+  if (d.error) return <Tile label="Dernière séance" value="indisponible" sub={d.error.message} tone="muted" />
+  const s = d.data?.sessions[0]
+  if (!s) return <Tile label="Dernière séance" value="aucune" sub="aucune partie importée" tone="muted" />
+  const inf = s.rules?.infractions ?? []
+  return (
+    <Tile
+      label={`Dernière séance : ${fmtDateTime(s.start_at)}`}
+      value={
+        <Link to="/seance">
+          <GradeBadge g={s.grade} />
+        </Link>
+      }
+      sub={`${fmtNum(s.games)} partie(s)${s.tables_max ? `, ${fmtNum(s.tables_max)} table(s)` : ''}${s.rules ? `, ${fmtNum(s.rules.duration_min)} min` : ''} · ${s.result_eur !== null ? fmtEur(s.result_eur, { signed: true }) : '—'} · ${inf.length ? inf.map((i) => i.text).join(' ; ') : 'aucune infraction'}${
+        s.mental ? ' · cool-down rempli' : ''
+      } · ${d.data?.rules ?? ''}`}
+      tone={s.grade === 'A' ? 'gain' : s.grade === 'C' ? 'loss' : 'muted'}
+    />
+  )
+}
+
+/** Entraînement du jour (`/api/trainer/stats`) : questions faites, EV perdue moyenne, conseil 50–100 par jour. */
+function TrainingTile() {
+  const d = useApi(() => api.trainerStats(), [])
+  if (d.loading) return <Tile label="Entraînement aujourd'hui" value="…" tone="muted" />
+  if (d.error) return <Tile label="Entraînement aujourd'hui" value="indisponible" sub={d.error.message} tone="muted" />
+  const t = d.data?.daily
+  if (!t) return null
+  return (
+    <Tile
+      label="Entraînement aujourd'hui"
+      value={<Link to="/entraineur">{fmtNum(t.today_items)} question{t.today_items > 1 ? 's' : ''}</Link>}
+      sub={`${t.advice_fr}${t.ev_lost_mean !== null ? ` · EV perdue moyenne ${fmtNum(t.ev_lost_mean, 2)}${NBSP}BB sur ${fmtNum(t.period_days)} jours` : ''}`}
+      tone={t.today_items >= t.target_min ? 'gain' : 'muted'}
     />
   )
 }

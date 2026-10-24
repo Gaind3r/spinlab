@@ -160,6 +160,20 @@ export function isApiDate(s: string): boolean {
   return /^\d{1,2}\/\d{1,2}(\/\d{4})?(\s+\d{1,2}h\d{2})?$/.test(s.trim())
 }
 
+const isoParis = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+
+/** Date du jour à Paris au format `AAAA-MM-JJ` (clé des cool-downs et des cases d'échauffement). */
+export function todayParis(d: Date = new Date()): string {
+  return isoParis.format(d)
+}
+
+/** Durée en secondes → `mm:ss` (chrono de bloc). */
+export function fmtClock(seconds: number): string {
+  const s = Math.max(0, Math.round(seconds))
+  const m = Math.floor(s / 60)
+  return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
+}
+
 // ----------------------------------------------------------------------------- statistiques d'affichage
 
 /** Intervalle de Wilson à 95 % d'une proportion, en points de pourcentage arrondis. */

@@ -138,7 +138,125 @@ Même format que `NOTES.md` : fait / reste / décisions. Le cahier des charges f
 - Le frontend a d'abord été vérifié contre une copie de test de l'API (scratchpad, une seule route corrigée), puis
   contre l'API réelle une fois corrigée.
 
+**Reste (après M4)**
+- Persistance serveur des réponses de pré-décision du replayer (le replayer calcule l'EV perdue en local ; l'entraîneur,
+  lui, passe par `POST /api/trainer/answer`) ; sections « Règles », « Tilt », « Ce qui a changé », « CEV glissant » du
+  bilan (les trois premières existent désormais sur `/seance` et `/hebdo`).
+
+## M5–M7 — entraîneur, progression, séance, hebdo, vu par les regs (24/10/2026)
+
+**Fait**
+- `api.ts` : types et routes de toutes les routes restantes — entraîneur (`trainerSession`, `trainerAnswer`,
+  `trainerStats`, `trainerTransfer`, `trainerCurriculum`), paliers (`ladder`, `settings`, `simulate`, `overdrive`,
+  `regs`), coach (`coachWarmup`, `coachLogicCard`, `coachCooldown`, `coachCooldownSave`, `coachR8`, `coachTilt`,
+  `coachSessions`), hebdo (`weekly`, `weeklyList`, `journal`, `journalAdd`, `journalDelete`, `journalTimeline`,
+  `exportPack` en texte brut via `callText`). Les formes ont été relevées avec `curl` sur l'API réelle avant d'écrire
+  les types ; les champs optionnels le sont parce qu'ils manquent parfois (`cev_ci95` absent dans le `ladder` du
+  rapport hebdo, `changes` vide au premier rapport, `lines` absent de la simulation calculée à l'import).
+- `trainerText.ts` : libellés fixes (sources, modes, catégories, types de drill, positions, types d'adversaire),
+  touches → options, lecture du tirage RNG, résumé de séance (EV perdue d'abord) et note A–D aux bornes de
+  `core/trainer/score.py` (A < 0,10 BB, B < 0,20, C < 0,40, D au-delà).
+- `Cards.tsx` : `parseCard` accepte les symboles `♠♥♦♣` (les items d'entraînement arrivent en `7♥ 7♠`) et `10`.
+  `ui.tsx` : `Hint` (info-bulle à texte libre, même rendu que `Term`) et `Progress` (barre 0–1 avec repère).
+  `format.ts` : `todayParis()` (`AAAA-MM-JJ`) et `fmtClock()` (`mm:ss`).
+- **Entraîneur** (`/entraineur`, onglets `?tab=seance|cursus|transfert`) : réglages (mode normal / pression /
+  pré-décision, nombre de questions, niveau du cursus, tuiles du jour) ; séance normale un item à la fois (cartes 4
+  couleurs, tableau, tapis par position avec « toi », tapis effectif et bande, position, action adverse, hypothèse
+  d'adversaire, garde-fou, bloc RNG avec le tirage en grand et la phrase « tirage < seuil → action, sinon alternative »,
+  options au clavier et par boutons, « Passer ») ; correction (bonne / mauvaise, **EV perdue en BB** en grand, option
+  correcte, table d'EV avec écart à la meilleure, source de la réponse, hypothèse, note EV, liste d'ouverture,
+  attribution RangeMyHand, prochaine révision SM-2, nœud traduit, explication de la main, lien replayer, question
+  d'après-drill) ; mode pression par lots (bandeau lot / enjeu / série, chrono 8 s par spot avec barre, correction
+  groupée à la fin du lot) ; fin de séance (EV perdue moyenne, note, bonnes réponses en secondaire, séries, temps
+  moyen, les 5 questions les plus coûteuses, conseil du jour) ; cursus (5 niveaux, trois barres par niveau :
+  bonnes réponses vs 90 %, EV perdue vs 0,20 BB, questions / 200 ; `status_fr` de l'API) ; transfert (nœuds traduits
+  par `nodeKeyFr`, drill vs vraies mains, verdict en badge, filtre « déjà entraînés »).
+- **Progression** (`/progression`) : tuiles palier / bankroll / suivant / prêt / CEV corrigé utilisé ; champ bankroll
+  (`POST /api/settings` puis relecture de `/api/ladder`) ; critères avec barre, valeur, requis, reste, IC et n ;
+  échelle des paliers ; tables par cave et par nombre de tables avec l'avertissement « CEV à N tables inférieur de X »
+  ; repères de variance (± de l'API, 7 104 parties pour distinguer +40 de +50) ; simulateur (curseur CEV, départ,
+  cave, objectif, trajectoires → P(objectif), médiane et quartiles, retour, faillite, inachevées, P par nombre de
+  parties en barres, phrases `lines`) ; planificateur Overdrive (parties/jour, cave → statut, Miles, bonus, parties
+  par déblocage, cashback, table des statuts, exemple officiel).
+- **Séance** (`/seance`) : objectifs de process du jour (règles R8 de la config, dernière note, thème, conseil
+  d'entraînement) ; échauffement cochable (étapes de l'API, « 10 questions de rappel » → `/entraineur?n=10`) ; carte
+  « injection de logique » (affichage en grand, édition → `POST /api/coach/logic-card`) ; chrono de bloc 60/75/90 min
+  avec pause forcée de 10 min et bouton **Tilt** (arrêt, pause 10 min, invite au cool-down) ; cool-down (champs du
+  gabarit, date de Paris, note A/B/C → `POST /api/coach/cooldown`, derniers cool-downs) ; tableau des séances R8
+  (note, infractions, bandeau « règles personnelles, pas de la science ») ; détecteurs de tilt dans un bloc séparé
+  (chaque signal avec n, écart en points, z ; badge « réel » seulement quand l'API le dit ; rappel σ ≈ 430).
+- **Hebdo** (`/hebdo?week=`) : sélecteur (dernière semaine complète, semaine en cours, semaines enregistrées, saisie
+  `AAAA-Www`), bouton « Enregistrer ce rapport » (`save=true`), « Ce qui a changé » en tête, puis les sections dans
+  l'ordre de l'API, inchworm (3 pires / 3 meilleures), questions pour un humain, texte brut (copier / télécharger),
+  journal (formulaire, liste avec suppression, fil du thème courant avec compteurs, étapes manquantes et transfert),
+  export d'un pack de mains (famille ou identifiants, nombre, anonymisation → texte, copier, `.txt`).
+- **Vu par les regs** (`/regs?days=&stake=`) : deux boîtes façon HUD (fond sombre, nom, valeur avec `<Pct>` et
+  badge de fiabilité), définitions au survol (`Hint` avec le texte de l'API) et en liste, commentaires « ce qu'un reg
+  en déduit », source et fenêtre.
+- Tableau de bord : raccourcis sans « prochain jalon », tuiles « Dernière séance : note A/B/C » (`/api/coach/sessions`)
+  et « Entraînement aujourd'hui » (`/api/trainer/stats`). Nav : plus de point « à venir ». `AVenir.tsx` ne garde que
+  la page introuvable.
+- Vérifié avec Chromium/Playwright contre l'API réelle (868 parties) et `npm run dev` : 70 contrôles passés, console
+  et réseau propres sur les 5 écrans et le tableau de bord ; parcours : séance normale de 3 questions au clavier
+  (`A`, clic, `Entrée`, `Échap`) jusqu'au résumé ; mode pression (4 spots = 1 lot, un spot répondu, les autres expirés
+  → « pas de réponse à temps », correction groupée, fin) ; item RNG réel (n° 5289, tirage 58, seuil 50 → `F` correct,
+  `rng_draw: 58` bien envoyé) et question d'après-drill ; cursus et transfert ; bankroll, simulation CEV +81 (99 %,
+  médiane ≈ 1 800, conforme à V10), Overdrive 40 parties/jour ; échauffement coché, carte en grand, chrono (bloc →
+  Tilt → pause 10 min conservée après rechargement) ; cool-down enregistré ; semaine courante, journal ajouté puis
+  supprimé, pack exporté ; survol HUD ; largeur 390 px sans débordement. `npm run build` sans erreur TypeScript.
+
+**Décisions**
+- **Montants des items d'entraînement en BB seuls** : les items ne portent pas la taille de la grosse blinde du niveau
+  (drills synthétiques, erreurs réduites à `eff_stack_bb`), on ne peut donc pas écrire les jetons entre parenthèses
+  sans les inventer. Partout ailleurs (pack exporté, replayer, bilan) la règle « BB (jetons) » reste.
+- **Touches** : F jeter, C checker/payer/compléter, R relancer/miser/iso/3-bet/check-raise/donk, A tapis, L limper ;
+  quand deux options partagent une lettre (⅓ / ⅔ / pot), la deuxième prend son chiffre ; les chiffres 1–9 désignent
+  toujours la n-ième option (drills population : les pourcentages). Entrée = suivant, Échap = passer (non compté).
+- **Mode pression** : lots de l'API (`batches`) ; les spots du lot sont affichés en pastilles et joués un par un avec
+  8 s chacun (répondre à plusieurs spots « en même temps » au clavier n'a pas de sens) ; aucune correction avant la
+  fin du lot ; un spot non répondu à temps est envoyé avec `answer: "timeout"`, que l'API note comme pire cas
+  (EV perdue = meilleure − pire option) ; la série se perd à la première erreur, comme dit le `rule_fr`.
+- **EV perdue d'abord** : le résumé met l'EV perdue moyenne en premier et en grand ; le taux de bonnes réponses est une
+  tuile « secondaire » avec `<Pct>` (n = questions). La note A–D est une arithmétique locale aux mêmes bornes que
+  l'API, et la note serveur sur les 200 dernières réponses est affichée à côté quand elle existe.
+- **Question d'après-drill** (`after_question`) : deux boutons, pas d'appel serveur, pas de note ; le repère et
+  l'indice de l'API s'affichent au clic. Mentionné comme « pas noté » à l'écran.
+- **Pré-décision depuis l'entraîneur** : pas de troisième moteur ; le bouton active le mode du replayer
+  (`savePreMode(true)`) et ouvre le premier exemple du thème de la semaine, sinon la liste des parties.
+- **Items réellement servis** : `GET /api/trainer/session` sert d'abord les erreurs (`new_items` trie `mistake` avant
+  `preflop`) ; avec 5 212 erreurs en stock, les 150 drills préflop et les nœuds RNG n'apparaissent pas tant que les
+  erreurs ne sont pas passées. Le rendu RNG / après-drill a donc été vérifié en servant deux vrais items de la base
+  à la page (réponse envoyée à la vraie route POST). Aucun item `population` n'existe encore dans la base : le chemin
+  (touches chiffrées, libellés `%`, valeur mesurée avec n et IC) est écrit mais vu seulement en code.
+- **Simulateur** : bouton « Simuler » plutôt qu'un recalcul à chaque mouvement du curseur (≈ 1 s par simulation à
+  2 000 trajectoires) ; tant qu'on n'a pas simulé, la simulation de référence calculée à l'import est affichée, sans
+  phrases (`lines` n'existe que sur `/api/simulate`). P(objectif) n'est pas une proportion d'effectif : on écrit
+  « n trajectoires abouties sur N (Monte Carlo) », pas de Wilson.
+- **Bankroll** : saisie à la main (les historiques ne la donnent pas), `POST /api/settings` déclenche le recalcul des
+  paliers côté API, puis la page relit `/api/ladder`.
+- **Chrono de bloc** : état dans `localStorage` (`spinlab.seance.chrono` : phase, début, durée, blocs, tilt) — il
+  survit au rechargement et à la fermeture de l'onglet, ce qui est le but ; la transition bloc → pause est
+  automatique et la pause est « forcée » au sens où le bouton de reprise anticipée est marqué « à éviter » (pas de
+  verrou : l'application ne contrôle rien pendant le jeu). Cases de l'échauffement par jour de Paris
+  (`spinlab.seance.warmup.AAAA-MM-JJ`).
+- **Cool-down** : date par défaut = aujourd'hui (Paris) ; l'API crée une séance vide si l'import n'est pas encore
+  fait, l'écran le dit. Le cool-down de test a été retiré de la base après vérification (il n'y en avait aucun avant).
+- **Détecteurs de tilt** : badge rouge « réel » uniquement pour `verdict.status === 'réel'` ou `bucket.real === true`
+  ; « pas de verdict » en gris, le reste en vert ; chaque proportion passe par `<Pct>` avec l'IC de l'API.
+- **Hebdo** : l'ordre des sections suit l'ordre des clés de l'API ; le champ `text` (= `texts` joint) reste
+  disponible en bloc préformaté repliable, copiable et téléchargeable. Le journal est rattaché par défaut au thème
+  du rapport affiché ; la suppression est immédiate (pas de confirmation : une entrée de journal se ressaisit en dix
+  secondes). L'export demande la famille **ou** des identifiants de mains (les identifiants l'emportent).
+- **Vu par les regs** : les boîtes imitent la lecture d'un HUD (sombre, mono) mais gardent `n`, l'intervalle et le
+  badge de fiabilité ; la fenêtre par défaut reste 60 jours (celle du HUD Winamax) et 30 / 90 jours sont offerts
+  pour voir la dérive, avec la fenêtre dans l'URL.
+- **Effets de bord des tests** : 16 réponses d'entraînement du 24/10 (dont 7 « temps écoulé » du mode pression)
+  restent dans `training_attempts` et ont avancé la révision SM-2 de ces items à J+1 ; c'est visible dans « Aujourd'hui
+  » et dans le cursus. Les entrées de journal de test ont été supprimées, le cool-down de test retiré, la bankroll
+  réécrite à sa valeur (150 €).
+
 **Reste**
-- Persistance serveur des réponses de pré-décision (route POST à venir) ; entraîneur (`/api/trainer/session`,
-  `/answer`, `/stats`, `/transfer`, `/curriculum` existent déjà côté API) ; paliers (`/api/ladder`, `/simulate`) ;
-  sections « Règles », « Tilt », « Ce qui a changé », « CEV glissant » du bilan.
+- Aucun item `population` ni aucun item `manual` à plus de deux options n'a été vu en vrai : à revérifier au premier
+  import qui en génère. Le drill « transition » (série de 3 profondeurs, même main) est entrelacé par l'API ; l'écran
+  ne fait qu'afficher « transition k/3 ».
+- CSS `.nav-link.soon` / `.shortcut.soon` désormais inutilisés (laissés, inoffensifs).

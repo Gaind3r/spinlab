@@ -19,6 +19,29 @@ export function Term({ k, children }: { k: TermKey; children?: ReactNode }) {
   )
 }
 
+/** Même rendu que `Term`, mais avec un texte de définition venu de l'API (définitions du HUD Winamax, par exemple). */
+export function Hint({ text, children }: { text: string; children: ReactNode }) {
+  return (
+    <span className="term" tabIndex={0}>
+      {children}
+      <span className="tip" role="tooltip">
+        {text}
+      </span>
+    </span>
+  )
+}
+
+/** Barre de progression simple (0–1), avec un repère optionnel (`target`, 0–1) et une teinte. */
+export function Progress({ value, target, tone = 'accent', label }: { value: number; target?: number; tone?: 'accent' | 'gain' | 'loss' | 'warn'; label?: string }) {
+  const v = Math.max(0, Math.min(1, value))
+  return (
+    <div className="progress" role="progressbar" aria-valuenow={Math.round(v * 100)} aria-valuemin={0} aria-valuemax={100} aria-label={label} title={label}>
+      <div className={`progress-fill ${tone}`} style={{ width: `${v * 100}%` }} />
+      {target !== undefined && <div className="progress-target" style={{ left: `${Math.max(0, Math.min(1, target)) * 100}%` }} />}
+    </div>
+  )
+}
+
 // ----------------------------------------------------------------------------- fiabilité
 
 const RELIABILITY_CLASS: Record<Reliability, string> = {

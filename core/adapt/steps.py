@@ -198,7 +198,49 @@ def step_training(conn: sqlite3.Connection, rep: ImportReport) -> dict:
         items = generate_preflop_drills(n=150, seed=42)
         save_items(conn, items)
         added = len(items)
-    return {**res, "preflop_added": added, "counts": count_items(conn)}
+    pop_added = _population_drills(conn)
+    return {**res, "preflop_added": added, "population_added": pop_added, "counts": count_items(conn)}
+
+
+def _population_drills(conn: sqlite3.Connection, target: int = 20) -> int:
+    """Drills « face à ta mise ⅓ pot au flop, la population jette : 25 / 40 / 55 % ? » sur les stats les plus fournies
+    (n ≥ 30) de la cave la plus jouée ; complète jusqu'à `target` items population actifs."""
+    try:
+        from core.trainer.items import from_population_freq
+        from core.trainer.store import save_items
+        from core.population.stats import Freq
+    except ImportError:
+        return 0
+    existing = conn.execute("SELECT COUNT(*) FROM training_items WHERE source = 'population' AND active = 1").fetchone()[0]
+    if existing >= target:
+        return 0
+    row = conn.execute("SELECT stake, COUNT(*) c FROM tournaments WHERE ignored = 0 GROUP BY stake ORDER BY c DESC LIMIT 1").fetchone()
+    if not row:
+        return 0
+    stake = row["stake"]
+    seen = {r[0] for r in conn.execute("SELECT node_key || '|' || COALESCE(json_extract(question_json, '$.metric'), '') FROM training_items WHERE source = 'population'")}
+    rows = conn.execute("""SELECT node_key, depth_band, villain_type, metric, successes, trials FROM population_stats
+                           WHERE ABS(stake - ?) < 0.001 AND window = 'cumul' AND villain_type = 'all' AND trials >= 30
+                           AND metric NOT LIKE 'shown:%' AND metric NOT LIKE 'v_shown:%' AND metric NOT LIKE 'v_%'
+                           ORDER BY trials DESC LIMIT 80""", (stake,)).fetchall()
+    items = []
+    for r in rows:
+        if len(items) + existing >= target:
+            break
+        key = f"{r['node_key']}|{r['metric']}"
+        if key in seen:
+            continue
+        try:
+            it = from_population_freq(Freq(r["metric"], r["successes"], r["trials"]), r["node_key"], r["depth_band"], r["villain_type"], stake)
+        except Exception:
+            continue
+        if it is None:
+            continue
+        seen.add(key)
+        items.append(it)
+    if items:
+        save_items(conn, items)
+    return len(items)
 
 
 @register_step("ladder")

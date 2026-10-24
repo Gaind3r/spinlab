@@ -30,12 +30,19 @@ npm run typecheck         # TypeScript seul
 | `/main/:handId` | Replayer pas à pas, explication à chaque décision (verdict, EV, adversaire, garde-fou), mode pré-décision, chance des tapis | servi |
 | `/fuites` | Mes fuites, mes forces : thème de la semaine, coûts / gains par famille, manques, audit de range | servi |
 | `/a-propos` | Limites, ce que le logiciel ne remplace pas, attribution RangeMyHand | servi |
-| `/entraineur`, `/progression`, `/seance`, `/hebdo`, `/regs` | gabarits « disponible au prochain jalon » | à venir |
+| `/entraineur` | Entraîneur : séance normale ou pression, cartes, tapis, RNG, EV perdue, table d'EV, source ; onglets Cursus et Transfert | servi |
+| `/progression` | Paliers, bankroll, critères, simulateur Monte Carlo, Overdrive, repères de variance | servi |
+| `/seance` | Coach de séance : objectifs, échauffement, carte de logique, chrono de bloc + Tilt, cool-down, séances R8, détecteurs de tilt | servi |
+| `/hebdo` | Rapport de la semaine, ce qui a changé, inchworm, questions, journal, export d'un pack de mains | servi |
+| `/regs` | Les stats du HUD Winamax calculées sur toi, définitions au survol, ce qu'un reg en déduit | servi |
 
 ## Clavier dans le replayer
 
 `←` `→` étape précédente / suivante · `Home` `End` · `N` prochaine décision du héros · en mode pré-décision :
 `F` jeter, `C` checker ou payer, `R` relancer ou miser, `A` tapis, `Échap` passer.
+
+Dans l'entraîneur : `F` jeter, `C` checker / payer, `R` relancer / miser, `A` tapis, `L` limper, `1`…`9` n-ième option
+(drills population), `Entrée` question suivante, `Échap` passer.
 
 ## Repères dans le code
 
@@ -44,9 +51,10 @@ npm run typecheck         # TypeScript seul
 - `src/lexique.ts` : définitions du jargon (annexe B) affichées au survol par `<Term k="…">`.
 - `src/decisionText.ts` : libellés français des options, verdicts, étiquettes d'adversaire, preuves, nœuds.
 - `src/preDecision.ts` : touches → options, EV perdue, compteur de séance (`sessionStorage`).
+- `src/trainerText.ts` : libellés de l'entraîneur, touches → options, tirage RNG, résumé de séance (EV perdue, note A–D).
 - `src/components/` : `ui.tsx` (Tile, Badge, Pct, BB, Term, Section…), `Cards.tsx` (Card, Board, HandCards, 4 couleurs),
   `Bars.tsx` (barres SVG), `DecisionPanel.tsx`, `Layout.tsx`.
-- `src/pages/` : un fichier par écran ; `AVenir.tsx` regroupe les gabarits ; `Filters.tsx` les filtres d'URL.
+- `src/pages/` : un fichier par écran ; `AVenir.tsx` ne garde que la page introuvable ; `Filters.tsx` les filtres d'URL.
 - `NOTES_WEB.md` : décisions prises, points ouverts et bugs API constatés.
 
 Règle d'affichage : montants en BB avec les jetons entre parenthèses, chaque pourcentage avec son effectif et son

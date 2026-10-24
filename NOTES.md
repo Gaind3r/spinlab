@@ -261,3 +261,29 @@ V11 unitaires (Wilson, rétrécissement, R9, SM-2). V12 (adaptation) et V13 (cla
 `tests/test_v12_adapt.py`, `tests/test_v12_import.py` et `tests/test_v13_typing.py`.
 - Suites de tests au 23/10 soir : `make test` 211 tests rapides verts ; `pytest -m fulldata` 27 tests sur `data/raw`
   verts (parser complet, validate V1–V9, spots, classifieur, coach).
+
+## M4 + écrans M5–M7 — frontend (24/10/2026)
+
+**Fait** (sous-agents web, vérifié par Playwright contre l'API réelle, `npm run build` sans erreur)
+- Tableau de bord (statut, import, thème, dérive, dernière séance), Bilan (ordre de l'annexe C, fourchettes 95 %,
+  décomposition en euros, zones/positions, fuites, erreurs classées, audit), Parties → mains → **Replayer** (une étape par
+  action, cartes 4 couleurs, BB (jetons), verdict coloré, EV de chaque option sous population et sous équilibre,
+  explication, garde-fou, étiquette et preuves de l'adversaire, **mode pré-décision** F/C/R/A avec EV perdue cumulée,
+  boutons « ajouter à l'entraînement » / « cas limite »), **Mes fuites** (thème, coûts / gains, manques, audit de range),
+  **Entraîneur** (séance de 30, clavier, RNG, pression 8 s, score en EV perdue, cursus, transfert), **Progression**
+  (paliers, bankroll, simulateur, Overdrive, variance), **Séance** (échauffement, carte « injection de logique », chrono
+  de bloc, bouton Tilt, cool-down A/B/C, R8 à part des détecteurs de tilt), **Hebdo** (rapport, ce qui a changé,
+  inchworm, questions, journal, export pack), **Vu par les regs** (HUD Winamax 60 j), À propos.
+- L'API sert l'interface construite (`web/dist`) : un seul processus pour `lancer.command`.
+
+**Décisions**
+- Séances d'entraînement : au moins un quart de grilles préflop et deux drills population par séance, le stock
+  d'erreurs réelles (5 212 items) ne doit pas masquer les automatismes ; drills population générés (20) sur les stats
+  les plus fournies de la cave la plus jouée.
+- Le mode pré-décision est celui du replayer (pas de troisième moteur) ; le chrono de bloc vit dans le navigateur
+  (l'application ne contrôle rien en séance, par principe).
+- Détails : `web/NOTES_WEB.md`.
+
+## M8 — finition (24/10/2026)
+- `lancer.command`, `LISEZMOI.md`, `README.md`, tableau de bord, `spinlab validate` 102/102, suites de tests vertes.
+- Non fait : M9 (bibliothèque solveur), voir « Reste / non fait ».
