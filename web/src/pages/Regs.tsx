@@ -1,8 +1,9 @@
 import { useSearchParams } from 'react-router-dom'
 import { api, type HudStat, type Regs } from '../api'
 import { useApi } from '../useApi'
-import { fmtDate, fmtNum, fmtStake } from '../format'
-import { Badge, ErrorBox, Hint, Loading, Pct, Section } from '../components/ui'
+import { fmtDate, fmtNum, fmtPct, fmtStake, NBSP } from '../format'
+import { Badge, ErrorBox, Fold, Hint, Loading, Section } from '../components/ui'
+import { FilterBar } from './Filters'
 
 const DAYS = [30, 60, 90]
 
@@ -22,11 +23,13 @@ export function RegsPage() {
   }
   return (
     <div className="page">
-      <h1>Vu par les regs</h1>
-      <p className="lead">
-        Les stats du HUD intégré Winamax, calculées sur toi exactement comme les regs les voient (60 jours glissants). Chaque valeur avec son effectif et son intervalle à 95 %. Survole un nom pour sa définition.
-      </p>
-      <form className="filters" onSubmit={(e) => e.preventDefault()}>
+      <div className="page-head">
+        <div>
+          <h1>Vu par les regs</h1>
+          <p className="lead">Les stats du HUD intégré Winamax, calculées sur toi comme les regs les voient (60 jours glissants). Survole un nom pour sa définition.</p>
+        </div>
+      </div>
+      <FilterBar>
         <label className="field">
           Fenêtre
           <select value={days} onChange={(e) => set({ days: e.target.value === '60' ? '' : e.target.value })}>
@@ -48,10 +51,14 @@ export function RegsPage() {
             ))}
           </select>
         </label>
-      </form>
-      {regs.loading && <Loading text="Calcul des stats du HUD…" />}
+      </FilterBar>
+      {regs.loading && !regs.data && <Loading text="Calcul des stats du HUD…" />}
       {regs.error && <ErrorBox error={regs.error} retry={regs.reload} />}
-      {regs.data && <RegsView r={regs.data} />}
+      {regs.data && (
+        <div style={{ opacity: regs.loading ? 0.7 : 1, transition: 'opacity 0.2s' }}>
+          <RegsView r={regs.data} />
+        </div>
+      )}
     </div>
   )
 }
@@ -74,7 +81,7 @@ function RegsView({ r }: { r: Regs }) {
       <p className="small muted">
         Depuis le {fmtDate(r.since)} ({fmtNum(r.window_days)} jours){r.stake !== null ? ` · cave ${fmtStake(r.stake)}` : ' · toutes caves'} · {r.source}
       </p>
-      <div className="two-col">
+      <div className="grid-2">
         <HudBox title="À 3 joueurs" rows={three} defs={r.definitions} />
         <HudBox title="Tête-à-tête" rows={hu} defs={r.definitions} />
       </div>
@@ -89,7 +96,7 @@ function RegsView({ r }: { r: Regs }) {
           </ul>
         )}
       </Section>
-      <Section title="Définitions">
+      <Fold summary="Définitions des stats">
         <dl className="kv">
           {Object.entries(r.definitions).map(([k, v]) => (
             <div key={k} style={{ display: 'contents' }}>
@@ -98,7 +105,7 @@ function RegsView({ r }: { r: Regs }) {
             </div>
           ))}
         </dl>
-      </Section>
+      </Fold>
     </>
   )
 }
@@ -107,22 +114,28 @@ function HudBox({ title, rows, defs }: { title: string; rows: [string, HudStat |
   return (
     <div className="hud">
       <div className="hud-title">{title}</div>
-      {rows.map(([name, v]) => (
-        <div key={name} className="hud-row">
-          <span className="hud-name">{defs[name] ? <Hint text={defs[name]!}>{name}</Hint> : name}</span>
-          <span className="hud-value">
+      <div className="hud-grid">
+        {rows.map(([name, v]) => (
+          <div key={name} className="hud-stat">
+            <div className="hud-name">{defs[name] ? <Hint text={defs[name]!}>{name}</Hint> : name}</div>
             {typeof v === 'number' ? (
               <>
-                {fmtNum(v)} <Badge n={v} label="mains" />
+                <div className="hud-big">{fmtNum(v)}</div>
+                <div className="hud-n">
+                  mains · <Badge n={v} label="mains" />
+                </div>
               </>
             ) : (
               <>
-                <Pct value={v.p} n={v.n} ci={[Math.round(v.ci95[0] * 100), Math.round(v.ci95[1] * 100)]} /> <Badge n={v.n} label="occasions" />
+                <div className="hud-big">{fmtPct(v.p)}</div>
+                <div className="hud-n">
+                  n{NBSP}= {fmtNum(v.n)} · [{fmtNum(v.ci95[0] * 100)}{NBSP}; {fmtNum(v.ci95[1] * 100)}] · <Badge n={v.n} label="occasions" />
+                </div>
               </>
             )}
-          </span>
-        </div>
-      ))}
+          </div>
+        ))}
+      </div>
     </div>
   )
 }

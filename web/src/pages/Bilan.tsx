@@ -1,18 +1,21 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { api, bilanPlein, type BilanPlein, type CevMethod, type LeakExample, type WMode } from '../api'
+import { api, bilanPlein, type BilanPlein, type BilanSeries, type CevMethod, type LeakExample, type WMode } from '../api'
 import { useApi } from '../useApi'
-import { fmtCI, fmtDate, fmtDateTime, fmtEur, fmtNum, fmtPct, fmtSigned, fmtStake, NBSP } from '../format'
+import { fmtDate, fmtDateTime, fmtDayKey, fmtEur, fmtNum, fmtPct, fmtSigned, fmtStake, fmtWeek, NBSP } from '../format'
 import { handIdx, STREET_FR } from '../decisionText'
-import { AuditTable } from './Fuites'
-import { Badge, ErrorBox, Loading, Notice, Pct, Reserved, Section, Signed, Term, Tile, Tiles } from '../components/ui'
-import { Bars } from '../components/Bars'
-import { DateField, StakeField, usePeriodFilters } from './Filters'
+import { AuditTable, LeakTopList } from './Fuites'
+import { Compare, ErrorBox, Fold, Gauge, Kpi, Loading, Notice, Pct, Section, StatN, Term } from '../components/ui'
+import { BarChart, DivergingBars, LineChart } from '../components/charts'
+import { FilterBar, PeriodFields, StakeField, usePeriodFilters } from './Filters'
 
 const ZONE_ORDER = ['3J préflop', '3J postflop', 'limpé', 'HU préflop', 'HU postflop']
 const POS_ORDER = ['BTN', 'SB 3J', 'BB 3J', 'SB HU', 'BB HU']
-const METHOD_LABEL: Record<CevMethod, string> = { hero_called: 'dernière action du héros (hero_called)', last_action: 'dernière action de la main (last_action)' }
-const WMODE_LABEL: Record<WMode, string> = { places: 'places (vainqueur 2,774 ; 2e 0,0096 ; 3e 0,0064)', winner: 'vainqueur seul (2,774)', pool: 'dotation moyenne (2,79)' }
+const METHOD_SHORT: Record<CevMethod, string> = { hero_called: 'dernière action du héros', last_action: 'dernière action de la main' }
+const WMODE_SHORT: Record<WMode, string> = { places: 'places', winner: 'vainqueur seul', pool: 'dotation moyenne' }
+const LANDMARK_SHORT: Record<string, string> = { rien: 'rien', début: 'début', tendance: 'tendance', 'palier de stable': 'stable', 'verdict provisoire': 'verdict', 'distingue +40 de +50': '+40 / +50' }
+const CHART_START = 10 // la courbe commence à la 10e partie ; la bande ±1,96 σ/√n à la 30e (sinon elle écrase l'échelle)
+const BAND_START = 30
 
 function ordered(obj: Record<string, number>, order: string[]) {
   const keys = [...order.filter((k) => k in obj), ...Object.keys(obj).filter((k) => !order.includes(k))]
@@ -23,273 +26,308 @@ export function BilanPage() {
   const f = usePeriodFilters()
   const method = (f.sp.get('method') as CevMethod | null) ?? 'hero_called'
   const wMode = (f.sp.get('w_mode') as WMode | null) ?? 'places'
-  const [since, setSince] = useState(f.since)
-  const [until, setUntil] = useState(f.until)
-  useEffect(() => setSince(f.since), [f.since])
-  useEffect(() => setUntil(f.until), [f.until])
-
   const status = useApi(() => api.status(), [])
   const datesOk = f.sinceOk && f.untilOk
   const bilan = useApi(
     () => (datesOk ? api.bilan({ since: f.since, until: f.until, stake: f.stake, method, w_mode: wMode }) : Promise.reject(new Error('date invalide'))),
     [f.since, f.until, f.stake, method, wMode, datesOk],
   )
-
-  function apply(e: FormEvent) {
-    e.preventDefault()
-    f.set({ since: since.trim(), until: until.trim() })
-  }
+  const series = useApi(() => (datesOk ? api.bilanSeries({ since: f.since, until: f.until, stake: f.stake, method, window: 100 }) : Promise.reject(new Error('date invalide'))), [f.since, f.until, f.stake, method, datesOk])
 
   return (
     <div className="page">
-      <h1>Bilan</h1>
-      <p className="lead">
-        D'abord le niveau de jeu chance retirée (<Term k="CEV" />), ensuite seulement le résultat en euros. Toutes les fourchettes sont à 95 %.
-      </p>
+      <div className="page-head">
+        <div>
+          <h1>Bilan</h1>
+          <p className="lead">
+            Le niveau de jeu chance retirée (<Term k="CEV" />) d'abord, les euros ensuite. Fourchettes à 95 %.
+          </p>
+        </div>
+      </div>
 
-      <form className="filters" onSubmit={apply}>
-        <DateField label="Depuis" value={since} ok={!since || f.sinceOk || since !== f.since} onChange={setSince} />
-        <DateField label="Jusqu'au" value={until} ok={!until || f.untilOk || until !== f.until} onChange={setUntil} />
+      <FilterBar>
+        <PeriodFields f={f} />
         <StakeField value={f.stake} stakes={status.data?.stakes ?? []} onChange={(v) => f.set({ stake: v })} />
         <label className="field">
-          Méthode CEV (rue de la chance des tapis)
-          <select value={method} onChange={(e) => f.set({ method: e.target.value })}>
-            <option value="hero_called">hero_called — dernière action du héros (défaut)</option>
-            <option value="last_action">last_action — dernière action de la main (bilans 3–15)</option>
+          Méthode CEV
+          <select value={method} onChange={(e) => f.set({ method: e.target.value })} title="Rue où la chance des tapis est mesurée">
+            <option value="hero_called">hero_called (défaut)</option>
+            <option value="last_action">last_action (bilans 3–15)</option>
           </select>
         </label>
         <label className="field">
-          Mode euros (valeur d'une victoire)
-          <select value={wMode} onChange={(e) => f.set({ w_mode: e.target.value })}>
+          Mode euros
+          <select value={wMode} onChange={(e) => f.set({ w_mode: e.target.value })} title="Valeur d'une victoire pour convertir le CEV en euros">
             <option value="places">places (défaut)</option>
             <option value="winner">vainqueur seul</option>
             <option value="pool">dotation moyenne</option>
           </select>
         </label>
-        <button type="submit" className="btn btn-primary">
-          Appliquer
-        </button>
-        {(f.since || f.until || f.stake) && (
-          <button type="button" className="btn" onClick={() => f.set({ since: '', until: '', stake: '' })}>
-            Tout effacer
-          </button>
-        )}
-      </form>
+      </FilterBar>
       {!datesOk && <ErrorBox error="Date invalide : écris JJ/MM, JJ/MM/AAAA ou JJ/MM HHhMM (heure de Paris)." />}
 
-      {bilan.loading && datesOk && <Loading text="Calcul du bilan (bootstrap 1 000 tirages)…" />}
+      {bilan.loading && datesOk && !bilan.data && <Loading text="Calcul du bilan (bootstrap 1 000 tirages)…" />}
       {bilan.error && datesOk && <ErrorBox error={bilan.error} retry={bilan.reload} />}
       {bilan.data && !bilanPlein(bilan.data) && (
         <Notice>
           <strong>Aucune partie</strong> dans cette période{f.stake ? ` à ${fmtStake(Number(f.stake))}` : ''}. Élargis les filtres.
         </Notice>
       )}
-      {bilan.data && bilanPlein(bilan.data) && <BilanPlein b={bilan.data} filters={{ since: f.since, until: f.until, stake: f.stake }} />}
+      {bilan.data && bilanPlein(bilan.data) && (
+        <div style={{ opacity: bilan.loading ? 0.6 : 1, transition: 'opacity 0.2s' }}>
+          <BilanPleinView b={bilan.data} s={series.data} filters={{ since: f.since, until: f.until, stake: f.stake }} />
+        </div>
+      )}
     </div>
   )
 }
 
-function BilanPlein({ b, filters }: { b: BilanPlein; filters: { since: string; until: string; stake: string } }) {
+function BilanPleinView({ b, s, filters }: { b: BilanPlein; s: BilanSeries | null; filters: { since: string; until: string; stake: string } }) {
   const be = b.breakeven[b.w_mode]
   const period = `${b.since ? `du ${fmtDate(b.since)}` : 'depuis le début'}${b.until ? ` au ${fmtDate(b.until)}` : ''}${b.stake !== null ? ` · cave ${fmtStake(b.stake)}` : ' · toutes caves'}`
   const reached = [...b.landmarks].filter(([n]) => n <= b.games).pop()
   const next = b.landmarks.find(([n]) => n > b.games)
-  const winRate = b.wins / b.games
-  const expRate = b.expected_wins / b.games
-  const allinRate = b.allins ? b.allins_won / b.allins : 0
-  const allinExpRate = b.allins ? b.allins_expected / b.allins : 0
   const halfWidth = (n: number) => (1.96 * b.cev_sd) / Math.sqrt(n)
-
-  return (
-    <>
-      <p className="small muted">
-        {fmtNum(b.games)} parties {period} · <Badge n={b.games} label="parties" /> · méthode {METHOD_LABEL[b.method]} · euros en mode {WMODE_LABEL[b.w_mode]}
-      </p>
-
-      {/* (a) niveau de jeu, chance retirée */}
-      <Section title={<>Niveau de jeu, chance retirée</>} aside="jetons par partie ; fourchettes à 95 %">
-        <Tiles>
-          <Tile
-            label={
-              <>
-                <Term k="CEV" /> (chance des tapis retirée)
-              </>
-            }
-            value={`${fmtSigned(b.cev)} jetons/partie`}
-            sub={`${fmtCI(b.cev_ci95)} · méthode ${b.method}`}
-            tone={b.cev >= be ? 'gain' : 'loss'}
-          />
-          <Tile
-            label={
-              <>
-                CEV <Term k="corrigé" /> (cartes reçues retirées aussi)
-              </>
-            }
-            value={`${fmtSigned(b.cev_corrected)} jetons/partie`}
-            sub={`${fmtCI(b.cev_corrected_ci95)} · cartes reçues : ${fmtSigned(b.card_luck_per_game, 1)}/partie (base ${fmtNum(b.card_luck_base_hands)} mains)`}
-            tone={b.cev_corrected >= be ? 'gain' : 'loss'}
-          />
-          <Tile
-            label={<Term k="point mort" />}
-            value={`${fmtSigned(be, 1)} jetons/partie`}
-            sub={`mode ${b.w_mode} · pool ${fmtSigned(b.breakeven.pool, 1)} · places ${fmtSigned(b.breakeven.places, 1)} · winner ${fmtSigned(b.breakeven.winner, 1)}`}
-            tone="muted"
-          />
-          <Tile
-            label={`P(niveau > ${fmtSigned(38)})`}
-            value={fmtPct(b.p_above_38)}
-            sub={`probabilité que le vrai CEV dépasse le point mort (bootstrap sur ${fmtNum(b.games)} parties)`}
-          />
-          <Tile
-            label={`P(niveau > ${fmtSigned(55)})`}
-            value={fmtPct(b.p_above_55)}
-            sub={`seuil des paliers de montée (bootstrap sur ${fmtNum(b.games)} parties)`}
-          />
-          <Tile
-            label={
-              <>
-                <Term k="σ" /> mesuré
-              </>
-            }
-            value={`${fmtNum(b.cev_sd)} jetons`}
-            sub={`écart-type d'une partie à l'autre ; ±${fmtNum(halfWidth(b.games))} à 95 % sur ${fmtNum(b.games)} parties`}
-            tone="muted"
-          />
-        </Tiles>
-        <div className="panel" style={{ marginTop: '0.7rem' }}>
-          <strong>Taille d'échantillon : {fmtNum(b.games)} parties</strong>
-          {reached ? ` : repère « ${reached[1]} » (${fmtNum(reached[0])}) dépassé` : ` : en dessous du premier repère (${fmtNum(b.landmarks[0]?.[0] ?? 300)} parties)`}
-          {next ? ` ; « ${next[1]} » à ${fmtNum(next[0])} parties, pas encore atteint.` : '.'}
-          <div className="landmarks" aria-label="repères d'échantillon">
-            {b.landmarks.map(([n, label]) => (
-              <div key={n} className={`landmark${n <= b.games ? ' reached' : ''}`} title={`${fmtNum(n)} parties : ${label}`}>
-                <strong>{fmtNum(n)}</strong>
-                {label}
-              </div>
-            ))}
-          </div>
-        </div>
-      </Section>
-
-      {/* (b) résultat */}
-      <Section title="Résultat" aside="réel = mérité + tapis + multiplicateurs + cartes">
-        <div className="equation">
-          <Signed value={b.real_eur}>
-            <strong>{fmtEur(b.real_eur, { signed: true })}</strong>
-          </Signed>{' '}
-          réel <span className="op">=</span>
-          <Signed value={b.merit_corrected_eur}>{fmtEur(b.merit_corrected_eur, { signed: true })}</Signed> mérité <span className="op">+</span>
-          <Signed value={b.allin_luck_eur}>{fmtEur(b.allin_luck_eur, { signed: true })}</Signed> tapis <span className="op">+</span>
-          <Signed value={b.multiplier_luck_eur}>{fmtEur(b.multiplier_luck_eur, { signed: true })}</Signed> multiplicateurs <span className="op">+</span>
-          <Signed value={b.cards_luck_eur}>{fmtEur(b.cards_luck_eur, { signed: true })}</Signed> cartes
-        </div>
-        <Tiles>
-          <Tile label="Réel" value={fmtEur(b.real_eur, { signed: true })} sub={`sur ${fmtNum(b.games)} parties`} tone={b.real_eur >= 0 ? 'gain' : 'loss'} />
-          <Tile
-            label={
-              <>
-                <Term k="mérité" /> (niveau de jeu, chance retirée)
-              </>
-            }
-            value={fmtEur(b.merit_corrected_eur, { signed: true })}
-            sub={`d'après le CEV corrigé ; avec les cartes reçues comprises : ${fmtEur(b.merit_eur, { signed: true })}`}
-            tone={b.merit_corrected_eur >= 0 ? 'gain' : 'loss'}
-          />
-          <Tile
-            label={
-              <>
-                Chance des <Term k="tapis" />
-              </>
-            }
-            value={fmtEur(b.allin_luck_eur, { signed: true })}
-            sub="écart entre ce que les tapis ont rapporté et leur équité"
-            tone={b.allin_luck_eur >= 0 ? 'gain' : 'loss'}
-          />
-          <Tile
-            label={
-              <>
-                Chance des <Term k="multiplicateur">multiplicateurs</Term>
-              </>
-            }
-            value={fmtEur(b.multiplier_luck_eur, { signed: true })}
-            sub="prix touchés moins la dotation moyenne attendue ; détail x2 / x4+ ci-contre"
-            tone={b.multiplier_luck_eur >= 0 ? 'gain' : 'loss'}
-          />
-          <Tile label="Multiplicateurs x2" value={fmtEur(b.multiplier_luck_x2_eur, { signed: true })} sub="parties gagnées à x2 : moins que la dotation moyenne" tone={b.multiplier_luck_x2_eur >= 0 ? 'gain' : 'loss'} />
-          <Tile label="Multiplicateurs x4 et plus" value={fmtEur(b.multiplier_luck_x4plus_eur, { signed: true })} sub="parties gagnées à x4, x5, x10…" tone={b.multiplier_luck_x4plus_eur >= 0 ? 'gain' : 'loss'} />
-          <Tile
-            label="Chance des cartes reçues"
-            value={fmtEur(b.cards_luck_eur, { signed: true })}
-            sub={`${fmtSigned(b.card_luck_per_game, 1)} jetons/partie par rapport à la base (${fmtNum(b.card_luck_base_hands)} mains avant la période)`}
-            tone={b.cards_luck_eur >= 0 ? 'gain' : 'loss'}
-          />
-        </Tiles>
-      </Section>
-
-      {/* (c) victoires et tapis */}
-      <Section title="Victoires et tapis : réel contre attendu">
-        <Tiles>
-          <Tile label="Victoires réelles" value={fmtNum(b.wins)} sub={<Pct value={winRate} n={b.games} />} />
-          <Tile
-            label="Victoires attendues"
-            value={fmtNum(b.expected_wins, 1)}
-            sub={`${fmtPct(expRate, 1)} d'après le CEV ; ${fmtNum(b.expected_wins_corrected, 1)} d'après le CEV corrigé · écart ${fmtSigned(b.wins - b.expected_wins, 1)}`}
-            tone="muted"
-          />
-          <Tile label="Tapis gagnés" value={fmtNum(b.allins_won, 1)} sub={<Pct value={allinRate} n={b.allins} />} />
-          <Tile
-            label="Tapis attendus"
-            value={fmtNum(b.allins_expected, 1)}
-            sub={`${fmtPct(allinExpRate, 1)} d'après l'équité, sur ${fmtNum(b.allins)} tapis · écart ${fmtSigned(b.allins_won - b.allins_expected, 1)}`}
-            tone="muted"
-          />
-        </Tiles>
-        <p className="small muted">Un pot partagé compte pour ½ tapis gagné. Les tapis sans cartes adverses montrées ne sont pas corrigés.</p>
-      </Section>
-
-      {/* (d) zones et positions */}
-      <Section title="Zones et positions" aside="jetons par partie, chance des tapis retirée ; les zones somment au CEV">
-        <div className="two-col">
-          <div className="panel">
-            <h3>Par zone (rue où le pot s'est décidé)</h3>
-            <Bars title="CEV par zone" data={ordered(b.zones, ZONE_ORDER)} />
-          </div>
-          <div className="panel">
-            <h3>Par position du héros</h3>
-            <Bars title="CEV par position" data={ordered(b.positions, POS_ORDER)} />
-          </div>
-        </div>
-      </Section>
-
-      {/* (e) rappel variance */}
-      <Section title="Avant de conclure">
-        <Notice>
-          Avec <Term k="σ" /> ≈ 430 jetons par partie (ici {fmtNum(b.cev_sd)}), <strong>le CEV d'une séance ne prouve rien</strong> : sur 20 parties la fourchette à 95 % est
-          ±{fmtNum(halfWidth(20))} jetons/partie ; sur {fmtNum(b.games)} parties elle est ±{fmtNum(halfWidth(b.games))} ; il faut ≈ 1{NBSP}000 parties pour ±
-          {fmtNum(halfWidth(1000))} et ≈ 7{NBSP}000 pour distinguer +40 de +50.
-        </Notice>
-      </Section>
-
-      {/* emplacements réservés */}
-      <Reserved title="CEV glissant" text="Courbe du CEV par tranche de parties avec sa fourchette, pour voir une tendance sans la surinterpréter." />
-      <Reserved title="Forces" text="Ce qui rapporte des jetons (bouton à 3, tapis/jeter conforme à Nash, bluffs flop…) avec effectif et tendance." />
-      <LeaksBlock filters={filters} />
-      <Reserved title="Règles" text="Respect des garde-fous R1–R9 : occurrences, infractions, coût, avec n." />
-      <Reserved title="Tilt" text="Détecteurs (12 mains après une perte ≥ 20 BB, état de session, tapis profonds hors liste) avec effectif ; verdict seulement à ≥ 100 occasions." />
-      <Reserved title="Ce qui a changé" text="Ce que ce bilan dit de différent du précédent : fuites corrigées, nouvelles dérives, transfert du thème." />
-    </>
-  )
-}
-
-/** Fuites (top 5), erreurs classées (10 plus coûteuses) et drapeaux de l'audit de range, sur les mêmes filtres. */
-function LeaksBlock({ filters }: { filters: { since: string; until: string; stake: string } }) {
-  const leaks = useApi(() => api.leaks(filters), [filters.since, filters.until, filters.stake])
-  const audit = useApi(() => api.audit({ since: filters.since, stake: filters.stake }), [filters.since, filters.stake])
   const q = new URLSearchParams()
   if (filters.since) q.set('since', filters.since)
   if (filters.until) q.set('until', filters.until)
   if (filters.stake) q.set('stake', filters.stake)
-  const link = `/fuites${q.toString() ? `?${q}` : ''}`
+  const fuitesLink = `/fuites${q.toString() ? `?${q}` : ''}`
+
+  return (
+    <>
+      <p className="small muted">
+        {fmtNum(b.games)} parties {period} · méthode {METHOD_SHORT[b.method]} · euros en mode {WMODE_SHORT[b.w_mode]}
+      </p>
+
+      {/* (1) en-tête : chiffre héros + repères */}
+      <div className="hero-row">
+        <div className="tile hero">
+          <div className="tile-label">
+            CEV <Term k="corrigé" /> · jetons par partie, chance des tapis et des cartes retirée
+          </div>
+          <div className={`tile-value ${b.cev_corrected >= be ? 'gain' : 'loss'}`}>
+            {fmtSigned(b.cev_corrected)}
+            <span className="unit">jetons/partie</span>
+          </div>
+          <StatN n={b.games} ci={b.cev_corrected_ci95} />
+          <div className="tile-sub">
+            {b.cev_corrected >= be ? 'au-dessus' : 'en dessous'} du <Term k="point mort" /> ({fmtSigned(be, 1)}) · cartes reçues : {fmtSigned(b.card_luck_per_game, 1)}/partie
+          </div>
+        </div>
+        <div className="panel">
+          <div className="kpis">
+            <Kpi label={<>CEV brut</>} value={fmtSigned(b.cev)} sub={`[${fmtSigned(b.cev_ci95[0])}${NBSP}; ${fmtSigned(b.cev_ci95[1])}]`} tone={b.cev >= be ? 'gain' : 'loss'} />
+            <Kpi label={<Term k="point mort" />} value={fmtSigned(be, 1)} sub={`mode ${WMODE_SHORT[b.w_mode]}`} tone="muted" />
+            <Kpi label="P(niveau > +38)" value={fmtPct(b.p_above_38)} sub="bootstrap, pas un effectif" />
+            <Kpi label="P(niveau > +55)" value={fmtPct(b.p_above_55)} sub="seuil des paliers" />
+          </div>
+          <Gauge
+            value={b.games}
+            marks={b.landmarks.map(([n, label]) => {
+              const base = label.replace(/\s*\(.*\)$/, '')
+              return { at: n, label: LANDMARK_SHORT[base] ?? base }
+            })}
+            tone="blue"
+            caption={
+              <>
+                <strong>{fmtNum(b.games)} parties</strong>
+                {reached ? ` : repère « ${reached[1].replace(/\s*\(.*\)$/, '')} » dépassé` : ' : en dessous du premier repère'}
+                {next ? ` ; « ${next[1].replace(/\s*\(.*\)$/, '')} » à ${fmtNum(next[0])}.` : '.'} <Term k="σ" /> = {fmtNum(b.cev_sd)} : ±{fmtNum(halfWidth(b.games))} ici, ±{fmtNum(halfWidth(1000))} à 1{NBSP}000 parties.
+              </>
+            }
+          />
+        </div>
+      </div>
+
+      {/* (2) et (3) courbes */}
+      <Section title="Courbe du CEV" aside={`CEV cumulé moyen par partie, méthode ${b.method} ; repères : point mort ${fmtSigned(be, 0)} et palier +55`}>
+        <div className="panel">{s ? <CevChart s={s} sd={b.cev_sd} be={be} /> : <Loading text="Séries…" />}</div>
+      </Section>
+      <Section title="Euros cumulés" aside="résultat réel, cave par cave, dans l'ordre des parties">
+        <div className="panel">{s ? <EurChart s={s} /> : <Loading text="Séries…" />}</div>
+      </Section>
+
+      {/* (4) décomposition */}
+      <Section title="D'où vient le résultat" aside="réel = mérité + tapis + multiplicateurs + cartes">
+        <div className="panel">
+          <div className="panel-head">
+            <h3>
+              Réel : <span className={b.real_eur >= 0 ? 'gain' : 'loss'}>{fmtEur(b.real_eur, { signed: true })}</span>
+            </h3>
+            <span className="small muted">sur {fmtNum(b.games)} parties · somme des quatre barres</span>
+          </div>
+          <DivergingBars
+            ariaLabel="Décomposition du résultat en euros"
+            unit="€"
+            fmt={(v) => fmtEur(v, { signed: true })}
+            wideLabel
+            data={[
+              { label: 'Mérité', value: b.merit_corrected_eur, sub: 'niveau de jeu, chance retirée' },
+              { label: 'Chance des tapis', value: b.allin_luck_eur, sub: 'rapporté − équité' },
+              { label: 'Multiplicateurs', value: b.multiplier_luck_eur, sub: `x2 ${fmtEur(b.multiplier_luck_x2_eur, { signed: true, decimals: 0 })} · x4+ ${fmtEur(b.multiplier_luck_x4plus_eur, { signed: true, decimals: 0 })}` },
+              { label: 'Cartes reçues', value: b.cards_luck_eur, sub: `base ${fmtNum(b.card_luck_base_hands)} mains` },
+            ]}
+          />
+          <Fold summary="Voir le détail" plain>
+            <p className="small muted">
+              <Term k="mérité" /> = euros qu'aurait rapportés le CEV corrigé avec une chance moyenne ({fmtEur(b.merit_eur, { signed: true })} cartes comprises). Chance des <Term k="tapis" /> = écart entre ce que les tapis ont rapporté et leur équité. Chance des{' '}
+              <Term k="multiplicateur">multiplicateurs</Term> = prix touchés moins la dotation moyenne attendue : les parties gagnées à x2 rapportent moins que la moyenne, les x4 et plus davantage. Cartes reçues : {fmtSigned(b.card_luck_per_game, 1)} jetons/partie par rapport aux{' '}
+              {fmtNum(b.card_luck_base_hands)} mains d'avant la période.
+            </p>
+          </Fold>
+        </div>
+      </Section>
+
+      {/* (5) réel contre attendu */}
+      <Section title="Réel contre attendu" aside="victoires d'après le CEV ; tapis d'après l'équité">
+        <div className="grid-2">
+          <div className="panel">
+            <div className="panel-head">
+              <h3>Victoires</h3>
+              <span className="small">
+                écart <span className={b.wins - b.expected_wins >= 0 ? 'gain' : 'loss'}>{fmtSigned(b.wins - b.expected_wins, 1)}</span>
+              </span>
+            </div>
+            <Compare real={b.wins} expected={b.expected_wins} realLabel="réelles" expectedLabel="attendues" fmt={(x) => fmtNum(x, Number.isInteger(x) ? 0 : 1)} />
+            <p className="small muted mb-0">
+              <Pct value={b.wins / b.games} n={b.games} /> · {fmtNum(b.expected_wins_corrected, 1)} attendues d'après le CEV corrigé
+            </p>
+          </div>
+          <div className="panel">
+            <div className="panel-head">
+              <h3>Tapis gagnés</h3>
+              <span className="small">
+                écart <span className={b.allins_won - b.allins_expected >= 0 ? 'gain' : 'loss'}>{fmtSigned(b.allins_won - b.allins_expected, 1)}</span>
+              </span>
+            </div>
+            <Compare real={b.allins_won} expected={b.allins_expected} realLabel="gagnés" expectedLabel="attendus" />
+            <p className="small muted mb-0">
+              {b.allins ? <Pct value={b.allins_won / b.allins} n={b.allins} /> : '—'} · un pot partagé compte ½ ; sans cartes adverses montrées, pas de correction
+            </p>
+          </div>
+        </div>
+      </Section>
+
+      {/* (6) zones et positions */}
+      <Section title="Zones et positions" aside="jetons par partie, chance des tapis retirée ; les zones somment au CEV">
+        <div className="grid-2">
+          <div className="panel">
+            <h3>Par zone (rue où le pot s'est décidé)</h3>
+            <DivergingBars ariaLabel="CEV par zone" data={ordered(b.zones, ZONE_ORDER)} sorted />
+          </div>
+          <div className="panel">
+            <h3>Par position du héros</h3>
+            <DivergingBars ariaLabel="CEV par position" data={ordered(b.positions, POS_ORDER)} sorted />
+          </div>
+        </div>
+      </Section>
+
+      {/* (7) multiplicateurs ; (8) semaines */}
+      <Section title="Multiplicateurs tirés" aside="nombre de parties par multiplicateur ; la dotation moyenne attendue vaut ≈ 2,8 caves">
+        <div className="panel">{s ? <MultChart s={s} /> : <Loading text="Séries…" />}</div>
+      </Section>
+      <Section title="Résultats par semaine" aside="euros et CEV moyen par semaine (heure de Paris) ; deux graphiques, une échelle chacun">
+        {s ? <WeekCharts s={s} be={be} /> : <Loading text="Séries…" />}
+      </Section>
+
+      <LeaksBlock filters={filters} link={fuitesLink} />
+
+      <Section title="Voir aussi">
+        <div className="links-row">
+          <Link to={fuitesLink}>Fuites, forces et manques</Link>
+          <Link to="/seance">Règles de séance et détecteurs de tilt</Link>
+          <Link to="/hebdo">Ce qui a changé cette semaine</Link>
+          <Link to="/progression">CEV par cave et paliers</Link>
+        </div>
+      </Section>
+    </>
+  )
+}
+
+// ----------------------------------------------------------------------------- graphiques
+
+function CevChart({ s, sd, be }: { s: BilanSeries; sd: number; be: number }) {
+  const g = s.games.slice(CHART_START - 1)
+  const data = useMemo(() => {
+    const labels = g.map((x) => fmtDate(x.date, false))
+    const tipTitles = g.map((x) => `partie n°${fmtNum(x.i)} · ${fmtDateTime(x.date)}`)
+    const cum = g.map((x) => x.cev_cum_mean)
+    const roll = g.map((x) => x.cev_rolling)
+    const lo = g.map((x) => (x.i >= BAND_START ? x.cev_cum_mean - (1.96 * sd) / Math.sqrt(x.i) : null))
+    const hi = g.map((x) => (x.i >= BAND_START ? x.cev_cum_mean + (1.96 * sd) / Math.sqrt(x.i) : null))
+    return { labels, tipTitles, cum, roll, lo, hi }
+  }, [g, sd])
+  if (g.length < 2) return <div className="chart-empty">Il faut au moins {CHART_START} parties pour tracer la courbe (ici {fmtNum(s.n)}).</div>
+  return (
+    <LineChart
+      ariaLabel="CEV cumulé moyen par partie avec sa fourchette à 95 %, et CEV glissant"
+      labels={data.labels}
+      tipTitles={data.tipTitles}
+      series={[
+        { name: 'CEV cumulé moyen', values: data.cum },
+        { name: `CEV glissant (${fmtNum(s.window)} parties)`, values: data.roll, thin: true },
+      ]}
+      band={{ lo: data.lo, hi: data.hi }}
+      hlines={[
+        { y: be, label: `point mort ${fmtSigned(be, 0)}` },
+        { y: 55, label: 'palier +55' },
+      ]}
+      height={240}
+      yFormat={(v) => fmtSigned(v, 0)}
+      unit="jetons/partie"
+      sub={`à partir de la ${CHART_START}e partie ; bande ±1,96 σ/√n dès la ${BAND_START}e`}
+    />
+  )
+}
+
+function EurChart({ s }: { s: BilanSeries }) {
+  const g = s.games
+  if (g.length < 2) return <div className="chart-empty">Pas assez de parties.</div>
+  return (
+    <LineChart
+      ariaLabel="Euros cumulés partie après partie"
+      labels={g.map((x) => fmtDate(x.date, false))}
+      tipTitles={g.map((x) => `partie n°${fmtNum(x.i)} · ${fmtDateTime(x.date)} · ${fmtStake(x.stake)}`)}
+      series={[{ name: 'Euros cumulés', values: g.map((x) => x.eur_cum) }]}
+      area
+      height={200}
+      yFormat={(v) => `${fmtNum(v, 0)}${NBSP}€`}
+    />
+  )
+}
+
+function MultChart({ s }: { s: BilanSeries }) {
+  const total = Object.values(s.multipliers).reduce((a, b) => a + b, 0) || 1
+  const data = Object.entries(s.multipliers)
+    .map(([k, v]) => ({ m: Number(k.replace('x', '')), k, v }))
+    .sort((a, b) => a.m - b.m)
+    .map((x) => ({ label: x.k, value: x.v, sub: `${fmtPct(x.v / total, 1)} des parties` }))
+  return <BarChart ariaLabel="Répartition des multiplicateurs tirés" data={data} height={170} yFormat={(v) => fmtNum(v)} unit="parties" values={data.length <= 8 ? 'all' : 'extremes'} />
+}
+
+function WeekCharts({ s, be }: { s: BilanSeries; be: number }) {
+  const useWeeks = s.weeks.length >= 2
+  const buckets = useWeeks ? s.weeks : s.days.slice(-14)
+  const lab = useWeeks ? fmtWeek : fmtDayKey
+  if (buckets.length === 0) return <div className="chart-empty">Pas assez de parties.</div>
+  return (
+    <div className="grid-2">
+      <div className="panel">
+        <BarChart ariaLabel={`Euros par ${useWeeks ? 'semaine' : 'jour'}`} title="Euros" sub={useWeeks ? 'par semaine' : '14 derniers jours'} data={buckets.map((w) => ({ label: lab(w.key), value: w.eur, sub: `${fmtNum(w.games)} parties · ${fmtNum(w.wins)} victoires` }))} polarity yFormat={(v) => `${fmtNum(v, 0)}${NBSP}€`} height={170} />
+      </div>
+      <div className="panel">
+        <BarChart ariaLabel={`CEV moyen par ${useWeeks ? 'semaine' : 'jour'}`} title="CEV moyen" sub="jetons/partie ; une semaine ne prouve rien (σ ≈ 430)" data={buckets.map((w) => ({ label: lab(w.key), value: w.cev, sub: `${fmtNum(w.games)} parties` }))} polarity yFormat={(v) => fmtSigned(v, 0)} hline={{ y: be, label: `point mort ${fmtSigned(be, 0)}` }} height={170} />
+      </div>
+    </div>
+  )
+}
+
+// ----------------------------------------------------------------------------- fuites, erreurs, audit (compacts)
+
+function LeaksBlock({ filters, link }: { filters: { since: string; until: string; stake: string }; link: string }) {
+  const leaks = useApi(() => api.leaks({ ...filters, limit: 5 }), [filters.since, filters.until, filters.stake])
+  const audit = useApi(() => api.audit({ since: filters.since, stake: filters.stake }), [filters.since, filters.stake])
   const d = leaks.data
   const errors: (LeakExample & { label: string })[] = []
   if (d) {
@@ -305,76 +343,57 @@ function LeaksBlock({ filters }: { filters: { since: string; until: string; stak
   }
   return (
     <>
-      <Section title="Fuites" aside={<Link to={link}>tout voir : fuites, forces, manques →</Link>}>
-        {leaks.loading && <Loading />}
+      <Section title="Ce qui coûte le plus" aside={<Link to={link}>toutes les fuites, forces, manques →</Link>}>
+        {leaks.loading && !d && <Loading />}
         {leaks.error && <ErrorBox error={leaks.error} retry={leaks.reload} />}
         {d && d.leaks.length === 0 && <p className="muted">Aucune fuite mesurée sur cette période.</p>}
         {d && d.leaks.length > 0 && (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Famille</th>
-                  <th className="num">Jetons / 100 parties</th>
-                  <th className="num">Occasions</th>
-                  <th className="num">Fréquence / 100</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.leaks.slice(0, 5).map((l) => (
-                  <tr key={l.family}>
-                    <td style={{ whiteSpace: 'normal' }}>{l.label}</td>
-                    <td className={`num ${l.chips_per_100 < 0 ? 'loss' : 'gain'}`}>{fmtSigned(l.chips_per_100)}</td>
-                    <td className="num">
-                      {fmtNum(l.n)} <Badge n={l.n} label="occasions" />
-                    </td>
-                    <td className="num">{fmtNum(l.freq_per_100, 1)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div className="panel">
+            <LeakTopList items={d.leaks.slice(0, 5)} compact />
+            {d.others && d.others.families > 0 && (
+              <p className="small muted mt-1 mb-0">
+                et {fmtNum(d.others.families)} autres familles ({fmtSigned(d.others.chips_per_100)} jetons/100) · <Link to={link}>voir plus</Link>
+              </p>
+            )}
           </div>
         )}
-        {d?.theme && (
-          <p className="small">
-            Thème de la semaine : <strong>{d.theme.label}</strong> ({fmtSigned(d.theme.chips_per_100)} jetons / 100 parties, n{NBSP}= {fmtNum(d.theme.n)}).
-          </p>
-        )}
-      </Section>
-      <Section title="Erreurs classées" aside="les plus coûteuses en EV, contre la population ; clic → replayer">
-        {d && errors.length === 0 && <p className="muted">Aucun exemple sur cette période.</p>}
         {errors.length > 0 && (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Quand</th>
-                  <th>Rue</th>
-                  <th>Famille</th>
-                  <th className="num">EV perdue</th>
-                </tr>
-              </thead>
-              <tbody>
-                {errors.slice(0, 10).map((e) => (
-                  <tr key={e.spot_id}>
-                    <td>
-                      <Link to={`/main/${e.hand_id}`}>
-                        {fmtDateTime(e.date)} · main {handIdx(e.hand_id)}
-                      </Link>
-                    </td>
-                    <td>{STREET_FR[e.street] ?? e.street}</td>
-                    <td style={{ whiteSpace: 'normal' }}>{e.label}</td>
-                    <td className="num loss">−{fmtNum(e.delta_ev_bb, 1)}{NBSP}BB</td>
+          <Fold summary={`Erreurs classées : les ${fmtNum(Math.min(10, errors.length))} plus coûteuses en EV (clic → replayer)`}>
+            <div className="table-wrap">
+              <table className="table table-compact">
+                <thead>
+                  <tr>
+                    <th>Quand</th>
+                    <th>Rue</th>
+                    <th>Famille</th>
+                    <th className="num">EV perdue</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody>
+                  {errors.slice(0, 10).map((e) => (
+                    <tr key={e.spot_id}>
+                      <td className="nowrap">
+                        <Link to={`/main/${e.hand_id}`}>
+                          {fmtDateTime(e.date)} · main {handIdx(e.hand_id)}
+                        </Link>
+                      </td>
+                      <td>{STREET_FR[e.street] ?? e.street}</td>
+                      <td>{e.label}</td>
+                      <td className="num loss">
+                        −{fmtNum(e.delta_ev_bb, 1)}
+                        {NBSP}BB
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="small muted">L'API fournit trois exemples par famille : ce classement couvre les familles les plus coûteuses, pas chaque décision.</p>
+          </Fold>
         )}
-        <p className="small muted">L'API fournit trois exemples par famille : ce classement couvre les familles les plus coûteuses, pas chaque décision.</p>
       </Section>
       <Section title="Audit de range" aside={<Link to={link}>détail par classe de main →</Link>}>
-        {audit.loading && <Loading />}
+        {audit.loading && !audit.data && <Loading />}
         {audit.error && <ErrorBox error={audit.error} retry={audit.reload} />}
         {audit.data && <AuditTable rows={audit.data.audits} flagsOnly />}
       </Section>

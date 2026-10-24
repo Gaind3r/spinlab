@@ -1,8 +1,11 @@
 /**
- * Entraîneur : libellés fixes, touches clavier → options, tirage RNG, résumé de séance (EV perdue d'abord).
+ * Entraîneur : libellés fixes, options d'un item au format « table », tirage RNG, résumé de séance (EV perdue d'abord).
  * Rien n'est généré à l'exécution : les textes viennent de l'API ou de ces tables.
  */
 import type { TrainerAnswer, TrainerItem, TrainerMode, TrainerOption, TrainerQuestion, TrainerSource } from './api'
+import { itemTable, type TrainerItemT } from './apiTable'
+import type { OptionKey, TableOption } from './tableTypes'
+import { optionLabelFr } from './components/table/replay'
 import { optionFr } from './decisionText'
 
 export const SOURCE_FR: Record<TrainerSource, string> = {
@@ -56,24 +59,16 @@ export const VILLAIN_FR: Record<string, string> = {
   all: 'tous types',
 }
 
-// ----------------------------------------------------------------------------- options et touches
+// ----------------------------------------------------------------------------- options
 
-export interface OptionView {
-  id: string
-  label: string
-  /** Touche affichée : F / C / R / A / L quand elle est unique, sinon le chiffre de l'option. */
-  key: string
-  /** Chiffre toujours accepté (1 = première option). */
-  digit: string
-}
-
-const KEY_FOR: Record<string, string> = {
+const KEY_FOR: Record<string, OptionKey> = {
   fold: 'F',
   check: 'C',
   call: 'C',
   complete: 'C',
+  limp: 'C',
   shove: 'A',
-  limp: 'L',
+  iso_shove: 'A',
   minraise: 'R',
   raise: 'R',
   iso: 'R',
@@ -91,7 +86,7 @@ export function optionId(o: TrainerOption): string {
   return typeof o === 'string' ? o : o.id
 }
 
-export function optionLabel(q: TrainerQuestion, o: TrainerOption): string {
+function questionLabel(q: TrainerQuestion, o: TrainerOption): string {
   if (typeof o !== 'string') return o.label
   const fr = q.options_fr?.[o]
   if (fr) return fr
@@ -99,22 +94,27 @@ export function optionLabel(q: TrainerQuestion, o: TrainerOption): string {
   return optionFr(o)
 }
 
-export function optionViews(item: TrainerItem): OptionView[] {
-  const used = new Set<string>()
-  return item.question.options.map((o, i) => {
+/**
+ * Options d'un item au format de la barre d'action : celles de la table (libellés avec montants) quand elle existe,
+ * sinon celles de la question (drills population : pourcentages, touches 1/2/3).
+ */
+export function optionsOf(item: TrainerItemT | TrainerItem): TableOption[] {
+  const t = itemTable(item)
+  const ev = new Map(item.ev_table.map((r) => [r.option, r.ev_bb]))
+  if (t?.options && t.options.length > 0) return t.options.map((o) => ({ ...o, ev_bb: o.ev_bb ?? ev.get(o.id) ?? null }))
+  return item.question.options.map((o) => {
     const id = optionId(o)
-    const digit = String(i + 1)
-    let key = KEY_FOR[id]
-    if (!key || used.has(key)) key = digit
-    used.add(key)
-    return { id, label: optionLabel(item.question, o), key, digit }
+    return { id, label: questionLabel(item.question, o), key: KEY_FOR[id] ?? '', amount_bb: null, ev_bb: ev.get(id) ?? null }
   })
 }
 
-/** Option désignée par une touche (lettre ou chiffre) ; null si aucune. */
-export function optionForKey(views: OptionView[], key: string): OptionView | null {
-  const k = key.length === 1 ? key.toUpperCase() : key
-  return views.find((v) => v.key === k) ?? views.find((v) => v.digit === k) ?? null
+/** Libellé d'une option (table → `options_fr` → identifiant). */
+export function labelOf(item: TrainerItemT | TrainerItem, options: TableOption[], id: string): string {
+  const o = options.find((x) => x.id === id)
+  if (o) return o.amount_bb !== null || o.key ? optionLabelFr(o) : o.label
+  const fr = item.question.options_fr?.[id]
+  if (fr) return fr
+  return item.question.mode === 'population' && /^\d+$/.test(id) ? `${id} %` : optionFr(id)
 }
 
 // ----------------------------------------------------------------------------- tirage RNG
@@ -137,6 +137,14 @@ export function rngInfo(item: TrainerItem): RngInfo | null {
   const draw = item.question.rng ?? 0
   const alt = item.question.options.map(optionId).find((o) => o !== action) ?? null
   return { draw, threshold, action, alt, targetFreq }
+}
+
+/** Tirage à afficher dans la barre d'action (libellés des deux actions). */
+export function rngView(item: TrainerItemT | TrainerItem, options: TableOption[]): { draw: number; threshold: number; actionLabel: string; altLabel: string | null } | null {
+  const r = rngInfo(item)
+  if (!r) return null
+  const lc = (x: string) => x.charAt(0).toLowerCase() + x.slice(1)
+  return { draw: r.draw, threshold: r.threshold, actionLabel: lc(labelOf(item, options, r.action)), altLabel: r.alt ? lc(labelOf(item, options, r.alt)) : null }
 }
 
 /** Cartes du héros au format accepté par `<HandCards>` (`7h 7s` ou `7♥ 7♠`). */

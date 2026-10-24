@@ -260,3 +260,93 @@ Même format que `NOTES.md` : fait / reste / décisions. Le cahier des charges f
   import qui en génère. Le drill « transition » (série de 3 profondeurs, même main) est entrelacé par l'API ; l'écran
   ne fait qu'afficher « transition k/3 ».
 - CSS `.nav-link.soon` / `.shortcut.soon` désormais inutilisés (laissés, inoffensifs).
+
+## Refonte visuelle (24/10/2026)
+
+Retour du joueur : trop de texte, textes mal alignés ou qui sortent des boîtes, site blanc sans identité, pas de
+graphiques, « Ce qui a changé » et « Ce qui coûte » illisibles. Refonte de toutes les pages sauf Entraîneur et
+Replayer (refaits en parallèle autour du composant de table, `components/table/` + `table.css`).
+
+**Fait**
+- **Jetons de design** sur `:root` (`styles.css`) : `--bg #121417`, `--surface #1b1f24`, `--surface-2 #23282f`,
+  `--border #2e343c`, `--text #e8e6e1`, `--text-2 #b9b6ae`, `--muted #8a877f`, `--accent #e6a93b` (ambre : actions,
+  repère principal, palier courant), `--accent-2 #3987e5`, `--good #0ca30c` (+ `--good-text #4cc45a` pour le texte
+  petit), `--warn #fab219`, `--bad #e66767`, `--felt #1d5a3c`, `--felt-edge #0f3a26`, `--chip #c9302c`, `--radius`
+  12 px, `--radius-sm` 8 px, `--font` (système, Inter si dispo), `--mono`. `color-scheme: dark`, fond explicite sur
+  `html` et `body` (et dans `index.html` pour éviter l'éclair blanc). Les anciens noms (`--gain`, `--loss`,
+  `--accent-soft`, `--felt-dark`…) sont conservés comme alias ; **aucune classe CSS n'a été supprimée** (celles du
+  replayer et de l'entraîneur sont restylées en sombre, les nouveaux écrans ont leur propre feuille).
+- **Primitives** (`ui.tsx`, API des anciens composants inchangée) : `Tile size="hero"|"sm"`, `Kpi`, `StatN` (n et
+  fourchette en petit gris sous le chiffre), `Delta` (▲▼ coloré), `Fold` (`<details>` « Voir le détail »), `usePaged`
+  + `MoreRow` (5–8 visibles puis « Voir plus »), `Status` (statut fixe avec icône + libellé : bon / attention / grave
+  / critique / neutre), `Gauge` (repères d'échantillon, échelle racine), `Compare` (réel contre attendu), `Seg`.
+  `Pct` garde `61 % (n = 18, [38 ; 80])` en ligne et gagne `stack` (effectif sous le chiffre).
+- **Graphiques** `components/charts/` : `LineChart`, `BarChart`, `DivergingBars`, `Sparkline`, `StackBar` +
+  `chartUtils` (mesure du conteneur, graduations rondes, chemin de barre arrondie, position d'info-bulle).
+  Méthode dataviz : une échelle par graphique (jamais de double axe : « résultats par semaine » = deux graphiques),
+  lignes 2 px, barres ≤ 24 px arrondies 4 px côté données avec 2 px d'espace, grille et axes en filet, légende dès
+  deux séries et aucune pour une seule, étiquettes directes sélectives (fin de série, extrêmes), réticule +
+  info-bulle sur les lignes (← → au clavier), info-bulle par barre, texte en couleur de texte. Palette catégorielle
+  `#3987e5 / #d95926 / #199e70` validée avec `validate_palette.js --mode dark --surface #1b1f24` (toutes les
+  vérifications passent : bande de luminosité, chroma, séparation CVD ΔE 9,4, vision normale ΔE 26,5, contraste
+  ≥ 3:1). Polarité vert `#0ca30c` / rouge `#e66767`, gris neutre `#383835` au centre ; statuts `#0ca30c / #fab219 /
+  #ec835a / #d03b3b` toujours avec icône + libellé.
+- **Bilan** : en-tête = CEV corrigé en héros avec sa fourchette dessous, CEV brut / point mort / P(> +38) / P(> +55)
+  à côté, jauge d'échantillon (300 / 500 / 1 000 / 2 000 / 3 000 / 7 000) avec le rappel σ en une ligne ; courbe du
+  CEV cumulé moyen (`cev_cum_mean`) avec bande ±1,96 σ/√n (σ = `cev_sd`), CEV glissant (`window` = 100) en seconde
+  série, repères point mort et +55 ; euros cumulés en aire ; décomposition du résultat en barres divergentes (somme
+  = réel affichée) ; victoires et tapis réels contre attendus en jauges comparatives ; zones et positions triées ;
+  multiplicateurs tirés en colonnes ; euros et CEV par semaine (par jour si moins de deux semaines) ; fuites top 5,
+  erreurs classées et audit en sections compactes repliées. Filtres en une rangée (période avec préréglages, cave,
+  méthode, mode euros). Les anciens blocs « réservés » (règles, tilt, ce qui a changé) sont remplacés par des liens
+  « Voir aussi » vers les pages qui les servent.
+- **Tableau de bord** : 4 tuiles héros (CEV corrigé de la cave du palier courant avec fourchette, parties sur 7 jours,
+  thème, dernière séance), sparkline du CEV cumulé moyen de la cave principale (recalculé côté web sur la cave seule
+  car la série de l'API cumule toutes les caves), import en carte repliée, bandeau fin « jamais pendant une séance »,
+  raccourcis en grille avec glyphes.
+- **Fuites** : thème en carte héros ; « ce qui coûte » = top 5 (`limit=5`), ligne « et N autres familles, −X
+  jetons/100 » depuis `others`, « Voir plus » charge `limit=50` une fois puis révèle par paquets de 10 ; forces et
+  manques en 5 lignes ; audit en tableau compact à statuts, détail par classe en accordéon.
+- **Hebdo** : « Ce qui a changé » en tableau structuré depuis `changes` (bougé / nouvelle / disparue, avant, après,
+  écart ▲▼, n avant → après ; trié par |écart| ; 8 lignes puis « Voir plus »), CEV cumul / 60 j et parts de récréatifs
+  des deux caves les plus jouées en chiffres clés ; le champ `text` n'est plus affiché en bloc : accordéon « Texte
+  complet du rapport » (copier / télécharger). Puis cartes compactes : bilan (3 chiffres + sparkline des euros de la
+  semaine via `/api/bilan/series` sur les dates de la semaine), thème et transfert, fuites (5), audit, dérives,
+  palier en jauges (`CritBars`), tilt en badges (lignes du `summary`, étiquette raccourcie, σ-note exclue), séances
+  R8, inchworm, questions, journal (formulaire replié), export (replié).
+- **Progression** : tuiles héros, échelle des paliers en frise verticale avec les critères en jauges sur le palier
+  courant, simulateur (4 tuiles + barre d'issues empilée + colonnes P(objectif) par nombre de parties), Overdrive
+  compact (table des statuts repliée), repères de variance en petite table avec les tables par cave / tables.
+- **Séance** : trois colonnes Avant / Pendant / Après (empilées sous 980 px), bouton Tilt rouge bien visible, séances
+  passées en tableau compact avec infractions en badges (`after_midnight` → « après minuit », etc.), détecteurs en
+  cartes à un chiffre avec « écart réel » seulement quand l'API le dit ; les buckets (minute / tables / heure) et
+  les sources sont repliés.
+- **Parties / Partie / Regs / À propos** : même langage ; Regs en deux cartes HUD avec gros chiffres, n et intervalle
+  en petit, définitions repliées. `DecisionPanel` restylé (verdict en badge, 3 chiffres clés, table d'EV compacte,
+  explication et preuves en accordéon), API du composant inchangée.
+- **Vérifié** (Chromium/Playwright 1.63 contre l'API réelle, 866 parties) : 12 routes × 2 largeurs (1 280 et
+  390 px), captures `design-*.png` dans le scratchpad, aucune erreur ni avertissement console, aucune requête en
+  échec, `document.documentElement.scrollWidth <= innerWidth` partout (la barre de navigation défile
+  horizontalement à l'intérieur de son conteneur) ; info-bulle + réticule au survol et au clavier, info-bulle par
+  barre, préréglage de période → URL, « Voir plus » des fuites (5 → 15 → 25 avec `limit=50`), « Voir plus » de
+  l'hebdo (8 → 16), accordéons. `npm run build` passe.
+
+**Décisions**
+- La courbe du CEV commence à la 10e partie et la bande à la 30e : avant, ±1,96 σ/√n (±255 à n = 10) écrase l'échelle.
+  Dit dans le sous-titre du graphique.
+- Les statuts d'audit sont traduits en trois états fixes : dans la cible (bon), trop rare (attention), trop fréquent
+  (grave) ; le drapeau complet et la source restent en info-bulle.
+- « Ce qui a changé » : une famille apparue compte comme un écart négatif (nouveau coût), une famille disparue comme
+  un écart positif ; ▲ = la fuite coûte moins qu'avant. L'API ne donne pas de n pour les familles apparues /
+  disparues au-delà de `n` : affiché tel quel.
+- Les tuiles « parties sur 7 jours » et la sparkline lisent la série toutes caves une seule fois ; le CEV héros
+  vient de `/api/bilan?stake=` (fourchette bootstrap exacte) sur la cave du palier courant (`/api/ladder`, 8 ms).
+- Pas de graphique en camembert pour les multiplicateurs (comparaison de valeurs proches) : colonnes avec la part en
+  info-bulle.
+- Le CEV d'une séance n'est plus affiché dans le tableau des séances (il « ne prouve rien », la note juge le
+  processus) ; il reste dans l'inchworm de l'hebdo où il sert à classer.
+
+**Reste**
+- Les pages Entraîneur et Replayer sont de l'autre agent : si leur build échoue, ce n'est pas corrigé ici.
+- Les étapes d'échauffement dont le texte dépasse 110 caractères sont coupées à la première « : » avec le texte
+  complet derrière « détail » (le gabarit `recall` liste les nœuds) ; un gabarit plus court côté API serait mieux.

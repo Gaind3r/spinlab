@@ -1,11 +1,13 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { api, ApiError, bilanPlein, type InchwormSession, type JournalEntry, type Weekly } from '../api'
+import { api, ApiError, bilanPlein, type Criterion, type InchwormSession, type JournalEntry, type Weekly, type WeeklyChange, type WeeklyChanges } from '../api'
 import { useApi } from '../useApi'
-import { fmtCI, fmtDate, fmtDateTime, fmtEur, fmtNum, fmtPct, fmtSigned, fmtStake, NBSP } from '../format'
-import { Badge, ErrorBox, Loading, Notice, Section, Term, Tile, Tiles } from '../components/ui'
+import { fmtDate, fmtDateTime, fmtEur, fmtNum, fmtPct, fmtSigned, fmtStake, NBSP } from '../format'
+import { Badge, Delta, ErrorBox, Fold, Kpi, Loading, MoreRow, Notice, Progress, Section, StatN, Status, Term, usePaged, type StatusKind } from '../components/ui'
+import { Sparkline } from '../components/charts'
 import { AuditTable } from './Fuites'
 import { GradeBadge } from './Seance'
+import { FilterBar } from './Filters'
 
 const KINDS: { k: string; label: string }[] = [
   { k: 'hypothese', label: 'hypothèse' },
@@ -61,12 +63,13 @@ export function HebdoPage() {
 
   return (
     <div className="page">
-      <h1>Coach hebdomadaire</h1>
-      <p className="lead">
-        Le rapport de la semaine : ce qui a changé, le bilan, les fuites classées, le transfert du thème précédent, l'audit de range, les dérives de population, le palier, les séances. Puis le journal « hypothèse → drill → relance du filtre » et l'export d'un pack de
-        mains pour un coach humain.
-      </p>
-      <form className="filters" onSubmit={(e) => e.preventDefault()}>
+      <div className="page-head">
+        <div>
+          <h1>Coach hebdomadaire</h1>
+          <p className="lead">Ce qui a changé depuis le rapport précédent, puis la semaine en chiffres, le thème, les séances et le journal.</p>
+        </div>
+      </div>
+      <FilterBar>
         <label className="field">
           Semaine
           <select value={week} onChange={(e) => setWeek(e.target.value)}>
@@ -78,7 +81,7 @@ export function HebdoPage() {
           </select>
         </label>
         <label className="field">
-          Ou saisir (AAAA-Www)
+          Ou saisir
           <input
             type="text"
             placeholder="2026-W42"
@@ -90,149 +93,141 @@ export function HebdoPage() {
                 if (/^\d{4}-W\d{2}$/.test(v)) setWeek(v)
               }
             }}
-            style={{ maxWidth: 120 }}
+            style={{ width: 110 }}
           />
         </label>
         <button type="button" className="btn" onClick={() => void save()} disabled={saving || !w.data}>
           {saving ? 'Enregistrement…' : 'Enregistrer ce rapport'}
         </button>
         {saveMsg && <span className="small muted">{saveMsg}</span>}
-      </form>
-      {w.loading && <Loading text="Calcul du rapport de la semaine…" />}
+      </FilterBar>
+      {w.loading && !w.data && <Loading text="Calcul du rapport de la semaine…" />}
       {w.error && <ErrorBox error={w.error} retry={w.reload} />}
-      {w.data && <WeeklyView w={w.data} />}
+      {w.data && (
+        <div style={{ opacity: w.loading ? 0.7 : 1, transition: 'opacity 0.2s' }}>
+          <WeeklyView w={w.data} />
+        </div>
+      )}
     </div>
   )
 }
 
 function WeeklyView({ w }: { w: Weekly }) {
   const b = w.bilan
-  const ch = w.changes
   const themeFamily = w.theme?.family ?? null
+  const sinceFr = fmtDate(w.since)
+  const untilFr = fmtDate(w.until)
+  const series = useApi(() => (w.scope.games_week > 0 ? api.bilanSeries({ since: sinceFr, until: untilFr, stake: w.stake ?? undefined }) : Promise.resolve(null)), [sinceFr, untilFr, w.stake, w.scope.games_week])
   return (
     <>
       <p className="small muted">
-        Semaine <strong>{w.week}</strong> : du {fmtDate(w.since)} au {fmtDate(w.until)} · {fmtNum(w.scope.games_week)} parties sur {fmtNum(w.scope.games_total)} au total{w.stake !== null ? ` · cave ${fmtStake(w.stake)}` : w.main_stake ? ` · toutes caves (la plus jouée : ${fmtStake(w.main_stake)})` : ''} ·
-        calculé le {fmtDateTime(w.created_at)}
+        Semaine <strong>{w.week}</strong> : du {sinceFr} au {untilFr} · {fmtNum(w.scope.games_week)} parties sur {fmtNum(w.scope.games_total)} au total{w.stake !== null ? ` · cave ${fmtStake(w.stake)}` : w.main_stake ? ` · toutes caves (la plus jouée : ${fmtStake(w.main_stake)})` : ''} · calculé le{' '}
+        {fmtDateTime(w.created_at)}
       </p>
 
-      <Section title="Ce qui a changé" aside={ch?.previous_week ? `par rapport au rapport ${ch.previous_week} (${fmtDateTime(ch.previous_created_at)})` : 'premier rapport : rien à comparer'}>
-        {!ch || (ch.texts.length === 0 && !ch.note) ? (
-          <p className="muted">Rien de nouveau par rapport au rapport précédent.</p>
-        ) : (
-          <>
-            {ch.texts.length > 0 && (
-              <ul className="plain-list">
-                {ch.texts.map((t) => (
-                  <li key={t}>{t}</li>
-                ))}
-              </ul>
-            )}
-            {ch.note && <p className="small muted">{ch.note}</p>}
-            {ch.leaks.moved.length > 0 && (
-              <details className="small">
-                <summary>Fuites qui ont bougé ({fmtNum(ch.leaks.moved.length)})</summary>
-                <div className="table-wrap">
-                  <table className="table table-compact">
-                    <thead>
-                      <tr>
-                        <th>Famille</th>
-                        <th className="num">Avant</th>
-                        <th className="num">Après</th>
-                        <th className="num">Écart</th>
-                        <th className="num">n</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ch.leaks.moved.map((m) => (
-                        <tr key={m.family}>
-                          <td style={{ whiteSpace: 'normal' }}>{m.label}</td>
-                          <td className="num">{fmtSigned(m.before ?? 0)}</td>
-                          <td className="num">{fmtSigned(m.after ?? 0)}</td>
-                          <td className={`num ${(m.delta ?? 0) >= 0 ? 'gain' : 'loss'}`}>{fmtSigned(m.delta ?? 0)}</td>
-                          <td className="num">
-                            {fmtNum(m.n_before ?? 0)} → {fmtNum(m.n_after ?? 0)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </details>
-            )}
-            {Object.keys(ch.cev).length > 0 && (
-              <p className="small muted">
-                {Object.entries(ch.cev)
-                  .map(([k, v]) => `${k === 'cev_cumul' ? 'CEV cumulé' : 'CEV 60 jours'} : ${fmtSigned(v.before)} → ${fmtSigned(v.after)} (${fmtNum(v.games_before)} → ${fmtNum(v.games_after)} parties, écart ${fmtSigned(v.delta, 1)})`)
-                  .join(' · ')}
-              </p>
-            )}
-          </>
-        )}
+      <Section title="Ce qui a changé" aside={w.changes?.previous_week ? `par rapport au rapport ${w.changes.previous_week} (${fmtDateTime(w.changes.previous_created_at)})` : 'premier rapport : rien à comparer'}>
+        <ChangesTable ch={w.changes} />
+        <Fold summary={`Texte complet du rapport (${fmtNum(w.text.split('\n').length)} lignes)`}>
+          <RawText text={w.text} filename={`spinlab-hebdo-${w.week}.txt`} />
+        </Fold>
       </Section>
 
       <Section title="Bilan de la semaine" aside="chance retirée d'abord ; fourchettes à 95 %">
         {bilanPlein(b) ? (
-          <Tiles>
-            <Tile
-              label={
-                <>
-                  <Term k="CEV" /> (méthode {b.method})
-                </>
-              }
-              value={`${fmtSigned(b.cev)} jetons/partie`}
-              sub={`${fmtCI(b.cev_ci95)} · n = ${fmtNum(b.games)}`}
-              tone={b.cev >= b.breakeven[b.w_mode] ? 'gain' : 'loss'}
-            />
-            <Tile
-              label={
-                <>
-                  CEV <Term k="corrigé" />
-                </>
-              }
-              value={`${fmtSigned(b.cev_corrected)} jetons/partie`}
-              sub={fmtCI(b.cev_corrected_ci95)}
-              tone={b.cev_corrected >= b.breakeven[b.w_mode] ? 'gain' : 'loss'}
-            />
-            <Tile label="Résultat réel" value={fmtEur(b.real_eur, { signed: true })} sub={`mérité ${fmtEur(b.merit_corrected_eur, { signed: true })} · tapis ${fmtEur(b.allin_luck_eur, { signed: true })} · multiplicateurs ${fmtEur(b.multiplier_luck_eur, { signed: true })} · cartes ${fmtEur(b.cards_luck_eur, { signed: true })}`} tone={b.real_eur >= 0 ? 'gain' : 'loss'} />
-            <Tile label="Victoires" value={`${fmtNum(b.wins)} / ${fmtNum(b.expected_wins, 1)} attendues`} sub={`tapis gagnés ${fmtNum(b.allins_won, 1)} / ${fmtNum(b.allins_expected, 1)} attendus sur ${fmtNum(b.allins)}`} tone="muted" />
-          </Tiles>
+          <div className="panel">
+            <div className="grid-2">
+              <div className="kpis">
+                <Kpi
+                  label={
+                    <>
+                      CEV <Term k="corrigé" />
+                    </>
+                  }
+                  value={<span className={b.cev_corrected >= b.breakeven[b.w_mode] ? 'gain' : 'loss'}>{fmtSigned(b.cev_corrected)}</span>}
+                  sub={<StatN n={b.games} ci={b.cev_corrected_ci95} />}
+                />
+                <Kpi label="Résultat réel" value={<span className={b.real_eur >= 0 ? 'gain' : 'loss'}>{fmtEur(b.real_eur, { signed: true })}</span>} sub={`mérité ${fmtEur(b.merit_corrected_eur, { signed: true })}`} />
+                <Kpi label="Victoires" value={`${fmtNum(b.wins)} / ${fmtNum(b.expected_wins, 1)}`} sub="réelles / attendues" tone="muted" />
+              </div>
+              <div>
+                {series.data && series.data.games.length >= 3 ? (
+                  <>
+                    <div className="chart-head">
+                      <span className="chart-title">Euros cumulés sur la semaine</span>
+                    </div>
+                    <Sparkline values={series.data.games.map((g) => g.eur_cum)} baseline={0} height={60} ariaLabel="Euros cumulés sur la semaine" />
+                  </>
+                ) : (
+                  <p className="muted small">Pas assez de parties pour une courbe.</p>
+                )}
+              </div>
+            </div>
+            <p className="small mt-1 mb-0">
+              <Link to={`/bilan?since=${encodeURIComponent(sinceFr)}&until=${encodeURIComponent(untilFr)}`}>Bilan complet de la semaine →</Link> · cumul {fmtSigned(w.cev_cumul.cev_corrected)} sur {fmtNum(w.cev_cumul.games)} parties · 60 jours {fmtSigned(w.cev_window.cev_corrected)} sur {fmtNum(w.cev_window.games)}
+            </p>
+          </div>
         ) : (
           <Notice>Aucune partie cette semaine.</Notice>
         )}
-        <p className="small">
-          <Link to={`/bilan?since=${encodeURIComponent(fmtDate(w.since))}&until=${encodeURIComponent(fmtDate(w.until))}`}>Bilan complet de la semaine →</Link> · cumul : CEV corrigé {fmtSigned(w.cev_cumul.cev_corrected)} {fmtCI(w.cev_cumul.cev_corrected_ci95)} sur {fmtNum(w.cev_cumul.games)} parties
-          · 60 jours : {fmtSigned(w.cev_window.cev_corrected)} {fmtCI(w.cev_window.cev_corrected_ci95)} sur {fmtNum(w.cev_window.games)}
-        </p>
       </Section>
 
-      <Section title="Fuites classées" aside="jetons par 100 parties, contre la population ; semaine seule">
+      <Section title="Thème et transfert" aside="un seul thème à la fois">
+        <div className="grid-2">
+          <div className="panel">
+            <h3>Thème de la semaine</h3>
+            {w.theme?.label ? (
+              <>
+                <p>{w.theme.label}</p>
+                <div className="kpis">
+                  {w.theme.chips_per_100 !== undefined && <Kpi label="Coût" value={<span className="loss">{fmtSigned(w.theme.chips_per_100)}</span>} sub="jetons / 100 parties" />}
+                  {w.theme.n !== undefined && <Kpi label="Occasions" value={fmtNum(w.theme.n)} sub={<Badge n={w.theme.n} label="occasions" />} />}
+                </div>
+              </>
+            ) : (
+              <p className="muted">Pas de thème choisi.</p>
+            )}
+          </div>
+          <div className="panel">
+            <h3>Transfert du thème précédent</h3>
+            {w.transfer ? (
+              <>
+                <p>
+                  <Status kind={w.transfer.measurable ? 'good' : 'neutral'}>{w.transfer.measurable ? 'mesurable' : 'pas encore mesurable'}</Status>
+                </p>
+                <p className="small muted">{w.transfer.text}</p>
+              </>
+            ) : (
+              <p className="small muted">Pas de thème précédent : rien à transférer.</p>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Fuites de la semaine" aside={<Link to="/fuites">toutes les fuites, forces et manques →</Link>}>
         {w.leaks.leaks.length === 0 ? (
           <p className="muted">Aucune fuite mesurée cette semaine.</p>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-compact">
               <thead>
                 <tr>
                   <th>Famille</th>
                   <th className="num">Jetons / 100</th>
-                  <th className="num">Occasions</th>
-                  <th className="num">Fréquence / 100</th>
-                  <th className="num">Sur 60 jours</th>
+                  <th className="num">n</th>
+                  <th className="num">Sur 60 j</th>
                 </tr>
               </thead>
               <tbody>
-                {w.leaks.leaks.slice(0, 8).map((l) => {
+                {w.leaks.leaks.slice(0, 5).map((l) => {
                   const l60 = w.leaks_60d.leaks.find((x) => x.family === l.family)
                   return (
                     <tr key={l.family}>
-                      <td style={{ whiteSpace: 'normal' }}>{l.label}</td>
+                      <td>{l.label}</td>
                       <td className={`num ${l.chips_per_100 < 0 ? 'loss' : 'gain'}`}>{fmtSigned(l.chips_per_100)}</td>
                       <td className="num">
                         {fmtNum(l.n)} <Badge n={l.n} label="occasions" />
                       </td>
-                      <td className="num">{fmtNum(l.freq_per_100, 1)}</td>
-                      <td className="num muted">{l60 ? `${fmtSigned(l60.chips_per_100)} (n = ${fmtNum(l60.n)})` : '—'}</td>
+                      <td className="num muted">{l60 ? fmtSigned(l60.chips_per_100) : '—'}</td>
                     </tr>
                   )
                 })}
@@ -240,93 +235,105 @@ function WeeklyView({ w }: { w: Weekly }) {
             </table>
           </div>
         )}
-        <p className="small">
-          <Link to="/fuites">Toutes les fuites, forces et manques →</Link>
-        </p>
       </Section>
 
-      <Section title="Thème et transfert" aside="un seul thème à la fois">
-        {w.theme?.label ? <p>{w.theme.text ?? w.theme.label}</p> : <p className="muted">Pas de thème choisi.</p>}
-        {w.transfer ? (
-          <p className="small">
-            <span className={`badge ${w.transfer.measurable ? 'badge-accent' : 'badge-weak'}`}>{w.transfer.measurable ? 'mesurable' : 'pas encore mesurable'}</span> {w.transfer.text}
-          </p>
-        ) : (
-          <p className="small muted">Pas de thème précédent : rien à transférer.</p>
-        )}
-      </Section>
+      <div className="grid-2">
+        <Section title="Audit de range" aside="écarts signalés seulement">
+          <AuditTable rows={w.audit} flagsOnly />
+        </Section>
+        <Section title="Dérives de population">
+          {w.drift.length === 0 ? <p className="muted">Aucune dérive : les fréquences récentes de la population restent dans leurs intervalles.</p> : <p>{w.drift[0]!.text}</p>}
+          {w.drift.length > 1 && (
+            <Fold plain summary={`${fmtNum(w.drift.length - 1)} autres alertes`}>
+              <ul className="plain-list small">
+                {w.drift.slice(1).map((d, i) => (
+                  <li key={i}>{d.text}</li>
+                ))}
+              </ul>
+            </Fold>
+          )}
+          {Object.keys(w.population_labels).length > 0 && (
+            <Fold plain summary="Adversaires typés par cave">
+              <div className="table-wrap">
+                <table className="table table-compact">
+                  <thead>
+                    <tr>
+                      <th>Cave</th>
+                      <th className="num">Récréatifs</th>
+                      <th className="num">Regs</th>
+                      <th className="num">Inconnus</th>
+                      <th className="num">n</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(w.population_labels).map(([s, v]) => (
+                      <tr key={s}>
+                        <td>{fmtStake(Number(s))}</td>
+                        <td className="num">{fmtPct(v.rec_share)}</td>
+                        <td className="num">{fmtPct(v.reg_share)}</td>
+                        <td className="num">{fmtPct(v.unknown_share)}</td>
+                        <td className="num">{fmtNum(v.n)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Fold>
+          )}
+        </Section>
+      </div>
 
-      <Section title="Audit de range" aside="écarts signalés seulement ; détail sur la page Fuites">
-        <AuditTable rows={w.audit} flagsOnly />
-      </Section>
-
-      <Section title="Dérives de population">
-        {w.drift.length === 0 ? (
-          <p className="muted">Aucune dérive : les fréquences récentes de la population restent dans leurs intervalles.</p>
-        ) : (
-          <ul className="plain-list">
-            {w.drift.map((d, i) => (
-              <li key={i}>{d.text}</li>
+      <div className="grid-2">
+        <Section title="Palier" aside={<Link to="/progression">échelle, simulateur →</Link>}>
+          <div className="panel">
+            {w.ladder.texts[0] && <p className="mb-0">{w.ladder.texts[0]}</p>}
+            {w.ladder.criteria && w.ladder.criteria.length > 0 ? <CritBars criteria={w.ladder.criteria} /> : <p className="small muted">{w.ladder.texts.slice(1).join(' ')}</p>}
+            {(w.ladder.warnings ?? []).map((x) => (
+              <p key={x.tables} className="small">
+                <Status kind="warn">attention</Status> {x.text}
+              </p>
             ))}
-          </ul>
-        )}
-        {Object.keys(w.population_labels).length > 0 && (
-          <p className="small muted">
-            Adversaires typés :{' '}
-            {Object.entries(w.population_labels)
-              .map(([s, v]) => `${fmtStake(Number(s))} : ${fmtPct(v.rec_share)} récréatifs, ${fmtPct(v.reg_share)} regs, ${fmtPct(v.unknown_share)} inconnus (n = ${fmtNum(v.n)})`)
-              .join(' · ')}
-          </p>
-        )}
-      </Section>
+          </div>
+        </Section>
+        <Section title="Tilt" aside={<Link to="/seance">détail des détecteurs →</Link>}>
+          <div className="panel">
+            <TiltBadges lines={w.tilt.summary} />
+          </div>
+        </Section>
+      </div>
 
-      <Section title="Palier" aside={<Link to="/progression">échelle, simulateur, Overdrive →</Link>}>
-        <ul className="plain-list small">
-          {w.ladder.texts.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        {(w.ladder.warnings ?? []).map((x) => (
-          <Notice key={x.tables} tone="warn">
-            {x.text}
-          </Notice>
-        ))}
-      </Section>
-
-      <Section title="Tilt (détecteurs)" aside={<Link to="/seance">détail sur la page Séance →</Link>}>
-        <ul className="plain-list small">
-          {w.tilt.summary.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Séances et règles personnelles (R8)" aside="règles personnelles, pas de la science">
-        <p className="small">
-          {(['A', 'B', 'C'] as const).map((g) => (
-            <span key={g} style={{ marginRight: '0.6rem' }}>
-              <GradeBadge g={g} /> {fmtNum(w.r8.grades[g] ?? 0)}
-            </span>
-          ))}
-        </p>
-        <ul className="plain-list small">
-          {w.r8.texts.slice(1).map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
+      <Section title="Séances de la semaine (règles R8)" aside="règles personnelles, pas de la science">
+        <div className="panel">
+          <div className="kpis">
+            {(['A', 'B', 'C'] as const).map((g) => (
+              <Kpi key={g} label={<GradeBadge g={g} />} value={fmtNum(w.r8.grades[g] ?? 0)} sub="séances" />
+            ))}
+          </div>
+          {w.r8.texts.length > 2 && (
+            <Fold plain summary="Détail des séances">
+              <ul className="plain-list small">
+                {w.r8.texts.slice(2).map((t) => (
+                  <li key={t}>{t}</li>
+                ))}
+              </ul>
+            </Fold>
+          )}
+        </div>
       </Section>
 
       <Section title="Vue inchworm" aside={`${fmtNum(w.inchworm.days)} derniers jours, ${fmtNum(w.inchworm.sessions)} séances : remonter les pires, les meilleures suivront`}>
-        <div className="two-col">
+        <div className="grid-2">
           <InchList title="Trois pires séances" rows={w.inchworm.worst} tone="loss" />
           <InchList title="Trois meilleures séances" rows={w.inchworm.best} tone="gain" />
         </div>
         {w.inchworm.texts.length > 0 && (
-          <ul className="plain-list small muted">
-            {w.inchworm.texts.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
+          <Fold plain summary="En clair">
+            <ul className="plain-list small muted">
+              {w.inchworm.texts.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+          </Fold>
         )}
       </Section>
 
@@ -342,13 +349,160 @@ function WeeklyView({ w }: { w: Weekly }) {
         )}
       </Section>
 
-      <Section title="Rapport en texte brut" aside="le même rapport, lisible et copiable">
-        <RawText text={w.text} filename={`spinlab-hebdo-${w.week}.txt`} />
-      </Section>
-
       <Journal themeFamily={themeFamily} themeLabel={w.theme?.label ?? null} />
       <ExportPack families={[...(themeFamily ? [{ family: themeFamily, label: w.theme?.label ?? themeFamily }] : []), ...w.leaks_60d.leaks.map((l) => ({ family: l.family, label: l.label }))]} />
     </>
+  )
+}
+
+// ----------------------------------------------------------------------------- ce qui a changé
+
+interface ChangeRow {
+  family: string
+  label: string
+  kind: 'nouvelle' | 'disparue' | 'bouge'
+  before: number | null
+  after: number | null
+  delta: number
+  n_before: number | null
+  n_after: number | null
+}
+
+function changeRows(ch: WeeklyChanges): ChangeRow[] {
+  const rows: ChangeRow[] = []
+  const push = (c: WeeklyChange, kind: ChangeRow['kind']) => {
+    const before = kind === 'nouvelle' ? null : (c.before ?? c.chips_per_100 ?? 0)
+    const after = kind === 'disparue' ? null : (c.after ?? c.chips_per_100 ?? 0)
+    const delta = kind === 'bouge' ? (c.delta ?? (after ?? 0) - (before ?? 0)) : kind === 'nouvelle' ? (after ?? 0) : -(before ?? 0)
+    rows.push({ family: c.family, label: c.label, kind, before, after, delta, n_before: kind === 'nouvelle' ? null : (c.n_before ?? c.n ?? null), n_after: kind === 'disparue' ? null : (c.n_after ?? c.n ?? null) })
+  }
+  ch.leaks.moved.forEach((c) => push(c, 'bouge'))
+  ch.leaks.appeared.forEach((c) => push(c, 'nouvelle'))
+  ch.leaks.disappeared.forEach((c) => push(c, 'disparue'))
+  rows.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))
+  return rows
+}
+
+function ChangesTable({ ch }: { ch: WeeklyChanges | null }) {
+  const rows = useMemo(() => (ch ? changeRows(ch) : []), [ch])
+  const pg = usePaged(rows.length, 8, 8)
+  if (!ch || (rows.length === 0 && Object.keys(ch.cev).length === 0)) return <p className="muted">Rien de nouveau par rapport au rapport précédent.</p>
+  const cevRows = Object.entries(ch.cev)
+  return (
+    <>
+      {cevRows.length > 0 && (
+        <div className="kpis" style={{ marginBottom: '0.75rem' }}>
+          {cevRows.map(([k, v]) => (
+            <Kpi key={k} label={k === 'cev_cumul' ? 'CEV cumulé' : 'CEV sur 60 jours'} value={<Delta value={v.delta} decimals={1} threshold={0.05} />} sub={`${fmtSigned(v.before)} → ${fmtSigned(v.after)} · ${fmtNum(v.games_before)} → ${fmtNum(v.games_after)} parties`} />
+          ))}
+          {[...ch.population]
+            .sort((a, b) => b.n_after - a.n_after)
+            .slice(0, 2)
+            .map((p) => (
+            <Kpi key={p.stake} label={`Récréatifs à ${fmtStake(Number(p.stake))}`} value={<Delta value={(p.rec_after - p.rec_before) * 100} decimals={1} unit="pts" threshold={0.05} />} sub={`${fmtPct(p.rec_before)} → ${fmtPct(p.rec_after)} · regs ${fmtPct(p.reg_after)} · n = ${fmtNum(p.n_after)}`} />
+          ))}
+        </div>
+      )}
+      {rows.length > 0 && (
+        <>
+          <div className="table-wrap">
+            <table className="table table-compact table-mid">
+              <thead>
+                <tr>
+                  <th>Famille</th>
+                  <th />
+                  <th className="num">Avant</th>
+                  <th className="num">Après</th>
+                  <th className="num">Écart</th>
+                  <th className="num">n</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.slice(0, pg.shown).map((r) => (
+                  <tr key={`${r.kind}-${r.family}`}>
+                    <td>{r.label}</td>
+                    <td>
+                      <span className={`badge ${r.kind === 'nouvelle' ? 'badge-loss' : r.kind === 'disparue' ? 'badge-gain' : 'badge-weak'}`}>{r.kind}</span>
+                    </td>
+                    <td className="num muted">{r.before === null ? '—' : fmtSigned(r.before)}</td>
+                    <td className="num">{r.after === null ? '—' : fmtSigned(r.after)}</td>
+                    <td className="num">
+                      <Delta value={r.delta} threshold={0.5} />
+                    </td>
+                    <td className="num muted">
+                      {r.n_before === null ? '—' : fmtNum(r.n_before)} → {r.n_after === null ? '—' : fmtNum(r.n_after)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <MoreRow hidden={rows.length - pg.shown} onMore={pg.more} onAll={pg.all} label="familles" />
+          <p className="tiny muted">Jetons par 100 parties, contre la population ; ▲ = la fuite coûte moins qu'avant, ▼ = elle coûte plus. {ch.note}</p>
+        </>
+      )}
+    </>
+  )
+}
+
+const TILT_LABEL: Record<string, string> = { R9: 'tapis hors liste (R9)', proxies: 'CEV par minute, tables, heure' }
+
+function TiltBadges({ lines }: { lines: string[] }) {
+  const detectors = lines.filter((t) => t.includes(' : ') && !/^avec σ/i.test(t))
+  if (detectors.length === 0) return <p className="muted small">Aucun détecteur calculé.</p>
+  return (
+    <>
+      <div className="row">
+        {detectors.map((t) => {
+          const raw = t.split(' : ')[0] ?? t
+          const label = TILT_LABEL[raw] ?? raw.replace(/\s*\(.*$/, '').replace(/^taux de /, '')
+          const kind: StatusKind = /écart réel|— réel/.test(t) ? 'critical' : /pas de verdict/.test(t) ? 'neutral' : 'good'
+          return (
+            <Status key={t} kind={kind} title={t}>
+              {label}
+              {kind === 'critical' ? ' · écart réel' : kind === 'neutral' ? ' · pas de verdict' : ''}
+            </Status>
+          )
+        })}
+      </div>
+      <Fold plain summary="Voir le détail">
+        <ul className="plain-list small">
+          {lines.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </Fold>
+    </>
+  )
+}
+
+/** Critères d'un palier en jauges (valeur / requis). */
+export function CritBars({ criteria }: { criteria: Criterion[] }) {
+  return (
+    <div>
+      {criteria.map((c) => {
+        const isCev = c.id === 'cev_corrected'
+        const isMax = c.id === 'r1_violations'
+        const ratio = isMax ? (c.value <= c.required ? 1 : 0) : isCev ? Math.max(0, Math.min(1, (c.value + 50) / (c.required + 50))) : c.required ? c.value / c.required : 0
+        const f = (x: number) => (isCev ? fmtSigned(x) : fmtNum(x))
+        return (
+          <div key={c.id} className="crit">
+            <span className="lab">{c.label}</span>
+            <span className="val">
+              <strong className={c.done ? 'gain' : ''}>{f(c.value)}</strong> <span className="muted">/ {isMax ? '≤ ' : isCev ? '≥ ' : ''}{f(c.required)}</span>
+            </span>
+            <Progress value={ratio} tone={c.done ? 'gain' : isMax && !c.done ? 'loss' : 'accent'} label={c.label} />
+            {(isCev && c.ci_95) || typeof c.n === 'number' ? (
+              <span className="tiny muted" style={{ gridColumn: '1 / -1' }}>
+                {isCev && c.ci_95 ? `[${fmtSigned(c.ci_95[0])} ; ${fmtSigned(c.ci_95[1])}] à 95 %` : ''}
+                {typeof c.n === 'number' ? ` · n = ${fmtNum(c.n)}` : ''}
+                {!c.done ? ` · reste ${f(c.remaining)} ${c.unit}` : ' · fait'}
+              </span>
+            ) : null}
+          </div>
+        )
+      })}
+    </div>
   )
 }
 
@@ -359,11 +513,17 @@ function InchList({ title, rows, tone }: { title: string; rows: InchwormSession[
       {rows.length === 0 ? (
         <p className="muted small">Pas assez de séances.</p>
       ) : (
-        <ul className="plain-list small">
+        <ul className="clean">
           {rows.map((s) => (
-            <li key={`${s.date}-${s.start_paris}`}>
-              <strong>{s.start_paris}</strong> : CEV <span className={tone}>{fmtSigned(s.cev_per_game)}</span>/partie sur {fmtNum(s.games)} partie(s) <Badge n={s.games} label="parties" /> · {fmtEur(s.result_eur, { signed: true })} · <GradeBadge g={s.grade} />
-              {s.infractions.length ? <div className="muted">{s.infractions.join(' ; ')}</div> : null}
+            <li key={`${s.date}-${s.start_paris}`} className="row spread small" style={{ padding: '0.3rem 0', borderTop: '1px solid var(--border)' }}>
+              <span>
+                <strong>{s.start_paris}</strong> <span className="muted">· {fmtNum(s.games)} parties</span>
+              </span>
+              <span className="row">
+                <span className={tone}>{fmtSigned(s.cev_per_game)} / partie</span>
+                <span className="muted">{fmtEur(s.result_eur, { signed: true })}</span>
+                <GradeBadge g={s.grade} />
+              </span>
             </li>
           ))}
         </ul>
@@ -393,7 +553,7 @@ function RawText({ text, filename }: { text: string; filename: string }) {
   const [msg, setMsg] = useState<string | null>(null)
   return (
     <>
-      <div className="btn-row">
+      <div className="btn-row" style={{ marginBottom: '0.5rem' }}>
         <button type="button" className="btn btn-small" onClick={() => void copyText(text).then((ok) => setMsg(ok ? 'Copié dans le presse-papiers.' : 'Copie impossible : sélectionne le texte à la main.'))}>
           Copier
         </button>
@@ -402,10 +562,7 @@ function RawText({ text, filename }: { text: string; filename: string }) {
         </button>
         {msg && <span className="small muted">{msg}</span>}
       </div>
-      <details className="explain">
-        <summary>Afficher le texte ({fmtNum(text.split('\n').length)} lignes)</summary>
-        <pre className="rawtext">{text}</pre>
-      </details>
+      <pre className="rawtext">{text}</pre>
     </>
   )
 }
@@ -420,6 +577,7 @@ function Journal({ themeFamily, themeLabel }: { themeFamily: string | null; them
   const [msg, setMsg] = useState<string | null>(null)
   const entries = useApi(() => api.journal({ limit: 50 }), [])
   const timeline = useApi(() => (themeFamily ? api.journalTimeline(themeFamily) : Promise.resolve(null)), [themeFamily, entries.data])
+  const pg = usePaged(entries.data?.entries.length ?? 0, 5, 10)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -449,11 +607,10 @@ function Journal({ themeFamily, themeLabel }: { themeFamily: string | null; them
 
   const tl = timeline.data
   return (
-    <Section title="Journal : hypothèse → drill → relance du filtre" aside="ce que tu crois, ce que tu entraînes, ce que tu vérifies à l'import suivant">
-      <div className="two-col">
-        <form className="panel" onSubmit={submit}>
-          <h3>Nouvelle entrée</h3>
-          <div className="filters" style={{ margin: '0 0 0.5rem', padding: 0, border: 0, background: 'transparent', boxShadow: 'none' }}>
+    <Section title="Journal" aside="hypothèse → drill → relance du filtre : ce que tu crois, ce que tu entraînes, ce que tu vérifies à l'import suivant">
+      <Fold summary="Nouvelle entrée">
+        <form onSubmit={submit}>
+          <div className="filters bare">
             <label className="field">
               Type
               <select value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -466,7 +623,7 @@ function Journal({ themeFamily, themeLabel }: { themeFamily: string | null; them
             </label>
             <label className="field" style={{ flex: 1, minWidth: 200 }}>
               Thème (famille)
-              <input type="text" value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={themeFamily ?? 'famille de fuite'} spellCheck={false} />
+              <input type="text" value={theme} onChange={(e) => setTheme(e.target.value)} placeholder={themeFamily ?? 'famille de fuite'} spellCheck={false} style={{ width: '100%' }} />
             </label>
           </div>
           <textarea className="textarea" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={kind === 'hypothese' ? 'Ex. : je couche trop face aux tapis parce que je lis mal la taille adverse.' : kind === 'drill' ? 'Ex. : 30 questions « payer un tapis » par jour cette semaine.' : kind === 'relance' ? 'Ex. : revérifier la fuite au prochain import (n ≥ 30 occasions).' : ''} />
@@ -477,56 +634,53 @@ function Journal({ themeFamily, themeLabel }: { themeFamily: string | null; them
             {msg && <span className="small muted">{msg}</span>}
           </div>
         </form>
-        <div className="panel">
-          <h3>Fil du thème {themeLabel ? `« ${themeLabel} »` : ''}</h3>
-          {!themeFamily && <p className="muted small">Pas de thème courant.</p>}
-          {timeline.loading && themeFamily && <Loading />}
-          {timeline.error && <ErrorBox error={timeline.error} />}
-          {tl && (
-            <>
-              <p className="small">
-                {Object.entries(tl.counts)
-                  .map(([k, v]) => `${fmtNum(v)} ${KINDS.find((x) => x.k === k)?.label ?? k}${v > 1 && k !== 'relance' && k !== 'mental' ? 's' : ''}`)
-                  .join(' · ')}
-                {tl.missing_steps.length ? <span className="muted"> · manque : {tl.missing_steps.join(', ')}</span> : null}
-              </p>
-              {tl.transfer && (
-                <p className="small">
-                  <span className={`badge ${tl.transfer.measurable ? 'badge-accent' : 'badge-weak'}`}>{tl.transfer.measurable ? 'transfert mesurable' : 'transfert pas encore mesurable'}</span> {tl.transfer.text}
-                </p>
-              )}
-              {tl.entries.length > 0 && (
-                <ul className="plain-list small">
-                  {tl.entries.map((e) => (
-                    <li key={e.id}>
-                      <span className="badge badge-weak">{e.kind_fr}</span> {e.created_paris} — {e.text}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </>
+      </Fold>
+      {tl && (
+        <Fold summary={`Fil du thème ${themeLabel ? `« ${themeLabel} »` : ''}`}>
+          <p className="small">
+            {Object.entries(tl.counts)
+              .map(([k, v]) => `${fmtNum(v)} ${KINDS.find((x) => x.k === k)?.label ?? k}${v > 1 && k !== 'relance' && k !== 'mental' ? 's' : ''}`)
+              .join(' · ') || 'aucune entrée'}
+            {tl.missing_steps.length ? <span className="muted"> · manque : {tl.missing_steps.join(', ')}</span> : null}
+          </p>
+          {tl.transfer && (
+            <p className="small">
+              <Status kind={tl.transfer.measurable ? 'good' : 'neutral'}>{tl.transfer.measurable ? 'transfert mesurable' : 'pas encore mesurable'}</Status> {tl.transfer.text}
+            </p>
           )}
-        </div>
-      </div>
-      <div className="panel" style={{ marginTop: '0.7rem' }}>
-        <h3>Toutes les entrées</h3>
-        {entries.loading && <Loading />}
+          {tl.entries.length > 0 && (
+            <ul className="plain-list small">
+              {tl.entries.map((e) => (
+                <li key={e.id}>
+                  <span className="badge badge-weak">{e.kind_fr}</span> {e.created_paris} — {e.text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Fold>
+      )}
+      <div className="panel mt-1">
+        <h3>Dernières entrées</h3>
+        {entries.loading && !entries.data && <Loading />}
         {entries.error && <ErrorBox error={entries.error} retry={entries.reload} />}
         {entries.data && entries.data.entries.length === 0 && <p className="muted small">Journal vide.</p>}
         {entries.data && entries.data.entries.length > 0 && (
-          <ul className="journal-list">
-            {entries.data.entries.map((e: JournalEntry) => (
-              <li key={e.id}>
-                <span className="badge badge-weak">{e.kind_fr}</span>
-                <span className="small muted">{e.created_paris}</span>
-                {e.theme_label && <span className="small muted">· {e.theme_label}</span>}
-                <span className="journal-text">{e.text}</span>
-                <button type="button" className="btn btn-small" onClick={() => void remove(e.id)} title="Supprimer cette entrée">
-                  Supprimer
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="journal-list">
+              {entries.data.entries.slice(0, pg.shown).map((e: JournalEntry) => (
+                <li key={e.id}>
+                  <span className="badge badge-weak">{e.kind_fr}</span>
+                  <span className="small muted">{e.created_paris}</span>
+                  {e.theme_label && <span className="small muted">· {e.theme_label}</span>}
+                  <span className="journal-text">{e.text}</span>
+                  <button type="button" className="btn btn-small" onClick={() => void remove(e.id)} title="Supprimer cette entrée">
+                    Supprimer
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <MoreRow hidden={entries.data.entries.length - pg.shown} onMore={pg.more} label="entrées" />
+          </>
         )}
       </div>
     </Section>
@@ -560,42 +714,48 @@ function ExportPack({ families }: { families: { family: string; label: string }[
 
   return (
     <Section title="Export d'un pack de mains" aside="texte + explications, pour un Discord ou un coach humain">
-      <form className="filters" onSubmit={run}>
-        <label className="field" style={{ minWidth: 260 }}>
-          Famille de fuite
-          <select value={family} onChange={(e) => setFamily(e.target.value)}>
-            <option value="">les plus coûteuses, toutes familles</option>
-            {uniq.map((f) => (
-              <option key={f.family} value={f.family}>
-                {f.label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field" style={{ minWidth: 220 }}>
-          Ou identifiants de mains (séparés par des virgules)
-          <input type="text" value={handIds} onChange={(e) => setHandIds(e.target.value)} placeholder="facultatif" spellCheck={false} />
-        </label>
-        <label className="field">
-          Nombre de mains
-          <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
-            {[5, 10, 20, 50].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.4rem', paddingBottom: '0.4rem' }}>
-          <input type="checkbox" checked={anonymize} onChange={(e) => setAnonymize(e.target.checked)} /> pseudos adverses remplacés
-        </label>
-        <button type="submit" className="btn btn-primary" disabled={busy}>
-          {busy ? 'Préparation…' : 'Préparer le pack'}
-        </button>
-      </form>
-      {error && <ErrorBox error={error} />}
-      {text !== null && <RawText text={text} filename={`spinlab-pack-${family ? family.replace(/[^a-z0-9]+/gi, '-') : 'mains'}.txt`} />}
-      {text !== null && <p className="small muted">{fmtNum(text.length)} caractères.{NBSP}Montants en BB (jetons entre parenthèses) ; EV contre la population typée, alternative sous l'équilibre quand elle existe.</p>}
+      <Fold summary="Préparer un pack">
+        <form className="filters bare" onSubmit={run}>
+          <label className="field" style={{ minWidth: 220 }}>
+            Famille de fuite
+            <select value={family} onChange={(e) => setFamily(e.target.value)}>
+              <option value="">les plus coûteuses, toutes familles</option>
+              {uniq.map((f) => (
+                <option key={f.family} value={f.family}>
+                  {f.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ minWidth: 200 }}>
+            Ou identifiants de mains
+            <input type="text" value={handIds} onChange={(e) => setHandIds(e.target.value)} placeholder="séparés par des virgules" spellCheck={false} style={{ width: '100%' }} />
+          </label>
+          <label className="field">
+            Mains
+            <select value={limit} onChange={(e) => setLimit(Number(e.target.value))}>
+              {[5, 10, 20, 50].map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="field" style={{ flexDirection: 'row', alignItems: 'center', gap: '0.4rem', paddingBottom: '0.4rem' }}>
+            <input type="checkbox" checked={anonymize} onChange={(e) => setAnonymize(e.target.checked)} /> pseudos remplacés
+          </label>
+          <button type="submit" className="btn btn-primary" disabled={busy}>
+            {busy ? 'Préparation…' : 'Préparer le pack'}
+          </button>
+        </form>
+        {error && <ErrorBox error={error} />}
+        {text !== null && <RawText text={text} filename={`spinlab-pack-${family ? family.replace(/[^a-z0-9]+/gi, '-') : 'mains'}.txt`} />}
+        {text !== null && (
+          <p className="small muted">
+            {fmtNum(text.length)} caractères.{NBSP}Montants en BB (jetons entre parenthèses) ; EV contre la population typée, alternative sous l'équilibre quand elle existe.
+          </p>
+        )}
+      </Fold>
     </Section>
   )
 }

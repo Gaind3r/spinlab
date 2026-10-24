@@ -1,7 +1,8 @@
 # SpinLab — interface web
 
-Interface locale de SpinLab : React 18 + Vite + TypeScript, CSS maison (pas de framework de composants), aucune IA à
-l'exécution. Elle ne fait qu'afficher ce que l'API FastAPI (`api/`) calcule.
+Interface locale de SpinLab : React 18 + Vite + TypeScript, CSS maison (pas de framework de composants, pas de
+bibliothèque de graphiques), thème sombre unique, aucune IA à l'exécution. Elle ne fait qu'afficher ce que l'API
+FastAPI (`api/`) calcule.
 
 ## Lancer
 
@@ -44,17 +45,50 @@ npm run typecheck         # TypeScript seul
 Dans l'entraîneur : `F` jeter, `C` checker / payer, `R` relancer / miser, `A` tapis, `L` limper, `1`…`9` n-ième option
 (drills population), `Entrée` question suivante, `Échap` passer.
 
+## Identité graphique
+
+Thème sombre unique « salle de poker » : fond neutre sombre, surfaces un peu plus claires, accent ambre pour les
+actions et le repère principal, vert tapis réservé à la table de l'entraîneur / du replayer et aux gains. Tous les
+jetons de design sont sur `:root` dans `src/styles.css` (`--bg`, `--surface`, `--surface-2`, `--border`, `--text`,
+`--text-2`, `--muted`, `--accent`, `--accent-2`, `--good`, `--warn`, `--bad`, `--felt`, `--felt-edge`, `--chip`,
+`--radius`, `--radius-sm`, `--font`, `--mono`, plus les couleurs de séries `--s1/--s2/--s3` et de statuts
+`--st-*`) ; tout le reste s'y réfère.
+
+Principes de lisibilité : un titre par page, un chiffre héros par section, deux à trois tuiles par rangée, grille de
+8 px, au plus deux phrases visibles par bloc (le reste derrière « Voir le détail »), effectif et intervalle en petit et
+gris sous le chiffre, listes longues coupées à 5–8 éléments puis « Voir plus », tables à défilement horizontal
+encapsulé, nombres alignés à droite en chasse fixe.
+
+## Graphiques (`src/components/charts/`, SVG maison, aucune bibliothèque)
+
+- `LineChart` : courbes (2 px) avec bande optionnelle (±1,96 σ/√n), repères horizontaux, étiquette de fin de série,
+  réticule + info-bulle au survol (← → au clavier), légende dès deux séries.
+- `BarChart` : colonnes ≤ 24 px arrondies côté données, 2 px d'espace, polarité gain / perte ou une seule couleur,
+  info-bulle par barre, étiquettes directes sélectives.
+- `DivergingBars` : barres horizontales divergentes en HTML (zéro au centre, libellés qui passent à la ligne, n sous
+  la valeur) ; `Bars.tsx` en est un alias à l'ancienne API.
+- `Sparkline`, `StackBar` (barre de probabilité empilée).
+- Couleurs par rôle : série principale `#3987e5`, seconde `#d95926`, troisième `#199e70` (validées sur la surface
+  sombre avec le validateur de palette) ; polarité vert `#0ca30c` / rouge `#e66767` ; statuts fixes avec icône +
+  libellé (`Status`). Le texte des graphiques reste en couleur de texte. Une seule échelle par graphique.
+- Données : `GET /api/bilan/series?since&until&stake&window&method` (par partie, par jour, par semaine,
+  multiplicateurs) ; `GET /api/leaks?limit=` renvoie `others` (agrégat du reste) et `total_families`.
+
 ## Repères dans le code
 
-- `src/api.ts` : client typé et types de toutes les routes.
-- `src/format.ts` : nombres à la française, BB (jetons), fourchettes, dates en heure de Paris, Wilson.
+- `src/api.ts` : client typé et types de toutes les routes (dont `bilanSeries`, `leaks({ limit })`).
+- `src/format.ts` : nombres à la française, BB (jetons), fourchettes, dates en heure de Paris, Wilson, `fmtWeek`,
+  `fmtDayKey`, `fmtCompact`, `parisDaysAgo`.
 - `src/lexique.ts` : définitions du jargon (annexe B) affichées au survol par `<Term k="…">`.
 - `src/decisionText.ts` : libellés français des options, verdicts, étiquettes d'adversaire, preuves, nœuds.
 - `src/preDecision.ts` : touches → options, EV perdue, compteur de séance (`sessionStorage`).
 - `src/trainerText.ts` : libellés de l'entraîneur, touches → options, tirage RNG, résumé de séance (EV perdue, note A–D).
-- `src/components/` : `ui.tsx` (Tile, Badge, Pct, BB, Term, Section…), `Cards.tsx` (Card, Board, HandCards, 4 couleurs),
-  `Bars.tsx` (barres SVG), `DecisionPanel.tsx`, `Layout.tsx`.
-- `src/pages/` : un fichier par écran ; `AVenir.tsx` ne garde que la page introuvable ; `Filters.tsx` les filtres d'URL.
+- `src/components/` : `ui.tsx` (Tile, Tiles, Kpi, StatN, Delta, Badge, Pct, BB, Term, Hint, Section, Fold, MoreRow /
+  `usePaged`, Status, Gauge, Compare, Seg, Progress…), `Cards.tsx` (Card, Board, HandCards, 4 couleurs),
+  `charts/` (voir ci-dessus), `Bars.tsx`, `DecisionPanel.tsx`, `Layout.tsx`, `table/` (table de poker de
+  l'entraîneur et du replayer, avec `table.css`).
+- `src/pages/` : un fichier par écran ; `AVenir.tsx` ne garde que la page introuvable ; `Filters.tsx` les filtres
+  d'URL (`FilterBar`, `PeriodFields` avec préréglages 7 / 30 / 60 / 90 jours, `StakeField`).
 - `NOTES_WEB.md` : décisions prises, points ouverts et bugs API constatés.
 
 Règle d'affichage : montants en BB avec les jetons entre parenthèses, chaque pourcentage avec son effectif et son

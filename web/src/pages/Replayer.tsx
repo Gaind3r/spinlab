@@ -1,86 +1,26 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { api, ApiError, type Action, type Decisions, type HandDetail, type LuckMethod, type Player, type Spot, type Street } from '../api'
+import { api, ApiError, type Decisions, type HandDetail, type LuckMethod, type Spot } from '../api'
+import { apiTable } from '../apiTable'
 import { useApi } from '../useApi'
-import { fmtBB, fmtDateTime, fmtNum, fmtPct, fmtSigned, NBSP } from '../format'
-import { BB, ErrorBox, Loading, Section, Signed, Term } from '../components/ui'
-import { Board, HandCards } from '../components/Cards'
-import { DecisionPanel, type TrainState } from '../components/DecisionPanel'
-import { optionFr, STREET_FR as STREET_LC, verdictFr } from '../decisionText'
-import { evaluateAnswer, loadPreMode, loadStats, resetStats, savePreMode, saveStats, type AnswerKey, type AnswerResult, type SessionStats } from '../preDecision'
+import { fmtBB, fmtDateTime, fmtNum, fmtPct, NBSP } from '../format'
+import { ErrorBox, Loading } from '../components/ui'
+import { optionFr, verdictFr } from '../decisionText'
+import { loadPreMode, loadStats, resetStats, savePreMode, saveStats, type SessionStats } from '../preDecision'
+import type { TableOption, TableState, TableStreet } from '../tableTypes'
+import { PokerTable } from '../components/table/PokerTable'
+import { ActionBar } from '../components/table/ActionBar'
+import { HandHistory, type HistoryBadge } from '../components/table/HandHistory'
+import { DecisionCard, type LocalAnswer, type TrainState } from '../components/table/DecisionCard'
+import { useTimeline } from '../components/table/useTimeline'
+import { STREET_LABEL, bbChips, firstVoluntary, framesFromHand, optionLabelFr, optionsFromEv, streetsOf } from '../components/table/replay'
 
-type ViewStreet = Street | 'showdown'
-interface Step {
-  /** Index de la dernière action appliquée dans `h.actions`. */
-  upto: number
-  street: ViewStreet
-  /** `ord` de l'action volontaire de cette étape (null pour l'étape des blindes et l'abattage). */
-  ord: number | null
-  hero: boolean
-}
-
-const STREET_FR: Record<ViewStreet, string> = { preflop: 'Préflop', flop: 'Flop', turn: 'Turn', river: 'River', showdown: 'Abattage' }
 const POS_FR: Record<string, string> = { BTN: 'bouton', SB: 'petite blinde', BB: 'grosse blinde' }
-const BOARD_COUNT: Record<ViewStreet, number> = { preflop: 0, flop: 3, turn: 4, river: 5, showdown: 5 }
+const VERDICT_TONE: Record<string, string> = { mistake: 'bad', missed_value: 'warn', borderline: 'warn', good: 'good', strong: 'good' }
 
-function isPost(a: Action) {
-  return a.type === 'post_sb' || a.type === 'post_bb' || a.type === 'post_ante'
-}
-
-/** Une étape par action volontaire ; les blindes forment la première étape ; l'abattage (ou la fin) la dernière. */
-function buildSteps(h: HandDetail): Step[] {
-  const acts = h.actions
-  let lastPost = -1
-  acts.forEach((a, i) => {
-    if (isPost(a)) lastPost = i
-  })
-  const steps: Step[] = [{ upto: lastPost, street: 'preflop', ord: null, hero: false }]
-  acts.forEach((a, i) => {
-    if (!isPost(a)) steps.push({ upto: i, street: a.street, ord: a.ord, hero: a.player === h.hero })
-  })
-  if (h.went_to_showdown) steps.push({ upto: acts.length - 1, street: 'showdown', ord: null, hero: false })
-  return steps
-}
-
-function committedBy(actions: Action[], upto: number): Map<string, number> {
-  const m = new Map<string, number>()
-  actions.forEach((a, i) => {
-    if (i > upto) return
-    m.set(a.player, (m.get(a.player) ?? 0) + a.amount)
-  })
-  return m
-}
-
-function actionText(a: Action, bb: number): string {
-  const amt = (x: number) => fmtBB(x, bb, { decimals: x / bb >= 10 ? 1 : 2 })
-  let s: string
-  switch (a.type) {
-    case 'post_sb':
-      s = `mise la petite blinde ${amt(a.amount)}`
-      break
-    case 'post_bb':
-      s = `mise la grosse blinde ${amt(a.amount)}`
-      break
-    case 'post_ante':
-      s = `ante ${amt(a.amount)}`
-      break
-    case 'fold':
-      s = 'se couche'
-      break
-    case 'check':
-      s = 'check'
-      break
-    case 'call':
-      s = `paie ${amt(a.amount)}`
-      break
-    case 'bet':
-      s = `mise ${amt(a.amount)}`
-      break
-    case 'raise':
-      s = `relance à ${amt(a.to_amount)}`
-      break
-  }
-  return a.is_allin ? `${s} — à tapis` : s
+function isTyping(e: KeyboardEvent): boolean {
+  const t = e.target as HTMLElement | null
+  return !!t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA' || t.isContentEditable)
 }
 
 export function ReplayerPage() {
@@ -94,115 +34,130 @@ export function ReplayerPage() {
 }
 
 function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisions }: { h: HandDetail; decisions: Decisions | null; decisionsError: ApiError | null; decisionsLoading: boolean; reloadDecisions: () => void }) {
-  const steps = useMemo(() => buildSteps(h), [h])
+  const frames = useMemo(() => framesFromHand(h), [h])
+  const start = useMemo(() => firstVoluntary(frames), [frames])
   const spots = useMemo(() => decisions?.spots ?? [], [decisions])
   const spotByOrd = useMemo(() => new Map(spots.map((s) => [s.action_ord, s])), [spots])
   const labels = decisions?.villain_labels ?? {}
   const tour = useApi(() => api.tournament(h.tournament_id), [h.tournament_id])
 
+  // options « comme en partie » de chaque décision (libellés avec montants), via /api/hands/{id}/state?ord=
+  const [states, setStates] = useState<Record<number, TableState>>({})
+  useEffect(() => {
+    let alive = true
+    Promise.all(spots.map((s) => apiTable.handState(h.id, s.action_ord).then((st) => [s.action_ord, st] as const).catch(() => null))).then((rs) => {
+      if (!alive) return
+      const m: Record<number, TableState> = {}
+      for (const r of rs) if (r) m[r[0]] = r[1]
+      setStates(m)
+    })
+    return () => {
+      alive = false
+    }
+  }, [h.id, spots])
+
   const [preMode, setPreMode] = useState<boolean>(() => loadPreMode())
   const [stats, setStats] = useState<SessionStats>(() => loadStats())
-  const [cursor, setCursor] = useState(0)
-  const [pending, setPending] = useState<Spot | null>(null)
-  const [answers, setAnswers] = useState<Record<number, AnswerResult>>({})
+  const [answers, setAnswers] = useState<Record<number, LocalAnswer>>({})
+  const [skipped, setSkipped] = useState<Set<number>>(() => new Set())
   const [flash, setFlash] = useState<string | null>(null)
   const [train, setTrain] = useState<Record<number, TrainState>>({})
 
-  const last = cursor >= steps.length - 1
-  const step = steps[Math.min(cursor, steps.length - 1)]!
-  const nextStep = steps[cursor + 1]
+  /** Vrai si l'image `i` est une décision du héros encore à jouer (pré-décision). */
+  const isOpenDecision = useCallback(
+    (i: number) => {
+      const s = spotByOrd.get(i)
+      return !!s && preMode && !answers[s.id] && !skipped.has(s.id)
+    },
+    [spotByOrd, preMode, answers, skipped],
+  )
+  const tl = useTimeline(frames, { start, stopAt: isOpenDecision })
+  const { index, frame } = tl
+  const pending: Spot | null = isOpenDecision(index) ? (spotByOrd.get(index) ?? null) : null
 
-  // Étape affichée : en attente de réponse, on montre l'état d'avant l'action du héros, sur la rue de cette action.
-  const view: Step = pending && nextStep ? { upto: step.upto, street: nextStep.street, ord: null, hero: true } : step
-
+  // décision affichée : la dernière action du héros déjà jouée (image après l'action)
+  const shownSpot: Spot | null = useMemo(() => {
+    if (pending) return null
+    for (let k = index - 1; k >= 0; k--) {
+      const s = spotByOrd.get(k)
+      if (s) return s
+    }
+    return null
+  }, [pending, index, spotByOrd])
+  /** Pré-décision : une décision sautée par un saut de rue n'est pas révélée tant qu'elle n'est pas jouée ou passée. */
+  const shownOpen = !!shownSpot && preMode && !answers[shownSpot.id] && !skipped.has(shownSpot.id)
   const spotIndexOf = (s: Spot) => spots.findIndex((x) => x.id === s.id)
-  const stepIndexForOrd = useCallback((ord: number) => steps.findIndex((s) => s.ord === ord), [steps])
 
   const forward = useCallback(() => {
     if (pending) return
-    const nxt = steps[cursor + 1]
-    if (!nxt) return
-    const spot = nxt.ord !== null ? spotByOrd.get(nxt.ord) : undefined
-    if (preMode && spot && !answers[spot.id]) {
-      setPending(spot)
-      return
-    }
-    setCursor(cursor + 1)
-  }, [pending, steps, cursor, spotByOrd, preMode, answers])
-
+    tl.setPlaying(false)
+    tl.next()
+  }, [pending, tl])
   const back = useCallback(() => {
-    if (pending) {
-      setPending(null)
-      return
-    }
-    setCursor((c) => Math.max(0, c - 1))
-  }, [pending])
-
+    tl.setPlaying(false)
+    tl.prev()
+  }, [tl])
+  const jumpToSpot = useCallback(
+    (s: Spot) => {
+      tl.setPlaying(false)
+      const i = s.action_ord
+      if (isOpenDecision(i)) tl.setIndex(i)
+      else tl.setIndex(Math.min(tl.end, i + 1))
+    },
+    [tl, isOpenDecision],
+  )
   const nextDecision = useCallback(() => {
     if (pending) return
-    for (let i = cursor + 1; i < steps.length; i++) {
-      const s = steps[i]!
-      const spot = s.ord !== null ? spotByOrd.get(s.ord) : undefined
-      if (spot) {
-        if (preMode && !answers[spot.id]) {
-          setCursor(i - 1)
-          setPending(spot)
-        } else setCursor(i)
+    // l'image `index` est l'état avant l'action `index` : une décision à cet indice n'est pas encore jouée
+    for (let i = index; i < frames.length; i++) {
+      const s = spotByOrd.get(i)
+      if (s) {
+        jumpToSpot(s)
         return
       }
     }
-    setCursor(steps.length - 1)
-  }, [pending, cursor, steps, spotByOrd, preMode, answers])
+    tl.setIndex(tl.end)
+  }, [pending, index, frames.length, spotByOrd, jumpToSpot, tl])
+  const jumpToStreet = (st: TableStreet | 'end') => {
+    tl.setPlaying(false)
+    if (st === 'end') return tl.setIndex(tl.end)
+    if (st === 'preflop') return tl.setIndex(start)
+    const i = frames.findIndex((f) => f.street === st && !f.reveal)
+    tl.setIndex(i < 0 ? start : i)
+  }
 
   const answer = useCallback(
-    (key: AnswerKey) => {
+    (optionId: string) => {
       if (!pending) return
-      const res = evaluateAnswer(pending, key)
-      if (!res) {
-        setFlash(`Option ${key} indisponible dans ce spot : choisis une autre touche.`)
+      const rows = pending.ev_table
+      const row = rows.find((r) => r.option === optionId)
+      if (!row || rows.length === 0) {
+        setFlash(`Option « ${optionFr(optionId)} » absente de l'évaluation de ce spot : choisis une autre action.`)
         return
       }
+      const best = rows.reduce((a, b) => (b.ev_bb > a.ev_bb ? b : a))
+      const res: LocalAnswer = { option: row.option, ev_bb: row.ev_bb, best_option: best.option, ev_best_bb: best.ev_bb, lost_bb: Math.max(0, best.ev_bb - row.ev_bb) }
       setFlash(null)
       setAnswers((a) => ({ ...a, [pending.id]: res }))
       const s: SessionStats = { decisions: stats.decisions + 1, lost_bb: stats.lost_bb + res.lost_bb, best: stats.best + (res.lost_bb < 0.005 ? 1 : 0) }
       setStats(s)
       saveStats(s)
-      setPending(null)
-      setCursor((c) => c + 1)
+      tl.setIndex(index + 1)
     },
-    [pending, stats],
+    [pending, stats, tl, index],
   )
-
   const skip = useCallback(() => {
     if (!pending) return
-    setPending(null)
-    setCursor((c) => c + 1)
-  }, [pending])
+    setSkipped((s) => new Set(s).add(pending.id))
+    tl.setIndex(index + 1)
+  }, [pending, tl, index])
 
   const togglePre = () => {
     const v = !preMode
     setPreMode(v)
     savePreMode(v)
-    setPending(null)
-    if (v) setCursor(0)
-  }
-
-  const jumpToSpot = (s: Spot) => {
-    const i = stepIndexForOrd(s.action_ord)
-    if (i < 0) return
-    if (preMode && !answers[s.id]) {
-      setCursor(i - 1)
-      setPending(s)
-    } else {
-      setPending(null)
-      setCursor(i)
-    }
-  }
-
-  const jumpToStreet = (st: ViewStreet) => {
-    setPending(null)
-    const i = st === 'showdown' ? steps.length - 1 : steps.findIndex((s, k) => k > 0 && s.street === st)
-    setCursor(i < 0 ? 0 : i)
+    tl.setPlaying(false)
+    if (v) tl.setIndex(start)
   }
 
   const doTrain = async (spot: Spot, kind: 'manual' | 'borderline') => {
@@ -212,15 +167,14 @@ function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisi
       setTrain((t) => ({ ...t, [spot.id]: { kind, status: 'ok', msg: `Spot ajouté à l'entraînement${r.item_id ? ` (item n° ${r.item_id})` : ''}${kind === 'borderline' ? ' comme cas limite' : ''}.` } }))
     } catch (e) {
       const err = e instanceof ApiError ? e : new ApiError(0, String(e))
-      setTrain((t) => ({ ...t, [spot.id]: { kind, status: 'err', msg: err.status === 404 ? "Bientôt disponible : l'entraîneur arrive au prochain jalon." : `Impossible : ${err.message}` } }))
+      setTrain((t) => ({ ...t, [spot.id]: { kind, status: 'err', msg: `Impossible : ${err.message}` } }))
     }
   }
 
-  // Clavier : ← → étapes ; F/C/R/A répondent en pré-décision ; Échap passe ; N = prochaine décision.
+  // Clavier : ← → images ; Espace lecture ; N prochaine décision ; Échap passe la décision ; F/C/R/A via la barre d'action.
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      const t = e.target as HTMLElement | null
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA')) return
+      if (isTyping(e) || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
       const k = e.key
       if (k === 'ArrowRight') {
         e.preventDefault()
@@ -229,425 +183,312 @@ function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisi
         e.preventDefault()
         back()
       } else if (k === 'Home') {
-        setPending(null)
-        setCursor(0)
+        e.preventDefault()
+        jumpToStreet('preflop')
       } else if (k === 'End') {
-        setPending(null)
-        setCursor(steps.length - 1)
+        e.preventDefault()
+        jumpToStreet('end')
+      } else if (k === ' ') {
+        if (pending) return
+        e.preventDefault()
+        tl.toggle()
       } else if (k === 'Escape') {
         skip()
       } else if (k === 'n' || k === 'N') {
         nextDecision()
-      } else if (['f', 'c', 'r', 'a'].includes(k.toLowerCase())) {
-        if (pending) {
-          e.preventDefault()
-          answer(k.toUpperCase() as AnswerKey)
-        }
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [forward, back, skip, answer, nextDecision, pending, steps.length])
+  })
 
-  // Décision affichée : celle de l'étape courante, sinon la dernière décision du héros déjà passée.
-  const shownSpot: Spot | null = useMemo(() => {
-    if (pending) return pending
-    for (let i = cursor; i >= 0; i--) {
-      const s = steps[i]!
-      if (s.ord !== null) {
-        const sp = spotByOrd.get(s.ord)
-        if (sp) return sp
-      }
-    }
-    return null
-  }, [pending, cursor, steps, spotByOrd])
-  const shownAnswer = shownSpot ? answers[shownSpot.id] ?? null : null
-  const panelMode: 'reveal' | 'ask' | 'answered' = pending ? 'ask' : shownAnswer ? 'answered' : 'reveal'
+  const pendingOptions: TableOption[] = pending ? (states[pending.action_ord]?.options ?? optionsFromEv(pending.ev_table, frame)) : []
+  const shownAnswer = shownSpot ? (answers[shownSpot.id] ?? null) : null
+  const badges = new Map<number, HistoryBadge>()
+  for (const s of spots) {
+    if (preMode && !answers[s.id] && !skipped.has(s.id)) continue
+    const vf = verdictFr(s.verdict?.verdict)
+    badges.set(s.action_ord, { label: vf.label, cls: VERDICT_TONE[s.verdict?.verdict ?? ''] ?? '', onClick: () => jumpToSpot(s) })
+  }
 
-  const committed = committedBy(h.actions, view.upto)
-  const finalStep = !pending && last
-  const pot = finalStep ? h.total_pot : [...committed.values()].reduce((a, b) => a + b, 0)
-  const streetActions = view.street === 'showdown' ? [] : h.actions.filter((a, i) => a.street === view.street && i <= view.upto)
   const hero = h.players.find((p) => p.is_hero)
   const luck = h.luck?.hero_called
   const luckAlt = h.luck?.last_action
   const luckDiffers = luck && luckAlt && (luck.street !== luckAlt.street || Math.abs(luck.expected - luckAlt.expected) > 0.5)
-  const streetsPresent: ViewStreet[] = (['preflop', 'flop', 'turn', 'river'] as Street[]).filter((st) => h.actions.some((a) => a.street === st) || (st !== 'preflop' && h.board.length >= BOARD_COUNT[st]))
-  if (h.went_to_showdown) streetsPresent.push('showdown')
-
+  const streets = streetsOf(frames)
   const hands = tour.data?.hands ?? []
   const pos = hands.findIndex((x) => x.id === h.id)
   const prev = pos > 0 ? hands[pos - 1] : undefined
   const next = pos >= 0 && pos < hands.length - 1 ? hands[pos + 1] : undefined
-  const voluntary = steps.length - 1 - (h.went_to_showdown ? 1 : 0)
-  const actingName = pending ? h.hero : view.upto >= 0 && !isPost(h.actions[view.upto]!) && cursor > 0 ? h.actions[view.upto]!.player : null
+  const endLabel = h.went_to_showdown ? 'Abattage' : 'Fin'
 
   return (
     <div className="page">
       <div className="crumbs">
         <Link to="/parties">Parties</Link> › <Link to={`/parties/${h.tournament_id}`}>partie {tour.data ? fmtDateTime(tour.data.tournament.started_at) : h.tournament_id}</Link> › main {h.idx}
       </div>
-      <h1>
-        Main {h.idx}
-        {hands.length ? ` / ${hands.length}` : ''} · {fmtDateTime(h.played_at)}
-      </h1>
-      <p className="lead">
-        Niveau {h.level} ({fmtNum(h.sb)}/{fmtNum(h.bb)}
-        {h.ante ? `, ante ${fmtNum(h.ante)}` : ''}) · {h.players.length} joueurs · héros {hero?.position ? POS_FR[hero.position] ?? hero.position : '—'} avec{' '}
-        {fmtBB(hero?.stack_start, h.bb, { decimals: 1 })}
-        {h.zone ? ` · zone ${h.zone}` : ''}
-        {spots.length ? ` · ${spots.length} décision${spots.length > 1 ? 's' : ''} du héros` : ''}
-      </p>
-
-      <div className="streets" role="toolbar" aria-label="Navigation dans la main">
-        <button type="button" className="btn btn-small" onClick={back} disabled={cursor === 0 && !pending} title="Étape précédente (←)">
-          ← Précédent
-        </button>
-        {streetsPresent.map((st) => (
-          <button key={st} type="button" className={`street-btn${view.street === st ? ' active' : ''}`} onClick={() => jumpToStreet(st)}>
-            {STREET_FR[st]}
-          </button>
-        ))}
-        <button type="button" className="btn btn-small" onClick={forward} disabled={last || !!pending} title="Étape suivante (→)">
-          Suivant →
-        </button>
-        <button type="button" className="btn btn-small" onClick={nextDecision} disabled={!!pending || last || spots.length === 0} title="Aller à la prochaine décision du héros (N)">
-          Prochaine décision ⇥
-        </button>
-        <span className="small muted">
-          étape {pending ? `${cursor + 1}½` : cursor} / {voluntary}
-          {h.went_to_showdown ? ' + abattage' : ''} · <span className="kbd">←</span> <span className="kbd">→</span> · <span className="kbd">N</span> décision suivante · <span className="kbd">F</span>{' '}
-          <span className="kbd">C</span> <span className="kbd">R</span> <span className="kbd">A</span> en pré-décision
+      <div className="ts-head">
+        <span className="ts-title">
+          Main {h.idx}
+          {hands.length ? ` / ${hands.length}` : ''}
         </span>
+        <span className="rv-muted">
+          {fmtDateTime(h.played_at)} · niveau {h.level} ({fmtNum(h.sb)}/{fmtNum(h.bb)}
+          {h.ante ? `, ante ${fmtNum(h.ante)}` : ''}) · {h.players.length} joueurs · toi en {hero?.position ? POS_FR[hero.position] ?? hero.position : '—'} avec {fmtBB(hero?.stack_start, h.bb, { decimals: 1 })}
+          {h.zone ? ` · zone ${h.zone}` : ''}
+          {spots.length ? ` · ${spots.length} décision${spots.length > 1 ? 's' : ''}` : ''}
+        </span>
+        <span className="spacer" />
+        {prev ? (
+          <Link className="rp-btn" to={`/main/${prev.id}`}>
+            ← Main {prev.idx}
+          </Link>
+        ) : null}
+        {next ? (
+          <Link className="rp-btn" to={`/main/${next.id}`}>
+            Main {next.idx} →
+          </Link>
+        ) : null}
       </div>
 
-      {preMode && <PreDecisionBar stats={stats} onReset={() => setStats(resetStats())} />}
+      {preMode && (
+        <div className="ts-head" role="status">
+          <span className="ts-title">Mode pré-décision</span>
+          <span className="rv-muted">la main s'arrête avant chaque décision de {h.hero}</span>
+          <span className="ts-stat">
+            <small>décisions</small>
+            <b>{fmtNum(stats.decisions)}</b>
+          </span>
+          <span className="ts-stat">
+            <small>EV perdue cumulée</small>
+            <b>
+              {fmtNum(stats.lost_bb, 2)}
+              {NBSP}BB
+            </b>
+          </span>
+          {stats.decisions > 0 && (
+            <span className="ts-stat">
+              <small>meilleure option</small>
+              <b>
+                {fmtNum(stats.best)} / {fmtNum(stats.decisions)}
+              </b>
+            </span>
+          )}
+          <span className="spacer" />
+          <button type="button" className="rv-small-btn" onClick={() => setStats(resetStats())}>
+            Remettre à zéro
+          </button>
+          <button type="button" className="rv-small-btn" onClick={togglePre}>
+            Quitter
+          </button>
+        </div>
+      )}
 
-      <div className="replayer">
-        <div>
-          <Table h={h} view={view} committed={committed} pot={pot} showResults={finalStep} actingName={actingName} />
-          <div className="btn-row" style={{ marginTop: '0.7rem', justifyContent: 'space-between' }}>
-            {prev ? (
-              <Link className="btn btn-small" to={`/main/${prev.id}`}>
-                ← Main {prev.idx}
-              </Link>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <Link className="btn btn-small" to={`/main/${next.id}`}>
-                Main {next.idx} →
-              </Link>
-            ) : (
-              <span />
-            )}
+      <div className="ts-layout">
+        <div className="ts-main">
+          <PokerTable frame={frame} />
+          <div className="rp-nav" role="toolbar" aria-label="Navigation dans la main">
+            <button type="button" className="rp-btn" onClick={back} disabled={index <= 0} title="Image précédente (←)">
+              ←
+            </button>
+            <button type="button" className={`rp-btn play${tl.playing ? ' active' : ''}`} onClick={() => !pending && tl.toggle()} disabled={!!pending || tl.atEnd} title="Lecture automatique (Espace)">
+              {tl.playing ? '❚❚' : '▶'}
+            </button>
+            <button type="button" className="rp-btn" onClick={forward} disabled={tl.atEnd || !!pending} title="Image suivante (→)">
+              →
+            </button>
+            <button type="button" className="rp-btn" onClick={nextDecision} disabled={!!pending || tl.atEnd || spots.length === 0} title="Prochaine décision du héros (N)">
+              Décision suivante <span className="kbd">N</span>
+            </button>
+            <span className="rp-streets">
+              {streets.map((st) => (
+                <button key={st} type="button" className={`rp-btn${frame.street === st && !frame.reveal ? ' active' : ''}`} onClick={() => jumpToStreet(st)}>
+                  {STREET_LABEL[st]}
+                </button>
+              ))}
+              <button type="button" className={`rp-btn${frame.reveal ? ' active' : ''}`} onClick={() => jumpToStreet('end')}>
+                {endLabel}
+              </button>
+            </span>
+            <span className="rp-pos">
+              action {fmtNum(Math.max(0, index - start))} / {fmtNum(Math.max(0, tl.end - start))}
+            </span>
           </div>
-          <Section title={`${STREET_FR[view.street]} — journal des actions`} aside="montants en BB, jetons entre parenthèses">
-            <div className="panel">
-              {view.street === 'showdown' ? (
-                <Showdown h={h} />
-              ) : streetActions.length === 0 && !pending ? (
-                <p className="muted">
-                  {view.upto >= 0 && h.actions.slice(0, view.upto + 1).some((a) => a.is_allin) ? 'Aucune action : les joueurs sont déjà à tapis, les cartes tombent.' : 'Aucune action pour l’instant sur cette rue.'}
-                </p>
-              ) : (
-                <ol className="journal">
-                  {streetActions.map((a, i) => {
-                    const sp = a.player === h.hero ? spotByOrd.get(a.ord) : undefined
-                    const vf = sp?.verdict ? verdictFr(sp.verdict.verdict) : null
-                    const isCurrent = !pending && i === streetActions.length - 1 && cursor > 0
-                    return (
-                      <li key={a.ord} className={isCurrent ? 'current' : ''}>
-                        <span className={`who${a.player === h.hero ? ' hero' : ''}`}>{a.player}</span>
-                        <span className="what">
-                          {actionText(a, h.bb)}
-                          {vf && (
-                            <button type="button" className={`${vf.cls} badge-btn`} onClick={() => sp && jumpToSpot(sp)} title="voir cette décision">
-                              {vf.label}
-                            </button>
-                          )}
-                        </span>
-                        <span className="after">pot {fmtBB(a.pot_before + a.amount, h.bb, { decimals: 1 })}</span>
-                      </li>
-                    )
-                  })}
-                  {pending && (
-                    <li className="current pending">
-                      <span className="who hero">{h.hero}</span>
-                      <span className="what">à toi de jouer…</span>
-                      <span className="after" />
-                    </li>
-                  )}
-                </ol>
-              )}
-            </div>
-          </Section>
+          {pending && (
+            <ActionBar options={pendingOptions} active onChoose={answer} toCallBb={frame.to_call_bb} bb={h.bb} extra={<span className="ts-pill accent">À toi de jouer</span>} />
+          )}
+          {pending && (
+            <p className="rv-muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
+              Passer cette décision (non comptée) : <span className="kbd">Échap</span>
+            </p>
+          )}
           {flash && (
-            <p className="notice notice-warn small" role="alert">
+            <p className="rp-flash" role="alert">
               {flash}
             </p>
           )}
+          {!decisions && !decisionsLoading && !decisionsError && null}
         </div>
 
-        <div>
-          {decisionsLoading && <p className="muted small">Chargement des décisions…</p>}
-          {decisionsError && (
-            <ErrorBox
-              error={`Décisions indisponibles (${decisionsError.status || 'réseau'}) : ${decisionsError.message}. Si le recalcul des spots tourne encore, réessaie dans quelques minutes.`}
-              retry={reloadDecisions}
+        <div className="ts-side">
+          <HandHistory frame={frame} pending={pending ? h.hero : null} badges={badges} currentOrd={frame.last?.ord ?? null} />
+          {decisionsLoading && <p className="rv-muted">Chargement des décisions…</p>}
+          {decisionsError && <ErrorBox error={`Décisions indisponibles (${decisionsError.status || 'réseau'}) : ${decisionsError.message}. Si le recalcul des spots tourne encore, réessaie dans quelques minutes.`} retry={reloadDecisions} />}
+          {pending ? (
+            <div className="rv">
+              <strong>À toi de jouer.</strong> <span className="rv-muted">Le verdict et l'EV de chaque option s'affichent après ta réponse.</span>
+            </div>
+          ) : shownSpot && shownOpen ? (
+            <div className="rv">
+              <strong>Décision non jouée.</strong>{' '}
+              <span className="rv-muted">Tu as dépassé une décision de {h.hero} sans répondre : reviens dessus (liste ci-dessous ou ←) pour la jouer, ou quitte le mode pré-décision pour voir le verdict.</span>
+              <div className="rv-actions">
+                <button type="button" className="rv-small-btn" onClick={() => jumpToSpot(shownSpot)}>
+                  Revenir à cette décision
+                </button>
+                <button type="button" className="rv-small-btn" onClick={togglePre}>
+                  Quitter la pré-décision
+                </button>
+              </div>
+            </div>
+          ) : shownSpot ? (
+            <DecisionCard
+              spot={shownSpot}
+              label={shownSpot.villain ? (labels[shownSpot.villain] ?? null) : null}
+              index={{ k: spotIndexOf(shownSpot) + 1, n: spots.length }}
+              answer={shownAnswer}
+              options={states[shownSpot.action_ord]?.options}
+              onTrain={(kind) => doTrain(shownSpot, kind)}
+              trainState={train[shownSpot.id] ?? null}
+              preMode={preMode}
+              onTogglePre={togglePre}
             />
-          )}
-          <DecisionPanel
-            spot={shownSpot}
-            label={shownSpot?.villain ? labels[shownSpot.villain] ?? null : null}
-            index={shownSpot ? { k: spotIndexOf(shownSpot) + 1, n: spots.length } : undefined}
-            mode={panelMode}
-            answer={shownAnswer}
-            onAnswer={answer}
-            onSkip={skip}
-            preMode={preMode}
-            onTogglePre={togglePre}
-            onTrain={shownSpot ? (kind) => doTrain(shownSpot, kind) : undefined}
-            trainState={shownSpot ? train[shownSpot.id] ?? null : null}
-            note={decisions && spots.length === 0 ? 'Aucune décision évaluée pour cette main (le héros n’a pas eu d’action volontaire, ou le recalcul n’est pas passé).' : undefined}
-          />
-          <div style={{ height: '0.8rem' }} />
-          {luck?.allin ? (
-            <LuckPanel luck={luck} alt={luckDiffers ? luckAlt : undefined} bb={h.bb} />
           ) : (
-            <div className="panel">
-              <h3>
-                Chance des <Term k="tapis" />
-              </h3>
-              <p className="muted small">Pas de tapis avec cartes à venir dans cette main : rien à corriger.</p>
+            <div className="rv">
+              <p className="rv-muted" style={{ margin: 0 }}>
+                {decisions && spots.length === 0 ? 'Aucune décision évaluée pour cette main (pas d’action volontaire du héros, ou recalcul non passé).' : `Avance jusqu'à une action de ${h.hero} pour voir son verdict.`}
+              </p>
+              <div className="rv-actions">
+                <button type="button" className={`rv-small-btn${preMode ? ' active' : ''}`} onClick={togglePre}>
+                  {preMode ? 'Pré-décision : activée' : 'Mode pré-décision'}
+                </button>
+              </div>
             </div>
           )}
-          <div style={{ height: '0.8rem' }} />
-          <div className="panel">
-            <h3>Décisions de la main</h3>
-            {spots.length === 0 ? (
-              <p className="muted small">Aucune.</p>
-            ) : (
-              <ol className="spotlist">
+          {luck?.allin ? (
+            <LuckCard luck={luck} alt={luckDiffers ? luckAlt : undefined} bb={h.bb} />
+          ) : (
+            <div className="rv rv-muted">Chance des tapis : pas de tapis avec cartes à venir dans cette main, rien à corriger.</div>
+          )}
+          {spots.length > 0 && (
+            <div className="rv">
+              <strong>Décisions de la main</strong>
+              <ol className="rp-list" style={{ marginTop: 4 }}>
                 {spots.map((s, k) => {
                   const vf = verdictFr(s.verdict?.verdict)
                   const a = answers[s.id]
+                  const open = preMode && !a && !skipped.has(s.id)
+                  const opt = states[s.action_ord]?.options?.find((o) => o.id === s.action_taken)
                   return (
                     <li key={s.id}>
-                      <button type="button" className={`spot-btn${shownSpot?.id === s.id ? ' active' : ''}`} onClick={() => jumpToSpot(s)}>
-                        <span className="muted">{k + 1}.</span> {STREET_LC[s.street] ?? s.street}, {optionFr(s.action_taken)}
-                        {preMode && !a ? <span className="badge badge-weak"> à jouer</span> : <span className={vf.cls}>{vf.label}</span>}
-                        {s.verdict && s.verdict.delta_ev_bb >= 0.05 && ['mistake', 'missed_value', 'borderline'].includes(s.verdict.verdict) && (!preMode || a) && <span className="loss small"> −{fmtNum(s.verdict.delta_ev_bb, 1)} BB</span>}
-                        {a && <span className="muted small"> · ta réponse : {optionFr(a.option)} ({fmtNum(a.lost_bb, 2)} BB perdue)</span>}
+                      <button type="button" className={shownSpot?.id === s.id || pending?.id === s.id ? 'active' : ''} onClick={() => jumpToSpot(s)}>
+                        <span className="rv-muted">{k + 1}.</span>
+                        <span>
+                          {STREET_LABEL[s.street]}
+                          {open ? '' : `, ${opt ? optionLabelFr(opt) : optionFr(s.action_taken)}`}
+                        </span>
+                        {open ? <span className="ts-pill">à jouer</span> : <span className={`ts-pill ${VERDICT_TONE[s.verdict?.verdict ?? ''] ?? ''}`}>{vf.label}</span>}
+                        {!open && s.verdict && s.verdict.delta_ev_bb >= 0.05 && ['mistake', 'missed_value', 'borderline'].includes(s.verdict.verdict) && (
+                          <span className="loss">
+                            −{fmtNum(s.verdict.delta_ev_bb, 1)}
+                            {NBSP}BB
+                          </span>
+                        )}
+                        {a && (
+                          <span className="rv-muted">
+                            ta réponse : {optionFr(a.option)} ({fmtNum(a.lost_bb, 2)}
+                            {NBSP}BB perdue)
+                          </span>
+                        )}
                       </button>
                     </li>
                   )
                 })}
               </ol>
-            )}
-          </div>
+            </div>
+          )}
+          <p className="rv-muted">
+            <span className="kbd">←</span> <span className="kbd">→</span> images · <span className="kbd">Espace</span> lecture · <span className="kbd">N</span> décision suivante · <span className="kbd">F</span> <span className="kbd">C</span>{' '}
+            <span className="kbd">R</span> <span className="kbd">A</span> en pré-décision · montants en BB, jetons entre parenthèses.
+          </p>
         </div>
       </div>
     </div>
   )
 }
 
-function PreDecisionBar({ stats, onReset }: { stats: SessionStats; onReset: () => void }) {
-  return (
-    <div className="predecision-bar" role="status">
-      <strong>Mode pré-décision</strong> — la main s'arrête avant chaque décision de Hero. Séance : {fmtNum(stats.decisions)} décision{stats.decisions > 1 ? 's' : ''} ·{' '}
-      EV perdue cumulée <strong>{fmtNum(stats.lost_bb, 2)}{NBSP}BB</strong>
-      {stats.decisions > 0 ? ` · meilleure option choisie ${fmtNum(stats.best)} fois sur ${fmtNum(stats.decisions)}` : ''}
-      <button type="button" className="btn btn-small" style={{ marginLeft: '0.6rem' }} onClick={onReset}>
-        Remettre à zéro
-      </button>
-    </div>
-  )
-}
-
-function seatPositions(n: number, heroIndex: number): { left: number; top: number }[] {
-  const out: { left: number; top: number }[] = []
-  for (let k = 0; k < n; k++) {
-    const rel = (k - heroIndex + n) % n
-    if (n <= 3) {
-      const fixed3 = [
-        { left: 50, top: 84 },
-        { left: 20, top: 26 },
-        { left: 80, top: 26 },
-      ]
-      const fixed2 = [
-        { left: 50, top: 84 },
-        { left: 50, top: 18 },
-      ]
-      out.push((n === 2 ? fixed2 : fixed3)[rel]!)
-    } else {
-      const angle = Math.PI / 2 + (2 * Math.PI * rel) / n
-      out.push({ left: 50 + 40 * Math.cos(angle), top: 50 + 36 * Math.sin(angle) })
-    }
-  }
-  return out
-}
-
-function Table({ h, view, committed, pot, showResults, actingName }: { h: HandDetail; view: Step; committed: Map<string, number>; pot: number; showResults: boolean; actingName: string | null }) {
-  const players = [...h.players].sort((a, b) => a.seat - b.seat)
-  const heroIndex = Math.max(0, players.findIndex((p) => p.is_hero))
-  const coords = seatPositions(players.length, heroIndex)
-  const foldIdx = new Map<string, number>()
-  h.actions.forEach((a, i) => {
-    if (a.type === 'fold') foldIdx.set(a.player, i)
-  })
-  return (
-    <div className="felt" aria-label="table">
-      {players.map((p, k) => (
-        <Seat
-          key={p.name}
-          p={p}
-          h={h}
-          view={view}
-          committed={committed.get(p.name) ?? 0}
-          folded={(foldIdx.get(p.name) ?? Infinity) <= view.upto}
-          coords={coords[k]!}
-          showResult={showResults}
-          acting={p.name === actingName}
-        />
-      ))}
-      <div className="felt-center">
-        <Board cards={h.board} shown={Math.min(BOARD_COUNT[view.street], h.board.length)} size="md" />
-        <div className="pot">pot {fmtBB(pot, h.bb, { decimals: 1 })}</div>
-      </div>
-    </div>
-  )
-}
-
-function Seat({ p, h, view, committed, folded, coords, showResult, acting }: { p: Player; h: HandDetail; view: Step; committed: number; folded: boolean; coords: { left: number; top: number }; showResult: boolean; acting: boolean }) {
-  const stackNow = Math.max(0, p.stack_start - committed)
-  const showCards = p.is_hero || (view.street === 'showdown' && !!p.cards)
-  const allinNow = p.is_allin && stackNow === 0 && !folded
-  return (
-    <div className={`seat${p.is_hero ? ' hero' : ''}${folded ? ' folded' : ''}${acting ? ' acting' : ''}`} style={{ left: `${coords.left}%`, top: `${coords.top}%` }}>
-      <div className="seat-name">
-        {p.seat === h.button_seat && (
-          <span className="dealer" title="bouton">
-            D
-          </span>
-        )}
-        <span>{p.name}</span>
-        <span className="seat-pos">{p.position}</span>
-      </div>
-      <div className="seat-stack" title="tapis restant après les actions affichées">
-        {fmtBB(stackNow, h.bb, { decimals: 1 })}
-      </div>
-      <div className="seat-cards">
-        <HandCards cards={p.cards} size="md" hidden={!showCards || folded} />
-      </div>
-      {folded ? (
-        <div className="seat-state">couché{p.folded_street ? ` ${STREET_FR[p.folded_street].toLowerCase()}` : ''}</div>
-      ) : allinNow ? (
-        <div className="seat-state allin">à tapis</div>
-      ) : committed > 0 ? (
-        <div className="seat-state">engagé {fmtBB(committed, h.bb, { decimals: 1 })}</div>
-      ) : null}
-      {showResult && (
-        <div className="seat-result">
-          <Signed value={p.result}>{fmtBB(p.result, h.bb, { signed: true, decimals: 1 })}</Signed>
-        </div>
-      )}
-    </div>
-  )
-}
-
-function Showdown({ h }: { h: HandDetail }) {
-  const shown = h.players.filter((p) => p.cards && !p.folded_street)
-  return (
-    <ol className="journal">
-      {shown.map((p) => (
-        <li key={p.name}>
-          <span className={`who${p.is_hero ? ' hero' : ''}`}>{p.name}</span>
-          <span className="what">
-            montre <HandCards cards={p.cards} size="sm" />
-          </span>
-          <span className="after">
-            <Signed value={p.result}>{fmtBB(p.result, h.bb, { signed: true, decimals: 1 })}</Signed>
-          </span>
-        </li>
-      ))}
-      {h.players
-        .filter((p) => !p.folded_street && !p.cards)
-        .map((p) => (
-          <li key={p.name}>
-            <span className="who">{p.name}</span>
-            <span className="what muted">ne montre pas</span>
-            <span className="after">
-              <Signed value={p.result}>{fmtBB(p.result, h.bb, { signed: true, decimals: 1 })}</Signed>
-            </span>
-          </li>
-        ))}
-    </ol>
-  )
-}
-
-function LuckPanel({ luck, alt, bb }: { luck: LuckMethod; alt?: LuckMethod; bb: number }) {
+function LuckCard({ luck, alt, bb }: { luck: LuckMethod; alt?: LuckMethod; bb: number }) {
   const delta = luck.actual - luck.expected
-  const street = luck.street ? STREET_FR[luck.street].toLowerCase() : '—'
+  const street = luck.street ? STREET_LABEL[luck.street].toLowerCase() : '—'
   return (
-    <div className="panel">
-      <h3>
-        Chance des <Term k="tapis" />
-      </h3>
-      <dl className="kv">
-        <dt>Rue du tapis</dt>
-        <dd>{street}</dd>
-        <dt>
-          <Term k="équité" /> du héros
-        </dt>
-        <dd>{luck.equity !== null ? fmtPct(luck.equity, 1) : '—'}</dd>
-        <dt>Attendu</dt>
-        <dd>
-          <BB chips={luck.expected} bb={bb} decimals={1} />
-        </dd>
-        <dt>Réel</dt>
-        <dd>
-          <BB chips={luck.actual} bb={bb} decimals={1} />
-        </dd>
-        <dt>Chance</dt>
-        <dd>
-          <Signed value={delta}>
-            <strong>{fmtBB(delta, bb, { signed: true, decimals: 1 })}</strong>
-          </Signed>{' '}
-          <span className="muted small">{luck.won === null ? '' : luck.won >= 1 ? 'tapis gagné' : luck.won > 0 ? 'pot partagé' : 'tapis perdu'}</span>
-        </dd>
-      </dl>
+    <div className="rv">
+      <strong>Chance des tapis</strong> <span className="rv-muted">(méthode hero_called)</span>
+      <div className="rp-kv">
+        <div>
+          <small>Rue du tapis</small>
+          <b>{street}</b>
+        </div>
+        <div>
+          <small>Équité du héros</small>
+          <b>{luck.equity !== null ? fmtPct(luck.equity, 1) : '—'}</b>
+        </div>
+        <div>
+          <small>Attendu</small>
+          <b>{bbChips(luck.expected / bb, bb, 1)}</b>
+        </div>
+        <div>
+          <small>Réel</small>
+          <b>{bbChips(luck.actual / bb, bb, 1)}</b>
+        </div>
+        <div>
+          <small>Chance</small>
+          <b className={delta > 0 ? 'gain' : delta < 0 ? 'loss' : ''}>
+            {delta > 0 ? '+' : delta < 0 ? '−' : ''}
+            {bbChips(Math.abs(delta) / bb, bb, 1)}
+          </b>
+          <small>{luck.won === null ? '' : luck.won >= 1 ? 'tapis gagné' : luck.won > 0 ? 'pot partagé' : 'tapis perdu'}</small>
+        </div>
+      </div>
       {luck.layers.length > 1 && (
-        <table className="table table-compact" style={{ marginTop: '0.5rem' }}>
+        <table className="ev-rows">
           <thead>
             <tr>
               <th>Couche</th>
               <th>Joueurs</th>
-              <th className="num">Équité</th>
-              <th className="num">Ramassé</th>
+              <th>Équité</th>
+              <th>Ramassé</th>
             </tr>
           </thead>
           <tbody>
             {luck.layers.map((l, k) => (
               <tr key={k}>
-                <td>{fmtBB(l.amount, bb, { decimals: 1 })}</td>
-                <td>{l.eligible.join(', ')}</td>
-                <td className="num">{fmtPct(l.equity, 1)}</td>
-                <td className="num">{fmtNum(l.collected)}</td>
+                <td>{bbChips(l.amount / bb, bb, 1)}</td>
+                <td style={{ whiteSpace: 'normal' }}>{l.eligible.join(', ')}</td>
+                <td>{fmtPct(l.equity, 1)}</td>
+                <td>{fmtNum(l.collected)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {luck.note && <p className="small muted">{luck.note}</p>}
+      {luck.note && <p className="rv-muted">{luck.note}</p>}
       {alt && (
-        <p className="small muted">
-          Méthode last_action : rue {alt.street ? STREET_FR[alt.street].toLowerCase() : '—'}, attendu {fmtBB(alt.expected, bb, { decimals: 1 })}, chance{' '}
-          {fmtSigned((alt.actual - alt.expected) / bb, 1)}
-          {NBSP}BB.
+        <p className="rv-muted">
+          Méthode last_action : rue {alt.street ? STREET_LABEL[alt.street].toLowerCase() : '—'}, attendu {bbChips(alt.expected / bb, bb, 1)}, chance {alt.actual - alt.expected >= 0 ? '+' : '−'}
+          {bbChips(Math.abs(alt.actual - alt.expected) / bb, bb, 1)}.
         </p>
       )}
-      <p className="small muted">Méthode hero_called : équité calculée à la dernière action volontaire du héros, contre les cartes adverses montrées.</p>
+      <p className="rv-muted">Équité calculée à la dernière action volontaire du héros, contre les cartes adverses montrées.</p>
     </div>
   )
 }

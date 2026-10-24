@@ -1,88 +1,165 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { api, ApiError, type ImportResult, type Theme } from '../api'
+import { api, ApiError, bilanPlein, type BilanSeries, type ImportResult, type Theme } from '../api'
 import { useApi } from '../useApi'
 import { fmtDate, fmtDateTime, fmtEur, fmtNum, fmtSigned, fmtStake, NBSP } from '../format'
-import { ErrorBox, Loading, Notice, Section, Tile, Tiles } from '../components/ui'
+import { ErrorBox, Fold, Kpi, Loading, Section, StatN, Tile, Tiles } from '../components/ui'
+import { Sparkline } from '../components/charts'
 import { GradeBadge } from './Seance'
 
-const SHORTCUTS: { to: string; label: string; text: string }[] = [
-  { to: '/bilan', label: 'Bilan', text: 'Niveau de jeu chance retirée, résultat, décomposition, zones et positions.' },
-  { to: '/parties', label: 'Parties', text: 'Toutes les parties, puis chaque main jusqu’au replayer.' },
-  { to: '/fuites', label: 'Fuites et forces', text: 'Thème de la semaine, jetons par 100 parties, audit de range.' },
-  { to: '/entraineur', label: 'Entraîneur', text: 'Drills préflop, mes erreurs, population ; score en EV perdue ; cursus et transfert.' },
-  { to: '/progression', label: 'Progression', text: 'Paliers, bankroll, simulateur Monte Carlo, Overdrive, repères de variance.' },
-  { to: '/seance', label: 'Séance', text: 'Échauffement, carte de logique, chrono de bloc, bouton tilt, cool-down, détecteurs.' },
-  { to: '/hebdo', label: 'Hebdo', text: 'Rapport de la semaine, journal, export d’un pack de mains.' },
-  { to: '/regs', label: 'Vu par les regs', text: 'Les stats du HUD Winamax calculées sur toi, et ce qu’un reg en déduit.' },
-  { to: '/a-propos', label: 'À propos', text: 'Limites, ce que le logiciel ne remplace pas, attribution.' },
+const SHORTCUTS: { to: string; label: string; text: string; ico: string }[] = [
+  { to: '/bilan', label: 'Bilan', text: 'CEV, euros, courbes', ico: '∑' },
+  { to: '/parties', label: 'Parties', text: 'et chaque main', ico: '♣' },
+  { to: '/fuites', label: 'Fuites et forces', text: 'jetons / 100 parties', ico: '↯' },
+  { to: '/entraineur', label: 'Entraîneur', text: 'drills, EV perdue', ico: '✎' },
+  { to: '/progression', label: 'Progression', text: 'paliers, simulateur', ico: '↗' },
+  { to: '/seance', label: 'Séance', text: 'avant · pendant · après', ico: '◷' },
+  { to: '/hebdo', label: 'Hebdo', text: 'ce qui a changé', ico: '▤' },
+  { to: '/regs', label: 'Vu par les regs', text: 'ton HUD', ico: '◉' },
+  { to: '/a-propos', label: 'À propos', text: 'limites, attribution', ico: 'i' },
 ]
 
 export function Dashboard() {
   const st = useApi(() => api.status(), [])
+  const ladder = useApi(() => api.ladder(), [])
+  const mainStake = ladder.data?.stake ?? null
+  const series = useApi<BilanSeries | null>(() => (st.data ? api.bilanSeries({}) : Promise.resolve(null)), [st.data])
   return (
     <div className="page">
       <h1>Tableau de bord</h1>
-      <Notice tone="warn">
-        <strong>Jamais pendant une séance.</strong> SpinLab ne lit rien pendant le jeu et ne doit pas être ouvert pendant une séance : il sert avant (échauffement,
-        entraînement) et après (import, bilan, revue). L'aide en temps réel est traitée par Winamax comme une fraude.
-      </Notice>
+      <div className="ribbon" role="note">
+        <span className="ribbon-dot" aria-hidden="true" />
+        <span>
+          <strong>Jamais pendant une séance.</strong> SpinLab ne lit rien pendant le jeu : il sert avant (échauffement, entraînement) et après (import, bilan, revue).
+        </span>
+      </div>
 
-      <Section title="État de la base">
-        {st.loading && <Loading />}
-        {st.error && <ErrorBox error={st.error} retry={st.reload} />}
-        {st.data && (
-          <>
-            <Tiles>
-              <Tile label="Parties comptées" value={fmtNum(st.data.counted)} sub={`${fmtNum(st.data.tournaments)} importées (dont hors totaux)`} />
-              <Tile label="Mains" value={fmtNum(st.data.hands)} />
-              <Tile
-                label="Période"
-                value={st.data.first ? `${fmtDate(st.data.first, false)} → ${fmtDate(st.data.last, false)}` : '—'}
-                sub={st.data.first ? `du ${fmtDate(st.data.first)} au ${fmtDate(st.data.last)} (heure de Paris)` : 'aucune partie importée'}
-              />
-              <Tile label="Caves" value={st.data.stakes.length ? st.data.stakes.map(fmtStake).join(' · ') : '—'} />
-              <Tile
-                label="Dernier import"
-                value={st.data.last_import ? fmtDateTime(st.data.last_import.run_at) : 'jamais'}
-                sub={
-                  st.data.last_import
-                    ? `${fmtNum(st.data.last_import.tournaments_new)} parties et ${fmtNum(st.data.last_import.hands_new)} mains nouvelles · ${st.data.last_import.source}`
-                    : undefined
-                }
-              />
-            </Tiles>
-            {st.data.warnings.map((w) => (
-              <p key={w} className="small muted">
-                {w}
-              </p>
-            ))}
-            <p className="small muted mono">{st.data.db}</p>
-          </>
-        )}
+      <Tiles cols={4}>
+        <CevTile stake={mainStake} loading={ladder.loading} />
+        <SevenDaysTile s={series.data} loading={series.loading} />
+        <ThemeTile />
+        <LastSessionTile />
+      </Tiles>
+
+      <Section title="CEV cumulé moyen" aside={mainStake !== null ? `cave ${fmtStake(mainStake)}, méthode hero_called, dans l'ordre des parties` : undefined}>
+        <div className="panel">
+          <SparkBlock s={series.data} stake={mainStake} />
+        </div>
       </Section>
 
-      <Section title="Cette semaine">
+      <Section title="Aujourd'hui">
         <Tiles>
-          <ThemeTile />
-          <DriftTile stakes={st.data?.stakes ?? []} />
-          <LastSessionTile />
           <TrainingTile />
+          <DriftTile stake={mainStake} />
         </Tiles>
       </Section>
 
-      <ImportForm onDone={st.reload} />
+      <Section title="Base de données" aside={st.data?.last_import ? `dernier import ${fmtDateTime(st.data.last_import.run_at)}` : undefined}>
+        {st.loading && <Loading />}
+        {st.error && <ErrorBox error={st.error} retry={st.reload} />}
+        {st.data && (
+          <div className="panel">
+            <div className="kpis">
+              <Kpi label="Parties comptées" value={fmtNum(st.data.counted)} sub={`${fmtNum(st.data.tournaments)} importées`} />
+              <Kpi label="Mains" value={fmtNum(st.data.hands)} />
+              <Kpi label="Période" value={st.data.first ? `${fmtDate(st.data.first, false)} → ${fmtDate(st.data.last, false)}` : '—'} sub="heure de Paris" />
+              <Kpi label="Caves" value={st.data.stakes.length ? st.data.stakes.map(fmtStake).join(' · ') : '—'} />
+            </div>
+            <ImportForm onDone={st.reload} />
+            <p className="tiny muted mono mb-0">{st.data.db}</p>
+          </div>
+        )}
+      </Section>
 
       <Section title="Écrans">
         <div className="shortcuts">
           {SHORTCUTS.map((s) => (
             <Link key={s.to} to={s.to} className="shortcut">
-              <strong>{s.label}</strong>
-              <span className="small">{s.text}</span>
+              <span className="shortcut-ico" aria-hidden="true">
+                {s.ico}
+              </span>
+              <span>
+                <strong>{s.label}</strong>
+                <span className="small">{s.text}</span>
+              </span>
             </Link>
           ))}
         </div>
       </Section>
+    </div>
+  )
+}
+
+/** CEV corrigé de la cave principale (celle du palier courant), avec sa fourchette à 95 %. */
+function CevTile({ stake, loading }: { stake: number | null; loading: boolean }) {
+  const b = useApi(() => (stake !== null ? api.bilan({ stake }) : Promise.resolve(null)), [stake])
+  if (loading || (b.loading && !b.data)) return <Tile size="hero" label="CEV corrigé" value="…" tone="muted" />
+  if (b.error) return <Tile size="hero" label="CEV corrigé" value="indisponible" sub={b.error.message} tone="muted" />
+  const d = b.data
+  if (!d || !bilanPlein(d)) return <Tile size="hero" label="CEV corrigé" value="—" sub="aucune partie comptée" tone="muted" />
+  const be = d.breakeven[d.w_mode]
+  return (
+    <Tile
+      size="hero"
+      label={`CEV corrigé · cave ${fmtStake(d.stake)}`}
+      value={
+        <Link to={`/bilan?stake=${d.stake}`}>
+          {fmtSigned(d.cev_corrected)}
+          <span className="unit">jetons/partie</span>
+        </Link>
+      }
+      sub={
+        <>
+          <StatN n={d.games} ci={d.cev_corrected_ci95} />
+          {d.cev_corrected >= be ? 'au-dessus' : 'en dessous'} du point mort ({fmtSigned(be, 0)})
+        </>
+      }
+      tone={d.cev_corrected >= be ? 'gain' : 'loss'}
+    />
+  )
+}
+
+function SevenDaysTile({ s, loading }: { s: BilanSeries | null; loading: boolean }) {
+  if (loading && !s) return <Tile size="hero" label="Parties sur 7 jours" value="…" tone="muted" />
+  if (!s) return <Tile size="hero" label="Parties sur 7 jours" value="—" tone="muted" />
+  const limit = Date.now() - 7 * 86400000
+  const recent = s.games.filter((g) => new Date(g.date).getTime() >= limit)
+  // euros de la fenêtre = cumul à la dernière partie − cumul juste avant la première partie récente
+  const first = recent[0]
+  const before = first ? (s.games[first.i - 2]?.eur_cum ?? 0) : 0
+  const eurSum = recent.length ? recent[recent.length - 1]!.eur_cum - before : 0
+  const wins = recent.filter((g) => g.won).length
+  const cev = recent.length ? recent.reduce((a, g) => a + g.cev, 0) / recent.length : null
+  return (
+    <Tile
+      size="hero"
+      label="Parties sur 7 jours"
+      value={<Link to="/parties">{fmtNum(recent.length)}</Link>}
+      sub={recent.length ? `${fmtNum(wins)} victoires · ${fmtEur(eurSum, { signed: true })} · CEV moyen ${fmtSigned(cev)} (n = ${fmtNum(recent.length)}, ne prouve rien)` : 'aucune partie importée cette semaine'}
+      tone={recent.length ? undefined : 'muted'}
+    />
+  )
+}
+
+function SparkBlock({ s, stake }: { s: BilanSeries | null; stake: number | null }) {
+  if (!s) return <Loading text="Séries…" />
+  const g = stake !== null ? s.games.filter((x) => Math.abs(x.stake - stake) < 0.001) : s.games
+  if (g.length < 10) return <p className="muted small">Il faut au moins 10 parties pour tracer la courbe.</p>
+  // recalcul du cumul sur la cave seule (la série de l'API cumule toutes les caves)
+  let acc = 0
+  const cum = g.map((x, i) => {
+    acc += x.cev
+    return acc / (i + 1)
+  })
+  const last = cum[cum.length - 1] ?? 0
+  return (
+    <div className="row" style={{ alignItems: 'stretch', gap: '1rem' }}>
+      <div style={{ flex: '0 0 auto', minWidth: 120 }}>
+        <Kpi label="dernière valeur" value={<span className={last >= 38 ? 'gain' : 'loss'}>{fmtSigned(last)}</span>} sub={`n = ${fmtNum(g.length)} · repère +38`} />
+      </div>
+      <div style={{ flex: '1 1 240px', minWidth: 0 }}>
+        <Sparkline values={cum.slice(9)} baseline={38} height={56} ariaLabel="CEV cumulé moyen, courbe compacte" />
+      </div>
     </div>
   )
 }
@@ -114,11 +191,11 @@ function ImportForm({ onDone }: { onDone: () => void }) {
   const reportRows = Object.entries(report).filter(([, v]) => typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean')
 
   return (
-    <Section title="Importer un dossier ou un zip" aside="chemin sur ce Mac ; l'import est incrémental (doublons ignorés)">
-      <form className="filters" onSubmit={submit}>
-        <label className="field" style={{ flex: 1, minWidth: 260 }}>
-          Chemin du dossier d'export Winamax ou du zip
-          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="~/Documents/Winamax Poker/accounts/Hero/history" spellCheck={false} />
+    <Fold summary="Importer de nouvelles mains (dossier d'export Winamax ou zip ; import incrémental, doublons ignorés)">
+      <form className="filters bare" onSubmit={submit}>
+        <label className="field" style={{ flex: 1, minWidth: 220 }}>
+          Chemin sur ce Mac
+          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="~/Documents/Winamax Poker/accounts/Hero/history" spellCheck={false} style={{ width: '100%' }} />
         </label>
         <button type="submit" className="btn btn-primary" disabled={busy || !source.trim()}>
           {busy ? 'Import en cours…' : 'Importer'}
@@ -130,10 +207,10 @@ function ImportForm({ onDone }: { onDone: () => void }) {
         </div>
       )}
       {result && (
-        <div className="panel">
-          <h3>Import terminé</h3>
+        <div className="mt-1">
+          <h4>Import terminé</h4>
           {reportRows.length > 0 && (
-            <dl className="kv">
+            <dl className="kv small">
               {reportRows.map(([k, v]) => (
                 <div key={k} style={{ display: 'contents' }}>
                   <dt>{k}</dt>
@@ -142,11 +219,12 @@ function ImportForm({ onDone }: { onDone: () => void }) {
               ))}
             </dl>
           )}
-          <h3 style={{ marginTop: '0.7rem' }}>Journal</h3>
-          <pre className="log">{result.log.length ? result.log.join('\n') : '(journal vide)'}</pre>
+          <Fold plain summary="Journal de l'import">
+            <pre className="log">{result.log.length ? result.log.join('\n') : '(journal vide)'}</pre>
+          </Fold>
         </div>
       )}
-    </Section>
+    </Fold>
   )
 }
 
@@ -155,70 +233,68 @@ function ThemeTile() {
   const t = useApi<Partial<Theme> | null>(async () => {
     const cur = await api.theme()
     if (cur && cur.family) return cur
-    const l = await api.leaks({})
+    const l = await api.leaks({ limit: 1 })
     return l.theme
   }, [])
-  if (t.loading) return <Tile label="Thème de la semaine" value="…" tone="muted" />
-  if (t.error) return <Tile label="Thème de la semaine" value="indisponible" sub={t.error.message} tone="muted" />
+  if (t.loading) return <Tile size="hero" label="Thème de la semaine" value="…" tone="muted" />
+  if (t.error) return <Tile size="hero" label="Thème de la semaine" value="indisponible" sub={t.error.message} tone="muted" />
   const th = t.data
-  if (!th || !th.label) return <Tile label="Thème de la semaine" value="aucun" sub="pas assez de décisions évaluées sur 60 jours" tone="muted" />
+  if (!th || !th.label) return <Tile size="hero" label="Thème de la semaine" value="aucun" sub="pas assez de décisions évaluées sur 60 jours" tone="muted" />
   return (
     <Tile
+      size="hero"
       label="Thème de la semaine"
-      value={<Link to="/fuites">{th.label}</Link>}
-      sub={`${th.chips_per_100 !== undefined ? `${fmtSigned(th.chips_per_100)} jetons / 100 parties` : ''}${th.n !== undefined ? ` · n = ${fmtNum(th.n)}` : ''}${th.reason ? ` · ${th.reason.split(':')[0]}` : ''}`}
-      wide
+      value={
+        <Link to="/fuites" style={{ fontSize: '1.15rem', lineHeight: 1.25, display: 'block' }}>
+          {th.label}
+        </Link>
+      }
+      sub={`${th.chips_per_100 !== undefined ? `${fmtSigned(th.chips_per_100)} jetons / 100 parties` : ''}${th.n !== undefined ? ` · n = ${fmtNum(th.n)}` : ''}`}
     />
   )
 }
 
-/** Dernière dérive de population sur la cave la plus jouée (comptage par cave via `/api/tournaments?limit=1`). */
-function DriftTile({ stakes }: { stakes: number[] }) {
-  const d = useApi(async () => {
-    if (stakes.length === 0) return null
-    const counts = await Promise.all(stakes.map(async (s) => ({ s, n: (await api.tournaments({ stake: s, limit: 1 })).total })))
-    const top = counts.reduce((a, b) => (b.n > a.n ? b : a))
-    const r = await api.drift(top.s)
-    return { stake: top.s, games: top.n, alert: r.alerts[0] ?? null, count: r.alerts.length }
-  }, [stakes.join(',')])
-  if (d.loading) return <Tile label="Dérive de population" value="…" tone="muted" />
+/** Dernière dérive de population sur la cave principale. */
+function DriftTile({ stake }: { stake: number | null }) {
+  const d = useApi(() => (stake !== null ? api.drift(stake) : Promise.resolve(null)), [stake])
+  if (stake === null || d.loading) return <Tile label="Dérive de population" value="…" tone="muted" />
   if (d.error) return <Tile label="Dérive de population" value="indisponible" sub={d.error.message} tone="muted" />
-  if (!d.data) return <Tile label="Dérive de population" value="—" sub="aucune partie importée" tone="muted" />
+  const alert = d.data?.alerts[0] ?? null
+  const count = d.data?.alerts.length ?? 0
   return (
     <Tile
-      label={`Dérive de population (cave ${fmtStake(d.data.stake)}, ${fmtNum(d.data.games)} parties)`}
-      value={d.data.alert ? d.data.alert.text : 'aucune dérive'}
-      sub={d.data.alert ? `${fmtNum(d.data.count)} alerte${d.data.count > 1 ? 's' : ''} ; la population de la limite est comparée à sa fenêtre récente` : 'les fréquences récentes de la population restent dans leurs intervalles'}
-      tone={d.data.alert ? 'accent' : 'muted'}
+      label={`Dérive de population · cave ${fmtStake(stake)}`}
+      value={alert ? alert.text : 'aucune dérive'}
+      sub={alert ? `${fmtNum(count)} alerte${count > 1 ? 's' : ''} : la population récente sort de ses intervalles` : 'les fréquences récentes restent dans leurs intervalles'}
+      tone={alert ? 'accent' : 'muted'}
+      size="sm"
     />
   )
 }
 
-/** Dernière séance détectée (`/api/coach/sessions`) : note A/B/C (règles personnelles R8), parties, résultat. */
+/** Dernière séance détectée (`/api/coach/sessions`) : note A/B/C (règles personnelles R8). */
 function LastSessionTile() {
   const d = useApi(() => api.coachSessions(1), [])
-  if (d.loading) return <Tile label="Dernière séance" value="…" tone="muted" />
-  if (d.error) return <Tile label="Dernière séance" value="indisponible" sub={d.error.message} tone="muted" />
+  if (d.loading) return <Tile size="hero" label="Dernière séance" value="…" tone="muted" />
+  if (d.error) return <Tile size="hero" label="Dernière séance" value="indisponible" sub={d.error.message} tone="muted" />
   const s = d.data?.sessions[0]
-  if (!s) return <Tile label="Dernière séance" value="aucune" sub="aucune partie importée" tone="muted" />
+  if (!s) return <Tile size="hero" label="Dernière séance" value="aucune" sub="aucune partie importée" tone="muted" />
   const inf = s.rules?.infractions ?? []
   return (
     <Tile
-      label={`Dernière séance : ${fmtDateTime(s.start_at)}`}
+      size="hero"
+      label={`Dernière séance · ${fmtDateTime(s.start_at)}`}
       value={
         <Link to="/seance">
-          <GradeBadge g={s.grade} />
+          <GradeBadge g={s.grade} big />
         </Link>
       }
-      sub={`${fmtNum(s.games)} partie(s)${s.tables_max ? `, ${fmtNum(s.tables_max)} table(s)` : ''}${s.rules ? `, ${fmtNum(s.rules.duration_min)} min` : ''} · ${s.result_eur !== null ? fmtEur(s.result_eur, { signed: true }) : '—'} · ${inf.length ? inf.map((i) => i.text).join(' ; ') : 'aucune infraction'}${
-        s.mental ? ' · cool-down rempli' : ''
-      } · ${d.data?.rules ?? ''}`}
-      tone={s.grade === 'A' ? 'gain' : s.grade === 'C' ? 'loss' : 'muted'}
+      sub={`${fmtNum(s.games)} partie${s.games > 1 ? 's' : ''}${s.tables_max ? ` · ${fmtNum(s.tables_max)} table${s.tables_max > 1 ? 's' : ''}` : ''}${s.rules ? ` · ${fmtNum(s.rules.duration_min)} min` : ''} · ${s.result_eur !== null ? fmtEur(s.result_eur, { signed: true }) : '—'} · ${inf.length ? `${fmtNum(inf.length)} infraction${inf.length > 1 ? 's' : ''}` : 'aucune infraction'}`}
     />
   )
 }
 
-/** Entraînement du jour (`/api/trainer/stats`) : questions faites, EV perdue moyenne, conseil 50–100 par jour. */
+/** Entraînement du jour (`/api/trainer/stats`). */
 function TrainingTile() {
   const d = useApi(() => api.trainerStats(), [])
   if (d.loading) return <Tile label="Entraînement aujourd'hui" value="…" tone="muted" />
@@ -228,9 +304,15 @@ function TrainingTile() {
   return (
     <Tile
       label="Entraînement aujourd'hui"
-      value={<Link to="/entraineur">{fmtNum(t.today_items)} question{t.today_items > 1 ? 's' : ''}</Link>}
-      sub={`${t.advice_fr}${t.ev_lost_mean !== null ? ` · EV perdue moyenne ${fmtNum(t.ev_lost_mean, 2)}${NBSP}BB sur ${fmtNum(t.period_days)} jours` : ''}`}
+      value={
+        <Link to="/entraineur">
+          {fmtNum(t.today_items)}
+          <span className="unit">/ {t.target_min}–{t.target_max} questions</span>
+        </Link>
+      }
+      sub={t.ev_lost_mean !== null ? `EV perdue moyenne ${fmtNum(t.ev_lost_mean, 2)}${NBSP}BB sur ${fmtNum(t.period_days)} jours` : t.advice_fr}
       tone={t.today_items >= t.target_min ? 'gain' : 'muted'}
+      size="sm"
     />
   )
 }

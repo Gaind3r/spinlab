@@ -174,6 +174,33 @@ export function fmtClock(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`
 }
 
+/** `2026-W43` → `S43` (axe des graphiques par semaine). */
+export function fmtWeek(key: string): string {
+  const m = key.match(/W(\d{2})$/)
+  return m ? `S${Number(m[1])}` : key
+}
+
+/** `2026-10-22` → `22/10` (axe des graphiques par jour). */
+export function fmtDayKey(key: string): string {
+  const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  return m ? `${m[3]}/${m[2]}` : key
+}
+
+/** Date d'il y a `n` jours à Paris, au format accepté par l'API (`JJ/MM/AAAA`). */
+export function parisDaysAgo(n: number, now: Date = new Date()): string {
+  const d = new Date(now.getTime() - n * 86400000)
+  const p = parts(d)
+  return `${p.day}/${p.month}/${p.year}`
+}
+
+/** Nombre compact pour les axes : `1 234` → `1,2 k`, `38 434` → `38 k`, `−850` → `−850`. */
+export function fmtCompact(x: number): string {
+  const a = Math.abs(x)
+  if (a >= 10000) return `${fmtNum(x / 1000, 0)}${NBSP}k`
+  if (a >= 1000) return `${fmtNum(x / 1000, 1)}${NBSP}k`
+  return fmtNum(x, a < 10 && !Number.isInteger(x) ? 1 : 0)
+}
+
 // ----------------------------------------------------------------------------- statistiques d'affichage
 
 /** Intervalle de Wilson à 95 % d'une proportion, en points de pourcentage arrondis. */

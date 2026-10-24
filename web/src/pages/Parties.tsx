@@ -1,10 +1,9 @@
-import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, type CevMethod, type TournamentRow } from '../api'
 import { useApi } from '../useApi'
 import { fmtDateTime, fmtEur, fmtMult, fmtNum, fmtPlace, fmtSigned, fmtStake } from '../format'
 import { ErrorBox, Loading, Notice, Signed } from '../components/ui'
-import { DateField, StakeField, usePeriodFilters } from './Filters'
+import { FilterBar, PeriodFields, StakeField, usePeriodFilters } from './Filters'
 
 const PAGE = 100
 
@@ -30,11 +29,6 @@ export function PartiesPage() {
   const nav = useNavigate()
   const method = (f.sp.get('method') as CevMethod | null) ?? 'hero_called'
   const offset = Math.max(0, Number(f.sp.get('offset') ?? 0) || 0)
-  const [since, setSince] = useState(f.since)
-  const [until, setUntil] = useState(f.until)
-  useEffect(() => setSince(f.since), [f.since])
-  useEffect(() => setUntil(f.until), [f.until])
-
   const status = useApi(() => api.status(), [])
   const datesOk = f.sinceOk && f.untilOk
   const list = useApi(
@@ -42,10 +36,6 @@ export function PartiesPage() {
     [f.since, f.until, f.stake, offset, datesOk],
   )
 
-  function apply(e: FormEvent) {
-    e.preventDefault()
-    f.set({ since: since.trim(), until: until.trim() })
-  }
   function goOffset(o: number) {
     const next = new URLSearchParams(f.sp)
     if (o > 0) next.set('offset', String(o))
@@ -58,11 +48,14 @@ export function PartiesPage() {
 
   return (
     <div className="page">
-      <h1>Parties</h1>
-      <p className="lead">Chaque ligne est une partie ; clique pour voir ses mains, puis chaque main dans le replayer. Heures de Paris.</p>
-      <form className="filters" onSubmit={apply}>
-        <DateField label="Depuis" value={since} ok={!since || f.sinceOk || since !== f.since} onChange={setSince} />
-        <DateField label="Jusqu'au" value={until} ok={!until || f.untilOk || until !== f.until} onChange={setUntil} />
+      <div className="page-head">
+        <div>
+          <h1>Parties</h1>
+          <p className="lead">Une ligne par partie ; clique pour voir ses mains, puis chaque main dans le replayer. Heures de Paris.</p>
+        </div>
+      </div>
+      <FilterBar>
+        <PeriodFields f={f} />
         <StakeField value={f.stake} stakes={status.data?.stakes ?? []} onChange={(v) => f.set({ stake: v })} />
         <label className="field">
           Méthode CEV
@@ -71,24 +64,16 @@ export function PartiesPage() {
             <option value="last_action">last_action</option>
           </select>
         </label>
-        <button type="submit" className="btn btn-primary">
-          Appliquer
-        </button>
-        {(f.since || f.until || f.stake) && (
-          <button type="button" className="btn" onClick={() => f.set({ since: '', until: '', stake: '' })}>
-            Tout effacer
-          </button>
-        )}
-      </form>
+      </FilterBar>
       {!datesOk && <ErrorBox error="Date invalide : écris JJ/MM, JJ/MM/AAAA ou JJ/MM HHhMM (heure de Paris)." />}
-      {list.loading && datesOk && <Loading />}
+      {list.loading && datesOk && !list.data && <Loading />}
       {list.error && datesOk && <ErrorBox error={list.error} retry={list.reload} />}
       {list.data && items.length === 0 && <Notice>Aucune partie pour ces filtres.</Notice>}
       {list.data && items.length > 0 && (
-        <>
+        <div style={{ opacity: list.loading ? 0.7 : 1, transition: 'opacity 0.2s' }}>
           <Pager total={total} offset={offset} count={items.length} onGo={goOffset} />
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-wide">
               <thead>
                 <tr>
                   <th>Date</th>
@@ -107,13 +92,15 @@ export function PartiesPage() {
                   const cev = method === 'last_action' ? t.cev_last_action : t.cev_hero_called
                   return (
                     <tr key={t.id} className={`clickable${t.excluded ? ' row-excluded' : ''}`} onClick={() => nav(`/parties/${t.id}`)}>
-                      <td>
+                      <td className="nowrap">
                         <Link to={`/parties/${t.id}`} onClick={(e) => e.stopPropagation()}>
                           {fmtDateTime(t.started_at)}
                         </Link>
                       </td>
                       <td>{fmtStake(t.stake)}</td>
-                      <td>{fmtPlace(t.hero_place)}</td>
+                      <td>
+                        {t.hero_place === 1 ? <span className="badge badge-gain">1re</span> : fmtPlace(t.hero_place)}
+                      </td>
                       <td>{fmtMult(t.multiplier)}</td>
                       <td className="num">
                         <Signed value={t.hero_result_eur}>{fmtEur(t.hero_result_eur, { signed: true })}</Signed>
@@ -135,10 +122,8 @@ export function PartiesPage() {
             </table>
           </div>
           <Pager total={total} offset={offset} count={items.length} onGo={goOffset} />
-          <p className="small muted">
-            Jetons et CEV : écart par rapport au tapis de départ (500 jetons) ; le CEV retire la chance des tapis (méthode {method}).
-          </p>
-        </>
+          <p className="tiny muted">Jetons et CEV : écart par rapport au tapis de départ (500 jetons) ; le CEV retire la chance des tapis (méthode {method}).</p>
+        </div>
       )}
     </div>
   )

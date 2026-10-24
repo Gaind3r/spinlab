@@ -6,8 +6,8 @@ export function Introuvable() {
   return (
     <div className="page">
       <h1>Page introuvable</h1>
-      <p>
-        Retour au <Link to="/">tableau de bord</Link>.
+      <p className="lead">
+        Cette adresse ne correspond à aucun écran. Retour au <Link to="/">tableau de bord</Link>.
       </p>
     </div>
   )

@@ -435,11 +435,59 @@ export interface Theme {
 
 export interface Leaks {
   games: number
+  /** Les `limit` familles les plus coûteuses (8 par défaut). */
   leaks: Leak[]
   strengths: Strength[]
   missed: Leak[]
   theme: Theme | null
   note: string
+  /** Le reste, agrégé : nombre de familles, occasions, jetons/100 cumulés, premiers libellés. */
+  others?: { families: number; n: number; chips_per_100: number; labels: string[] }
+  total_families?: number
+}
+
+// ----------------------------------------------------------------------------- séries du bilan (graphiques)
+
+export interface SeriesGame {
+  i: number
+  date: string
+  stake: number
+  cev: number
+  cev_cum_mean: number
+  /** CEV glissant sur `window` parties ; null tant qu'il y a moins de 30 parties. */
+  cev_rolling: number | null
+  eur_cum: number
+  chips_cum: number
+  place: number | null
+  multiplier: number | null
+  won: boolean
+}
+
+export interface SeriesBucket {
+  /** `AAAA-MM-JJ` (jours) ou `AAAA-Www` (semaines), heure de Paris. */
+  key: string
+  games: number
+  eur: number
+  cev: number
+  wins: number
+}
+
+export interface BilanSeries {
+  n: number
+  games: SeriesGame[]
+  days: SeriesBucket[]
+  weeks: SeriesBucket[]
+  multipliers: Record<string, number>
+  window: number
+  method: string
+}
+
+export interface SeriesParams {
+  since?: string
+  until?: string
+  stake?: number | string
+  window?: number
+  method?: CevMethod
 }
 
 export interface AuditRow {
@@ -1248,12 +1296,13 @@ export interface ExportParams {
 export const api = {
   status: () => call<Status>('/api/status'),
   bilan: (p: BilanParams = {}) => call<Bilan>(`/api/bilan${qs(p)}`),
+  bilanSeries: (p: SeriesParams = {}) => call<BilanSeries>(`/api/bilan/series${qs(p)}`),
   tournaments: (p: TournamentParams = {}) => call<TournamentList>(`/api/tournaments${qs(p)}`),
   tournament: (id: number | string) => call<TournamentDetail>(`/api/tournaments/${encodeURIComponent(String(id))}`),
   hand: (id: string) => call<HandDetail>(`/api/hands/${encodeURIComponent(id)}`),
   about: () => call<About>('/api/about'),
   decisions: (handId: string) => call<Decisions>(`/api/hands/${encodeURIComponent(handId)}/decisions`),
-  leaks: (p: { since?: string; until?: string; stake?: number | string } = {}) => call<Leaks>(`/api/leaks${qs(p)}`),
+  leaks: (p: { since?: string; until?: string; stake?: number | string; limit?: number } = {}) => call<Leaks>(`/api/leaks${qs(p)}`),
   audit: (p: { stake?: number | string; since?: string } = {}) => call<{ audits: AuditRow[] }>(`/api/audit${qs(p)}`),
   drift: (stake: number) => call<{ alerts: DriftAlert[] }>(`/api/population/drift${qs({ stake })}`),
   theme: () => call<Partial<Theme>>('/api/theme'),

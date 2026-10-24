@@ -4,7 +4,7 @@ import type { EvRow, Spot, VillainLabel } from '../api'
 import { fmtNum, fmtPct, fmtSigned, NBSP } from '../format'
 import { cleanSublabels, evidenceFr, FACING_FR, handIdx, optionFr, realEvidence, STREET_FR, sublabelFr, verdictFr, VILLAIN_TYPE_FR } from '../decisionText'
 import { KEY_LABEL, optionForKey, type AnswerKey, type AnswerResult } from '../preDecision'
-import { Badge, Term } from './ui'
+import { Badge, Fold, Kpi, Term } from './ui'
 
 export interface TrainState {
   kind: 'manual' | 'borderline'
@@ -30,6 +30,7 @@ interface Props {
 
 /**
  * Encart « explication à chaque décision ». Tout le texte vient de l'API (gabarits sans IA) ou de tables fixes.
+ * Verdict en badge, trois chiffres clés (EV prise, EV meilleure, écart), table d'EV compacte, explication repliée.
  */
 export function DecisionPanel({ spot, label, index, mode, answer, onAnswer, onSkip, preMode, onTogglePre, onTrain, trainState, note }: Props) {
   const v = spot?.verdict ?? null
@@ -37,18 +38,12 @@ export function DecisionPanel({ spot, label, index, mode, answer, onAnswer, onSk
   return (
     <div className="decision">
       <div className="decision-head">
-        <h3>
-          {spot ? `Décision${index ? ` ${index.k}/${index.n}` : ''} — ${STREET_FR[spot.street] ?? spot.street}` : 'Explication de la décision'}
-        </h3>
+        <h3>{spot ? `Décision${index ? ` ${index.k}/${index.n}` : ''} · ${STREET_FR[spot.street] ?? spot.street}` : 'Explication de la décision'}</h3>
         {spot && mode !== 'ask' && <span className={vf.cls}>{vf.label}</span>}
         {spot && mode === 'ask' && <span className="badge badge-accent">à toi de jouer</span>}
       </div>
 
-      {!spot && (
-        <p className="muted small">
-          {note ?? "Aucune décision du héros à cette étape : avance jusqu'à une action de Hero pour voir son verdict."}
-        </p>
-      )}
+      {!spot && <p className="muted small">{note ?? "Aucune décision du héros à cette étape : avance jusqu'à une action de Hero pour voir son verdict."}</p>}
 
       {spot && <Situation spot={spot} />}
 
@@ -58,7 +53,11 @@ export function DecisionPanel({ spot, label, index, mode, answer, onAnswer, onSk
         <div className={`answer ${answer.lost_bb < 0.05 ? 'answer-good' : answer.lost_bb < 0.5 ? 'answer-ok' : 'answer-bad'}`}>
           <strong>Ta réponse : {optionFr(answer.option)}</strong> (EV {fmtSigned(answer.ev_bb, 2)}
           {NBSP}BB) · meilleure option : {optionFr(answer.best_option)} (EV {fmtSigned(answer.ev_best_bb, 2)}
-          {NBSP}BB) · <strong>EV perdue : {fmtNum(answer.lost_bb, 2)}{NBSP}BB</strong>
+          {NBSP}BB) ·{' '}
+          <strong>
+            EV perdue : {fmtNum(answer.lost_bb, 2)}
+            {NBSP}BB
+          </strong>
         </div>
       )}
 
@@ -67,10 +66,9 @@ export function DecisionPanel({ spot, label, index, mode, answer, onAnswer, onSk
           {v ? <VerdictBlock spot={spot} /> : <p className="muted small">Décision non évaluée (pas de verdict pour ce spot).</p>}
           {spot.ev_table.length > 0 && <EvTables spot={spot} />}
           {v?.explanation_text && (
-            <details className="explain" open>
-              <summary>Explication (gabarit rempli de chiffres calculés)</summary>
+            <Fold summary="Explication complète (gabarit rempli de chiffres calculés)">
               <p className="explanation">{v.explanation_text}</p>
-            </details>
+            </Fold>
           )}
         </>
       )}
@@ -100,7 +98,7 @@ export function DecisionPanel({ spot, label, index, mode, answer, onAnswer, onSk
 function Situation({ spot }: { spot: Spot }) {
   const facing = FACING_FR[spot.facing] ?? spot.facing
   return (
-    <p className="small decision-situation">
+    <p className="decision-situation">
       {spot.hero_position} {spot.heads_up ? 'en tête-à-tête' : 'à 3'}, {facing}
       {spot.facing_size_band ? ` (${spot.facing_size_band === 'all-in' ? 'à tapis' : `${spot.facing_size_band} % du pot`})` : ''} · pot {fmtNum(spot.pot_bb, 1)}
       {NBSP}BB
@@ -123,24 +121,24 @@ function VerdictBlock({ spot }: { spot: Spot }) {
   const evBest = v.slots.ev_best_bb
   const rules = (v.rule_ids ?? '').split(',').map((r) => r.trim()).filter(Boolean)
   const isBest = taken === v.best_option || Math.abs(v.delta_ev_bb) < 0.005
+  const ev = (x: number | null | undefined) => (x === undefined || x === null ? '—' : `${fmtSigned(x, 2)}${NBSP}BB`)
   return (
     <div className="verdict">
-      <div className="verdict-line">
-        <span>
-          Tu as joué <strong>{optionFr(taken)}</strong>
-          {evTaken !== undefined && evTaken !== null ? ` (EV ${fmtSigned(evTaken, 2)}${NBSP}BB)` : ''}
-        </span>
-        {!isBest && (
-          <span>
-            · meilleure option <strong>{optionFr(v.best_option)}</strong>
-            {evBest !== undefined && evBest !== null ? ` (EV ${fmtSigned(evBest, 2)}${NBSP}BB)` : ''} · écart{' '}
-            <strong className={v.delta_ev_bb > 0 ? 'loss' : ''}>−{fmtNum(v.delta_ev_bb, 2)}{NBSP}BB</strong>
-          </span>
-        )}
-        {isBest && <span>· c'était la meilleure option</span>}
-        {v.cost_vs_actual_chips !== null && v.cost_vs_actual_chips !== undefined && (
-          <span className="muted"> · contre la vraie main adverse : {fmtSigned(v.cost_vs_actual_chips, 1)}{NBSP}BB</span>
-        )}
+      <div className="decision-keys">
+        <div className="decision-key">
+          <Kpi label="Tu as joué" value={optionFr(taken)} sub={`EV ${ev(evTaken)}`} />
+        </div>
+        <div className="decision-key">
+          <Kpi label={isBest ? "C'était la meilleure option" : 'Meilleure option'} value={optionFr(v.best_option)} sub={`EV ${ev(evBest)}`} tone={isBest ? 'gain' : undefined} />
+        </div>
+        <div className="decision-key">
+          <Kpi
+            label="Écart"
+            value={isBest ? '0' : `−${fmtNum(v.delta_ev_bb, 2)}`}
+            sub={v.cost_vs_actual_chips !== null && v.cost_vs_actual_chips !== undefined ? `BB · vraie main adverse : ${fmtSigned(v.cost_vs_actual_chips, 1)} BB` : 'BB'}
+            tone={isBest ? 'gain' : v.delta_ev_bb > 0.5 ? 'loss' : 'muted'}
+          />
+        </div>
       </div>
       <div className="verdict-meta small">
         <span>
@@ -171,11 +169,13 @@ function VerdictBlock({ spot }: { spot: Spot }) {
         </div>
       )}
       {v.slots.notes && v.slots.notes.length > 0 && (
-        <ul className="plain-list small muted">
-          {v.slots.notes.map((n) => (
-            <li key={n}>{n}</li>
-          ))}
-        </ul>
+        <Fold plain summary={<span className="tiny">{fmtNum(v.slots.notes.length)} note(s)</span>}>
+          <ul className="plain-list small muted">
+            {v.slots.notes.map((n) => (
+              <li key={n}>{n}</li>
+            ))}
+          </ul>
+        </Fold>
       )}
     </div>
   )
@@ -196,14 +196,9 @@ function EvTables({ spot }: { spot: Spot }) {
           Sous l'équilibre
         </button>
       </div>
-      {rows.length === 0 ? (
-        <p className="muted small">Pas d'évaluation sous cette hypothèse.</p>
-      ) : (
-        <EvTable rows={rows} taken={taken} />
-      )}
-      <p className="muted small">
-        EV en BB, <Term k="équité" /> si payé, folds obtenus (<Term k="fold equity" />) observés contre nécessaires, n = <Term k="occasion">occasions</Term> de population, prior = poids de
-        la connaissance a priori dans la fréquence retenue.
+      {rows.length === 0 ? <p className="muted small">Pas d'évaluation sous cette hypothèse.</p> : <EvTable rows={rows} taken={taken} />}
+      <p className="tiny muted">
+        EV en BB ; <Term k="équité" /> si payé ; folds obtenus (<Term k="fold equity" />) observés / nécessaires ; n = <Term k="occasion">occasions</Term> de population ; prior = poids de la connaissance a priori.
       </p>
     </div>
   )
@@ -219,14 +214,16 @@ function EvTable({ rows, taken }: { rows: EvRow[]; taken: string }) {
             <th>Option</th>
             <th className="num">EV (BB)</th>
             <th className="num">Équité</th>
-            <th className="num" title="folds obtenus (observés) / folds nécessaires">Folds obt. / néc.</th>
+            <th className="num" title="folds obtenus (observés) / folds nécessaires">
+              Folds obt. / néc.
+            </th>
             <th className="num">n</th>
             <th className="num">Prior</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => {
-            const isTaken = r.option === taken || (taken === 'bet' && r.option.startsWith('bet_') && false)
+            const isTaken = r.option === taken
             const src = typeof r.detail.source === 'string' ? r.detail.source : ''
             const size = typeof r.detail.size_bb === 'number' ? ` ${fmtNum(r.detail.size_bb, 1)} BB` : ''
             return (
@@ -283,19 +280,21 @@ function VillainBlock({ name, stackBb, label, shown }: { name: string; stackBb: 
             <span className="muted"> · confiance du classement {fmtPct(label.confidence)}</span>
           </p>
           {ev.length > 0 && (
-            <ul className="plain-list small">
-              {ev.map((e, i) => (
-                <li key={i}>
-                  {evidenceFr(e)}{' '}
-                  {e.hand_id && (
-                    <Link to={`/main/${e.hand_id}`} className="muted">
-                      (main {handIdx(e.hand_id)}
-                      {e.street ? `, ${STREET_FR[e.street] ?? e.street}` : ''})
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <Fold plain summary={<span className="tiny">{fmtNum(ev.length)} preuve(s) de typage</span>}>
+              <ul className="plain-list small">
+                {ev.map((e, i) => (
+                  <li key={i}>
+                    {evidenceFr(e)}{' '}
+                    {e.hand_id && (
+                      <Link to={`/main/${e.hand_id}`} className="muted">
+                        (main {handIdx(e.hand_id)}
+                        {e.street ? `, ${STREET_FR[e.street] ?? e.street}` : ''})
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Fold>
           )}
         </>
       )}
@@ -308,7 +307,7 @@ function AskBlock({ spot, onAnswer, onSkip }: { spot: Spot; onAnswer?: (k: Answe
   return (
     <div className="ask">
       <p>
-        <strong>Que fais-tu ?</strong> Réponds au clavier ou avec les boutons ; le verdict et l'EV perdue s'affichent ensuite.
+        <strong>Que fais-tu ?</strong> Au clavier ou avec les boutons ; le verdict et l'EV perdue s'affichent ensuite.
       </p>
       <div className="ask-keys">
         {keys.map((k) => {
