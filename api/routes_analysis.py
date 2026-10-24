@@ -76,12 +76,93 @@ def hand_decisions(hand_id: str):
 
 
 @router.get("/leaks")
-def leaks(since: Optional[str] = None, until: Optional[str] = None, stake: Optional[float] = None):
+def leaks(since: Optional[str] = None, until: Optional[str] = None, stake: Optional[float] = None,
+          limit: int = Query(8, ge=1, le=200)):
+    """Fuites classées : les `limit` plus coûteuses en détail, le reste agrégé dans `others` (nombre, jetons/100)."""
     from core.coach.leaks import leak_table, choose_theme
     with db() as conn:
         table = leak_table(conn, stake=stake, since_iso=_iso(_dt(since)), until_iso=_iso(_dt(until, end=True)))
         table["theme"] = choose_theme(conn, stake=stake)
+        all_leaks = table["leaks"]
+        table["leaks"] = all_leaks[:limit]
+        rest = all_leaks[limit:]
+        table["others"] = {"families": len(rest), "n": sum(d["n"] for d in rest), "chips_per_100": round(sum(d["chips_per_100"] for d in rest), 1),
+                           "labels": [d["label"] for d in rest[:12]]}
+        table["total_families"] = len(all_leaks)
+        table["strengths"] = table["strengths"][:limit]
+        table["missed"] = table["missed"][:limit]
         return table
+
+
+@router.get("/hands/{hand_id}/state")
+def hand_state(hand_id: str, ord: Optional[int] = None):
+    """État de table juste avant l'action `ord` (toutes les actions si absent) + options évaluées si c'est une décision du héros."""
+    from core.trainer.table_state import table_state_from_hand, options_with_amounts
+    from db.repository import load_hand
+    with db() as conn:
+        h = load_hand(conn, hand_id)
+        if not h:
+            raise HTTPException(404, "main inconnue")
+        state = table_state_from_hand(h, upto_ord=ord)
+        spot = conn.execute("SELECT id FROM spots WHERE hand_id = ? AND action_ord = ?", (hand_id, ord if ord is not None else -1)).fetchone()
+        if spot:
+            evs = conn.execute("SELECT option, ev_bb FROM evaluations WHERE spot_id = ? AND hypothesis = 'population' ORDER BY ev_bb DESC", (spot["id"],)).fetchall()
+            state["spot_id"] = spot["id"]
+            state["options"] = options_with_amounts([e["option"] for e in evs], state, [{"option": e["option"], "ev_bb": e["ev_bb"]} for e in evs])
+        return state
+
+
+@router.get("/bilan/series")
+def bilan_series(since: Optional[str] = None, until: Optional[str] = None, stake: Optional[float] = None, window: int = Query(100, ge=10, le=1000),
+                 method: str = "hero_called"):
+    """Séries pour les graphiques du bilan : par partie (CEV cumulé moyen, CEV glissant, euros cumulés), par jour, par semaine."""
+    from core.luck.report import period_results
+    from collections import OrderedDict
+    from zoneinfo import ZoneInfo
+    paris = ZoneInfo("Europe/Paris")
+    with db() as conn:
+        rs = period_results(conn, since=_dt(since), until=_dt(until, end=True), stake=stake)
+    rs = [r for r in rs if r.tournament.counted]
+    rs.sort(key=lambda r: r.started_at)
+    games = []
+    cum_cev = cum_eur = cum_chips = 0.0
+    buf = []
+    for i, r in enumerate(rs, 1):
+        c = r.cev(method)
+        cum_cev += c
+        cum_eur += r.result_eur
+        cum_chips += r.chips_real
+        buf.append(c)
+        if len(buf) > window:
+            buf.pop(0)
+        games.append({"i": i, "date": r.started_at.isoformat(), "stake": r.stake, "cev": round(c, 1), "cev_cum_mean": round(cum_cev / i, 1),
+                      "cev_rolling": round(sum(buf) / len(buf), 1) if len(buf) >= min(window, 30) else None,
+                      "eur_cum": round(cum_eur, 2), "chips_cum": int(cum_chips), "place": r.tournament.hero_place,
+                      "multiplier": r.tournament.multiplier, "won": r.won})
+    days: "OrderedDict[str, dict]" = OrderedDict()
+    weeks: "OrderedDict[str, dict]" = OrderedDict()
+    for r in rs:
+        d = r.started_at.astimezone(paris)
+        for key, bucket in ((d.strftime("%Y-%m-%d"), days), (d.strftime("%G-W%V"), weeks)):
+            b = bucket.setdefault(key, {"key": key, "games": 0, "eur": 0.0, "cev_sum": 0.0, "wins": 0})
+            b["games"] += 1
+            b["eur"] += r.result_eur
+            b["cev_sum"] += r.cev(method)
+            b["wins"] += 1 if r.won else 0
+    for bucket in (days, weeks):
+        for b in bucket.values():
+            b["cev"] = round(b["cev_sum"] / b["games"], 1)
+            b["eur"] = round(b["eur"], 2)
+            del b["cev_sum"]
+    # distribution des multiplicateurs tirés
+    mult: dict = {}
+    for r in rs:
+        m = r.tournament.multiplier
+        if m:
+            k = f"x{int(m)}" if float(m).is_integer() else f"x{m}"
+            mult[k] = mult.get(k, 0) + 1
+    return {"games": games, "days": list(days.values()), "weeks": list(weeks.values()), "multipliers": mult, "window": window, "method": method,
+            "n": len(rs)}
 
 
 @router.get("/audit")

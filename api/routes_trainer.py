@@ -78,7 +78,7 @@ def _ensure_mix(items: list, pool: list, n: int) -> list:
     return items
 
 
-def _item_public(it) -> dict:
+def _item_public(it, conn=None) -> dict:
     d = it.to_row() if hasattr(it, "to_row") else dict(it)
     for k in ("question_json", "ev_table_json", "history_json"):
         if k in d and isinstance(d[k], str):
@@ -87,7 +87,34 @@ def _item_public(it) -> dict:
             except Exception:
                 d[k[:-5]] = None
     d["id"] = getattr(it, "id", d.get("id"))
+    d["table"] = _table_for(d, conn)
     return d
+
+
+def _table_for(d: dict, conn) -> Optional[dict]:
+    """État de table « comme en partie » : depuis la vraie main pour les erreurs, synthétique pour les drills."""
+    from core.trainer.table_state import table_state_from_hand, table_state_from_question, options_with_amounts
+    q = d.get("question") or {}
+    ev = d.get("ev_table") or []
+    state = None
+    try:
+        if d.get("spot_id") and conn is not None:
+            row = conn.execute("SELECT hand_id, action_ord FROM spots WHERE id = ?", (d["spot_id"],)).fetchone()
+            if row:
+                from db.repository import load_hand
+                h = load_hand(conn, row["hand_id"])
+                if h:
+                    state = table_state_from_hand(h, upto_ord=row["action_ord"], anonymize=True)
+        if state is None:
+            state = table_state_from_question(q, ev, d.get("answer"))
+    except Exception as exc:  # noqa: BLE001
+        return {"error": repr(exc)[:120]}
+    if state is None:
+        return None
+    opts = q.get("options") or [o.get("option") for o in ev] or []
+    opts = [o if isinstance(o, str) else o.get("id") for o in opts]
+    state["options"] = options_with_amounts(opts, state, ev)
+    return state
 
 
 @router.get("/session")
@@ -102,13 +129,23 @@ def session(n: int = 30, mode: str = "normal", category: Optional[str] = None, s
         new = _mix_sources(new_all, n * 3)
         items = build_session(due, new, n=n, theme=_theme(conn), seed=seed)
         items = _ensure_mix(items, new_all, n)
-        out = {"items": [_item_public(i) for i in items], "theme": _theme(conn), "due": len(due), "new": len(new), "mode": mode}
+        out = {"items": [_item_public(i, conn) for i in items], "theme": _theme(conn), "due": len(due), "new": len(new), "mode": mode}
         if mode == "pressure":
             out["batches"] = pressure_batches(items, size=3)
             for b in out["batches"]:
                 if "items" in b:
-                    b["items"] = [_item_public(i) if not isinstance(i, dict) else i for i in b["items"]]
+                    b["items"] = [_item_public(i, conn) if not isinstance(i, dict) else i for i in b["items"]]
         return out
+
+
+@router.get("/items/{item_id}")
+def item(item_id: int):
+    from core.trainer.store import load_item
+    with db() as conn:
+        it = load_item(conn, item_id)
+        if not it:
+            raise HTTPException(404, "item inconnu")
+        return _item_public(it, conn)
 
 
 class Answer(BaseModel):
