@@ -21,6 +21,7 @@ BET_FRACTION = {"bet_small": 1 / 3, "bet_medium": 2 / 3, "bet_big": 1.0}
 BET_BAND = (("bet_small", 0.0, 45.0), ("bet_medium", 45.0, 80.0), ("bet_big", 80.0, 1e9))
 RAISE_TOLERANCE = 1.5          # relance acceptée comme « proche » d'une taille évaluée jusqu'à ×1,5 d'écart
 SHOVE_FRACTION = 0.85          # mise ≥ 85 % du tapis restant = tapis
+SYMBOLIC_EV_LOST_BB = 0.1      # option écartée de la référence : coût non chiffré par le modèle → symbolique (comme core/trainer/score.py)
 
 
 def _hero(state: dict) -> dict:
@@ -67,8 +68,9 @@ def build_menu(answer: str, taken: Optional[str], delta: Optional[float], rows: 
     if "fold" not in ids and tc > 0:
         rows.append({"option": "fold", "ev_bb": 0.0, "convention": "jeter = 0 BB"})
     evs = {r["option"]: (None if r.get("ev_bb") is None else float(r["ev_bb"])) for r in rows}
+    excluded = {r["option"]: r.get("excluded") for r in rows if r.get("excluded")}
     ans_ev = evs.get(answer)
-    raw_ok = ans_ev is not None and all(v is None or v <= ans_ev + 1e-9 for v in evs.values())
+    raw_ok = ans_ev is not None and all(v is None or v <= ans_ev + 1e-9 for o, v in evs.items() if o not in excluded)
     stored_map = {s["option"]: s.get("ev_bb") for s in (stored or []) if s.get("option")}
     mode = "raw" if (raw_ok or force_raw) else "zone"
     cost = float(delta or 0.0)
@@ -82,7 +84,10 @@ def build_menu(answer: str, taken: Optional[str], delta: Optional[float], rows: 
             ev = cost if o == answer else (0.0 if o == taken else None)
             if o == answer and stored_map.get(o) is not None:
                 ev = float(stored_map[o])
+        if mode == "zone" and o in excluded:
+            ev = evs.get(o)
         options.append({"option": o, "ev_bb": _r(ev, 3), "amount_bb": _amount(o, r.get("size_bb"), r.get("size_pct_pot"), state),
+                        "excluded": excluded.get(o),
                         "size_pct_pot": _r(r.get("size_pct_pot"), 1) if r.get("size_pct_pot") is not None else None,
                         "equity": _r(r.get("equity"), 4) if r.get("equity") is not None else None,
                         "fold_equity_observed": _r(r.get("fold_equity_observed"), 3) if r.get("fold_equity_observed") is not None else None,
@@ -175,6 +180,10 @@ def score_choice(menu: dict, option: str) -> tuple[bool, float]:
     best = evs.get(answer)
     if best is None:
         return False, round(cost, 4)
+    excluded = {o["option"] for o in menu["options"] if o.get("excluded")}
+    if option in excluded:
+        # ligne hors référence (R4…) : le modèle ne la chiffre pas ; au moins le coût symbolique (0,1 BB)
+        return False, round(max(SYMBOLIC_EV_LOST_BB, best - evs.get(option, best)), 4)
     if option == "fold":
         return False, round(max(0.0, best - evs.get("fold", 0.0)), 4)
     if option in evs:

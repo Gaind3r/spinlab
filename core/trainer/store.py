@@ -206,7 +206,12 @@ def regenerate_from_verdicts(conn: sqlite3.Connection, verdict_rows: Iterable, n
         it = TrainingItem.from_row(r)
         if it.active or it.spot_id not in existing:
             existing[int(it.spot_id)] = it
-    counts = {"created": 0, "relabelled": 0, "deactivated": 0, "reactivated": 0, "unchanged": 0, "skipped": 0}
+    # items ajoutés à la main depuis le replayer : jamais désactivés, mais leur réponse suit le verdict courant du spot
+    manual: dict[int, list[TrainingItem]] = {}
+    for r in conn.execute("SELECT * FROM training_items WHERE source = 'manual' AND spot_id IS NOT NULL AND active = 1").fetchall():
+        it = TrainingItem.from_row(r)
+        manual.setdefault(int(it.spot_id), []).append(it)
+    counts = {"created": 0, "relabelled": 0, "deactivated": 0, "reactivated": 0, "unchanged": 0, "skipped": 0, "manual_relabelled": 0}
     to_save: list[TrainingItem] = []
     for row in verdict_rows:
         spot, verdict = _split(row)
@@ -216,6 +221,19 @@ def regenerate_from_verdicts(conn: sqlite3.Connection, verdict_rows: Iterable, n
             continue
         sid = int(sid)
         is_leak = verdict.get("verdict") in LEAK_VERDICTS
+        for m in manual.get(sid, []):
+            best = verdict.get("best_option")
+            if best and m.answer != best:
+                fresh = from_verdict(spot, verdict, now=stamp)
+                kind = (m.question or {}).get("kind")
+                m.question = {**fresh.question, "kind": kind or fresh.question.get("kind"), "relabelled_at": stamp, "previous_answer": m.answer}
+                m.history = (m.history or []) + [{"at": stamp, "event": "relabelled", "from": m.answer, "to": fresh.answer}]
+                m.answer = fresh.answer
+                m.ev_table = fresh.ev_table
+                m.category = fresh.category
+                m.node_key = fresh.node_key or m.node_key
+                to_save.append(m)
+                counts["manual_relabelled"] += 1
         cur = existing.get(sid)
         if cur is None:
             if is_leak:

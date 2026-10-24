@@ -8,6 +8,7 @@ export interface EvBarRow {
   fold_equity_observed?: number | null
   n_pop?: number | null
   convention?: string | null
+  excluded?: string | null
 }
 
 /**
@@ -34,11 +35,16 @@ export function EvBars({ rows, mine, best, labelOf, compact }: { rows: EvBarRow[
         const width = ev === null ? 0 : (Math.abs(ev) / range) * 100
         const gap = ev !== null && bestEv !== null && !isBest ? ev - bestEv : null
         return (
-          <div key={r.option} className={`evb-row${isBest ? ' best' : ''}${isMine ? ' mine' : ''}`} role="row">
+          <div key={r.option} className={`evb-row${isBest ? ' best' : ''}${isMine ? ' mine' : ''}${r.excluded ? ' excluded' : ''}`} role="row">
             <div className="evb-label" role="cell">
               <span className="evb-name">{labelOf(r.option)}</span>
               {isBest && <span className="evb-tag best">meilleure</span>}
               {isMine && <span className="evb-tag mine">toi</span>}
+              {r.excluded ? (
+                <span className="evb-tag excluded" title={r.excluded}>
+                  non retenue
+                </span>
+              ) : null}
             </div>
             <div className="evb-track" role="cell" aria-label={ev === null ? 'EV non retenue' : `${fmtSigned(ev, 2)} BB`}>
               <span className="evb-zero" style={{ left: `${zero}%` }} />

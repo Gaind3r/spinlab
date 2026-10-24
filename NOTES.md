@@ -377,3 +377,39 @@ utilisé et doit permettre de travailler efficacement.
   de l'entraîneur sur les items « zone ».
 - Drill « transition » et item à plus de trois tailles non vus en vrai ; « temps écoulé » en pression vérifié en code
   seulement.
+
+## Correctif moteur : tapis sur limp à tapis profond (24/10/2026, soir)
+Le joueur a vu l'entraîneur lui demander de faire tapis 25 BB avec KK en BB face à un limp (« +7,6 BB » contre « iso +2,5 »,
+n = 6). Vérification : il avait raison, pour deux raisons de modèle.
+1. **Prior de fold hors profondeur** : la fréquence « jette face au tapis sur son limp » était rétrécie vers le prior
+   du bilan 8 (62 %, mesuré à tapis court) ; à 25 BB, le limpeur ne paie pas un tapis avec 39 % des mains. Avec n = 6, le
+   prior faisait tout.
+2. **Biais structurel de la formule d'EV préflop** (6.3) : l'iso n'est valorisée que sur le pot préflop (6 BB), le
+   tapis sur les deux tapis complets (50 BB) ; avec une main forte le tapis « gagne » toujours cette comparaison.
+
+**Fait** (`core/decision/engine.py::_preflop_vs_limp`, `core/decision/verdict.py::decide`)
+- Prior de fold face au tapis sur limp borné par Nash au-delà de 12 BB : `1 − 0,85 × range de call Nash HU(S)` pour
+  un récréatif (R3 : il paie plus serré que Nash), `1 − call Nash` pour un reg ; ≈ 82 % à 20 BB, ce que dit la spec 3.3.
+- Au-delà de 15 BB, le tapis sur limp n'est **retenu comme meilleure option que si la population le justifie**
+  (n ≥ 30 à ce nœud). Sinon il reste évalué et affiché, marqué « non retenue » avec la raison (R4 : référence 3.3,
+  iso 3 BB avec les 60 % meilleures mains, checker le reste ; EV sans valeur postflop de l'iso). Même traitement pour
+  l'alternative « sous l'équilibre ». Jouer la ligne écartée n'est ni bonne ni erreur comptée (« cas limite », note).
+- Entraîneur : une option écartée est visible dans les barres d'EV (hachurée, « non retenue »), ne peut pas être la
+  bonne réponse, et la choisir coûte au moins le 0,1 BB symbolique (le modèle ne chiffre pas cette ligne).
+- Tests : `tests/test_engine_vs_limp.py` (KK 25 BB sans données → iso ; 8 BB → tapis ; 25 BB avec n = 60 et 40 % de
+  folds → tapis ; 72o → check) ; `tests/test_trainer_menu.py` (option écartée).
+- Base ré-évaluée (import sans nouveauté = recalcul complet, 255 s). Face à un limp au-delà de 15 BB : 0 tapis
+  recommandé (267 avant), 493 iso, 760 check. Verdicts : 9 983 bonnes, 1 927 très bonnes, 6 829 cas limites, 3 203
+  manques à gagner, 1 892 erreurs. La main KK du 21/09 est « bonne décision » (iso) ; son item d'erreur est désactivé
+  et les deux items manuels du même spot ré-étiquetés (les items manuels suivent désormais le verdict courant).
+  `spinlab validate` 102/102, 27 tests `fulldata` verts.
+
+**Décisions**
+- Les données priment toujours sur la théorie (principe « population avant théorie ») : avec n ≥ 30 mesuré à cette
+  profondeur, le tapis redevient recommandable.
+- La formule d'EV préflop de la spec n'est pas réécrite (pas de valeur postflop inventée) ; la correction passe par le
+  garde-fou R4, comme la spec le prévoit quand n < 30.
+
+**Reste**
+- Le même biais (ligne non-tapis valorisée sur le pot préflop) existe face à une relance à tapis profond (payer contre
+  3-bet-tapis) ; écarts plus petits (≈ 1 BB), à surveiller sur les items 18–25 BB « payer → tapis ».

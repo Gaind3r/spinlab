@@ -75,13 +75,17 @@ def decide(options: Sequence[Option], taken: str, n_pop: int, guardrail: Optiona
     else:
         taken_opt = by[taken]
         taken_name = taken
-    best = max(options, key=lambda o: o.ev)
+    # options écartées de la recommandation (`detail.excluded`, ex. tapis sur limp à tapis profond sans données) :
+    # évaluées et affichées, jamais « meilleure »
+    eligible = [o for o in options if not o.detail.get("excluded")] or list(options)
+    best = max(eligible, key=lambda o: o.ev)
     delta = max(0.0, best.ev - taken_opt.ev)
     conf = confidence_from_n(n_pop)
     rules_l = list(rules)
     alt_best = alt_ev = None
     if equilibrium_options:
-        eb = max(equilibrium_options, key=lambda o: o.ev)
+        elig_eq = [o for o in equilibrium_options if not o.detail.get("excluded")] or list(equilibrium_options)
+        eb = max(elig_eq, key=lambda o: o.ev)
         alt_best, alt_ev = eb.name, eb.ev
     v = Verdict(verdict="neutral", best_option=best.name, taken=taken_name, ev_taken=taken_opt.ev, ev_best=best.ev,
                 delta_ev=delta, confidence=conf, n_pop=n_pop, rules_triggered=rules_l, alt_best_equilibrium=alt_best,
@@ -89,12 +93,16 @@ def decide(options: Sequence[Option], taken: str, n_pop: int, guardrail: Optiona
     violated = guardrail if (guardrail and taken_name in guardrail_blocks and not has_contrary_data) else None
     v.guardrail_violated = violated
     safe_ev = max((o.ev for o in options if o.name in SAFE), default=0.0)
-    second = sorted(options, key=lambda o: -o.ev)
+    second = sorted(eligible, key=lambda o: -o.ev)
     close = len(second) >= 2 and (second[0].ev - second[1].ev) < BORDERLINE_BB and taken_name in (second[0].name, second[1].name)
     passive_taken = taken_name in SAFE or taken_name in ("call", "limp", "complete")
     if violated:
         v.verdict = "mistake"
         v.notes.append(f"garde-fou {violated} violé sans données contraires (n = {n_pop})")
+    elif taken_opt.detail.get("excluded"):
+        # ligne hors référence que le modèle ne sait pas chiffrer : ni bonne ni erreur comptée
+        v.verdict = "borderline"
+        v.notes.append(str(taken_opt.detail["excluded"]))
     elif passive_taken and best.name in AGGRESSIVE and best.ev > taken_opt.ev + MISSED_BB and conf in ("moyenne", "forte"):
         v.verdict = "missed_value"          # manque à gagner : l'option agressive rapportait plus
     elif delta >= MISTAKE_BB and conf in ("moyenne", "forte"):

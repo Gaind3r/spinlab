@@ -611,6 +611,8 @@ export interface TrainerEvRow {
   fold_equity_observed?: number | null
   n_pop?: number | null
   convention?: string | null
+  /** Option évaluée mais écartée de la recommandation (R4 : tapis sur limp à tapis profond sans données), avec la raison. */
+  excluded?: string | null
 }
 
 export interface TrainerItem {

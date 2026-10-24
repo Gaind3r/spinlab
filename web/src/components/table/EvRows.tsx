@@ -7,13 +7,16 @@ export interface EvRowView {
   fold_equity_observed?: number | null
   fold_equity_needed?: number | null
   n_pop?: number | null
+  detail?: { excluded?: unknown; [k: string]: unknown }
 }
 
 /** Table d'EV compacte : option, EV, écart à la meilleure, équité, folds obtenus / nécessaires, n (si présents). */
 export function EvRows({ rows, mine, labelOf }: { rows: EvRowView[]; mine?: string | null; labelOf: (id: string) => string }) {
   const evs = rows.filter((r) => r.ev_bb !== null) as (EvRowView & { ev_bb: number })[]
   if (evs.length === 0) return null
-  const best = evs.reduce((a, b) => (b.ev_bb > a.ev_bb ? b : a))
+  const isExcluded = (r: EvRowView) => typeof r.detail?.excluded === 'string' && r.detail.excluded.length > 0
+  const eligible = evs.filter((r) => !isExcluded(r))
+  const best = (eligible.length ? eligible : evs).reduce((a, b) => (b.ev_bb > a.ev_bb ? b : a))
   const hasEq = evs.some((r) => typeof r.equity === 'number')
   const hasFe = evs.some((r) => typeof r.fold_equity_observed === 'number' || typeof r.fold_equity_needed === 'number')
   const hasN = evs.some((r) => typeof r.n_pop === 'number')
@@ -38,6 +41,11 @@ export function EvRows({ rows, mine, labelOf }: { rows: EvRowView[]; mine?: stri
                 {labelOf(r.option)}
                 {r === best && <span className="rv-badge good">meilleure</span>}
                 {r.option === mine && <span className="rv-badge accent">ta réponse</span>}
+                {isExcluded(r) && (
+                  <span className="rv-badge" title={String(r.detail?.excluded)}>
+                    non retenue
+                  </span>
+                )}
               </td>
               <td className={r.ev_bb > 0 ? 'gain' : r.ev_bb < 0 ? 'loss' : ''}>{fmtSigned(r.ev_bb, 2)}</td>
               <td>{r === best ? '—' : fmtSigned(r.ev_bb - best.ev_bb, 2)}</td>

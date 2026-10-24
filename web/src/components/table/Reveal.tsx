@@ -51,7 +51,12 @@ export function Reveal({ item, action, result, options, onNext, nextLabel, compa
   const mineLabel = timeout ? 'aucune (temps écoulé)' : action ? freeActionLabel(action) : mineId ? label(mineId) : '—'
   const bestLabel = label(result.correct_option)
   const note = result.matched?.note
-  const { facts, rest } = useMemo(() => keyFacts(q.explanation ?? null), [q.explanation])
+  const excludedNotes = useMemo(() => rows.filter((r) => r.excluded).map((r) => String(r.excluded)), [rows])
+  const { facts, rest } = useMemo(() => {
+    const k = keyFacts(q.explanation ?? null)
+    // la raison d'une option écartée est déjà affichée sous les barres : pas deux fois
+    return { facts: k.facts.filter((f) => !excludedNotes.some((n) => f.startsWith(n.slice(0, 40)))), rest: k.rest }
+  }, [q.explanation, excludedNotes])
   const source = q.source_label ?? q.source
   const vt = q.villain_type ? (VILLAIN_FR[q.villain_type] ?? q.villain_type) : null
   const isReal = !!q.hand_id
@@ -89,6 +94,13 @@ export function Reveal({ item, action, result, options, onNext, nextLabel, compa
 
       {rows.length > 0 && <EvBars rows={rows} mine={mineId} best={result.correct_option} labelOf={label} compact={compact} />}
       {result.menu?.note ? <p className="rev-muted">{result.menu.note}</p> : null}
+      {rows
+        .filter((r) => r.excluded)
+        .map((r) => (
+          <p key={r.option} className="rev-muted">
+            <b>{label(r.option)}</b> — non retenue : {r.excluded}.
+          </p>
+        ))}
 
       {(facts.length > 0 || (!isReal && q.hypothesis)) && (
         <ul className="rev-facts">

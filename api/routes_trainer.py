@@ -134,7 +134,7 @@ def _spot_menu(conn, spot_id: int, state: dict, stored_ev=None, answer: Optional
     for r in rows:
         det = json.loads(r["detail_json"] or "{}") if r["detail_json"] else {}
         evs.append({"option": r["option"], "ev_bb": r["ev_bb"], "equity": r["equity"], "fold_equity_observed": r["fold_equity_observed"], "n_pop": r["n_pop"],
-                    "size_bb": det.get("size_bb"), "size_pct_pot": det.get("size_pct_pot")})
+                    "size_bb": det.get("size_bb"), "size_pct_pot": det.get("size_pct_pot"), "excluded": det.get("excluded")})
     best = answer or (v["best_option"] if v and v["best_option"] else None) or max(evs, key=lambda e: e["ev_bb"] if e["ev_bb"] is not None else -1e9)["option"]
     return build_menu(best, v["action_taken"] if v else None, v["delta_ev_bb"] if v else None, evs, state, stored=stored_ev)
 
@@ -182,7 +182,8 @@ def _table_for(d: dict, conn) -> Optional[dict]:
         state["options"] = [{"id": o["option"], "label": OPTION_LABEL.get(o["option"], o["option"]), "key": OPTION_KEY.get(o["option"], ""),
                              "amount_bb": o["amount_bb"], "ev_bb": o["ev_bb"]} for o in menu["options"]]
         d["ev_table"] = [{"option": o["option"], "ev_bb": o["ev_bb"], "amount_bb": o["amount_bb"], "equity": o.get("equity"),
-                          "fold_equity_observed": o.get("fold_equity_observed"), "n_pop": o.get("n_pop"), "convention": o.get("convention")} for o in menu["options"]]
+                          "fold_equity_observed": o.get("fold_equity_observed"), "n_pop": o.get("n_pop"), "convention": o.get("convention"),
+                          "excluded": o.get("excluded")} for o in menu["options"]]
     return state
 
 
@@ -244,7 +245,8 @@ def answer(body: Answer):
         menu = None
         if table and table.get("menu"):
             menu = {"mode": table["menu"]["mode"], "answer": correct_option(it, body.rng_draw), "taken": table["menu"].get("taken"),
-                    "cost_bb": table["menu"].get("cost_bb"), "options": [{"option": r["option"], "ev_bb": r["ev_bb"]} for r in pub.get("ev_table") or []]}
+                    "cost_bb": table["menu"].get("cost_bb"),
+                    "options": [{"option": r["option"], "ev_bb": r["ev_bb"], "excluded": r.get("excluded")} for r in pub.get("ev_table") or []]}
         matched = None
         chosen = body.answer
         if body.action:

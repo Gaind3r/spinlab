@@ -2663,3 +2663,13 @@
     padding: 8px 12px;
   }
 }
+
+.evb-tag.excluded {
+  background: var(--surface-3, #2a3039);
+  color: var(--muted, #8a877f);
+  border: 1px dashed var(--border-2, #3a414b);
+}
+.evb-row.excluded .evb-fill {
+  opacity: 0.45;
+  background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(0, 0, 0, 0.35) 4px 8px);
+}

@@ -216,6 +216,7 @@ class Engine:
             elif passive and z == "fold":
                 verdict.verdict = "good"
                 verdict.delta_ev = 0.0
+                verdict.best_option = verdict.taken          # la ligne passive est la référence : pas de « meilleure » agressive affichée
                 verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est hors des {tgt['target']:.0%} joués → jeter est la référence")
             elif not passive and z == "fold":
                 verdict.verdict = "mistake"
@@ -429,28 +430,48 @@ class Engine:
         ev_iso = (p_fold_iso ** n_l) * pot + (1 - p_fold_iso ** n_l) * (eq_iso_called * real * pot_after - cost_iso)
         iso = Option("iso", ev_iso, size_bb=iso_size, equity=eq_iso_called, fold_equity_observed=p_fold_iso, n_pop=int(f_iso.trials),
                      prior_weight=f_iso.prior_weight, detail={"source": f"fold-to-iso {f_iso.label_fr()}"})
-        f_sh = self.freq(spot.node_key, spot.depth_band, vt, "fold_to_shove_over_limp", prior=prior_value("fold_to_shove_over_limp", 0.62), prior_label="[JOUEUR]")
-        p_fold_sh = f_sh.shrunk if f_sh.shrunk is not None else 0.62
         call_rng, call_src = nash.hu_call_range(S)
+        nash_call_pct = range_pct(call_rng)
+        # prior de fold face au tapis sur limp : mesuré à tapis court (bilan 8 : 58–66 %) ; au-delà de 12 BB un limpeur
+        # ne paie pas un tapis plus large que la range de call Nash de la profondeur (récréatif : 0,85 × Nash, R3), soit
+        # ≈ 82 % de folds à 20 BB (3.3 : « le tapis fait coucher la SB ≈ 82 % à 20 BB »)
+        prior_sh = prior_value("fold_to_shove_over_limp", 0.62)
+        if S > 12:
+            prior_sh = max(prior_sh, 1.0 - (0.85 if vt != "reg" else 1.0) * nash_call_pct)
+        f_sh = self.freq(spot.node_key, spot.depth_band, vt, "fold_to_shove_over_limp", prior=prior_sh,
+                         prior_label="[JOUEUR]" if S <= 12 else "[NASH + CALCUL] 1 − 0,85 × call Nash")
+        p_fold_sh = f_sh.shrunk if f_sh.shrunk is not None else prior_sh
         caller = top_pct_range(min(1.0, 1 - p_fold_sh), nash.ordering())
         eq_sh = equity_vs_freqs(hero, caller)
         E = min(S, villain_remaining_bb(hand, limpers[0], spot.action_ord) + 1.0) if limpers and limpers[0] else S
         ev_sh = (p_fold_sh ** n_l) * pot + (1 - p_fold_sh ** n_l) * (eq_sh * (2 * E) - (E - 1.0))
         shove = Option("shove", ev_sh, size_bb=hero_rem, equity=eq_sh, fold_equity_observed=p_fold_sh, n_pop=int(f_sh.trials),
                        prior_weight=f_sh.prior_weight, detail={"source": f"fold-to-shove-over-limp {f_sh.label_fr()}"})
+        # R4 / 3.3 : au-delà de 15 BB, la référence face à un limp est l'iso (3 BB, 60 % des mains) ; le modèle d'EV ne
+        # compte pas la valeur postflop de l'iso (pot préflop seulement) et surestime donc le tapis avec les mains fortes.
+        # Le tapis n'est retenu comme meilleure option que si la population le justifie (n ≥ 30 à ce nœud).
+        shove_note = None
+        if S > 15 and f_sh.trials < MIN_N_FOR_EV:
+            shove_note = (f"R4 : au-delà de 15 BB, le tapis sur limp n'est pas retenu sans données (n = {int(f_sh.trials)} < {MIN_N_FOR_EV}) ; "
+                          f"référence 3.3 : iso {iso_size:g} BB avec les 60 % meilleures mains, checker le reste. "
+                          "Son EV affichée ne compte pas la valeur postflop de l'iso")
+            shove.detail["excluded"] = shove_note
         options = [check, iso, shove]
         # équilibre : limpeur paie le tapis avec la range de call Nash complète (6.3) ; iso défendue 50 %
-        pf_eq = 1 - range_pct(call_rng)
+        pf_eq = 1 - nash_call_pct
         eq_eq = equity_vs_freqs(hero, call_rng)
         ev_sh_eq = pf_eq * pot + (1 - pf_eq) * (eq_eq * 2 * E - (E - 1.0))
+        shove_eq = Option("shove", ev_sh_eq, equity=eq_eq, fold_equity_observed=pf_eq, detail={"source": call_src})
+        if S > 15:
+            shove_eq.detail["excluded"] = "solveur : au-delà de 15 BB, iso avec les mains fortes (3.3) ; EV sans valeur postflop de l'iso"
         options_eq = [Option("check", check.ev, equity=eq_limp), Option("iso", (0.5 * pot + 0.5 * (eq_iso_called * real * pot_after - cost_iso)), equity=eq_iso_called),
-                      Option("shove", ev_sh_eq, equity=eq_eq, fold_equity_observed=pf_eq, detail={"source": call_src})]
+                      shove_eq]
         n_pop = int(max(f_iso.trials, f_sh.trials))
-        srt = sorted(options, key=lambda o: -o.ev)
+        srt = sorted([o for o in options if not o.detail.get("excluded")], key=lambda o: -o.ev)
         both = f"{srt[0].name} / {srt[1].name}" if len(srt) > 1 and srt[0].ev - srt[1].ev < 0.3 else None
         slots = {"fold_to_iso": p_fold_iso, "fold_to_iso_n": int(f_iso.trials) or None, "fold_to_shove": p_fold_sh,
                  "fold_to_shove_n": int(f_sh.trials) or None, "iso_size_bb": iso_size, "iso_source": "[SOLVEUR] 3 BB / 6 BB / tapis (3.3)",
-                 "limp_count": f"{n_l} limpeur(s)", "both_good": both}
+                 "limp_count": f"{n_l} limpeur(s)", "both_good": both, "shove_note": shove_note}
         return "vs_limp", options, options_eq, slots, n_pop
 
     def _preflop_vs_raise(self, spot, hand, vt):

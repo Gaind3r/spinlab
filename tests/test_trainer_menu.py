@@ -102,3 +102,17 @@ def test_score_zone_mode_applies_graded_cost_to_any_deviation():
     assert score_choice(m, "limp") == (False, 0.79)
     assert score_choice(m, "minraise") == (False, 0.79)
     assert score_choice(m, "hors_menu") == (False, 0.79)
+
+
+# --------------------------------------------------------------------------------------------------- options écartées
+
+def test_excluded_option_is_shown_but_never_best_and_costs_at_least_symbolic():
+    rows = _rows(check=1.77, iso=2.48, shove=4.0)
+    rows[2]["excluded"] = "R4 : tapis sur limp au-delà de 15 BB non retenu sans données"
+    m = build_menu(answer="iso", taken="check", delta=0.71, rows=rows, state=_state(to_call=0.0, pot=2.0, stack=24.0, committed=1.0, street="preflop"))
+    assert m["mode"] == "raw"                                        # l'option écartée ne force pas le mode zone
+    by = {o["option"]: o for o in m["options"]}
+    assert by["shove"]["ev_bb"] == 4.0 and by["shove"]["excluded"]
+    assert score_choice(m, "iso") == (True, 0.0)
+    assert score_choice(m, "check") == (False, 0.71)
+    assert score_choice(m, "shove") == (False, 0.1)                   # coût symbolique : le modèle ne chiffre pas cette ligne
