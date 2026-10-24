@@ -60,11 +60,19 @@ Conventions d'import (modifiables dans `config/exclusions.yaml`) : freerolls ign
 - **Mes fuites, mes forces** : familles d'erreurs classées par jetons perdus pour 100 parties (avec effectif et tendance
   sur 4 semaines), ce qui rapporte, les manques (options gagnantes jamais prises), le **thème de la semaine** et l'audit
   de range (ex. « river, rien en main : bluff pris 20 % (n = 341), cible ≈ 25 % »).
-- **Entraîneur** : séances de 30 décisions (≈ 15 min) mélangeant tes erreurs réelles, les grilles préflop (tapis/jeter,
-  bouton à 3, calls face à tapis, iso, transitions de niveau, tapis inégaux) et les drills de population. Répétition
-  espacée (1, 3, 7, 14, 30 jours), entrelacement, mode pression (plusieurs spots, 8 secondes), mode RNG pour les
-  nœuds mixtes. Le score est l'**EV perdue moyenne**, jamais le seul taux de bonnes réponses. Onglets Cursus
-  (déblocage à ≥ 90 % de bonnes réponses et < 0,2 BB perdue sur 200 questions) et Transfert (drill contre vraies mains).
+- **Entraîneur** : séances de 30 décisions (≈ 15 min) qui se jouent **à la table, comme sur Winamax** : la main se
+  rejoue action par action jusqu'à ton tour, puis la barre d'action s'active avec les mêmes boutons qu'en partie
+  ([Se coucher] [Parole / Suivre] [Miser / Relancer / Tapis]), les crans de taille (2 BB, 2,5 BB, 3 BB, pot, tapis
+  préflop ; ⅓, ½, ⅔ pot, pot, tapis après le flop), un curseur et un champ de montant. Touches : F, C, R, A, 1 à 5 pour
+  les crans, ← → pour ajuster, Entrée pour valider. Tu joues n'importe quelle taille ; SpinLab la rapproche de la taille
+  évaluée la plus proche et te le dit. Après ta décision : verdict, EV perdue, **EV de chaque option en barres** (toutes
+  les actions que le moteur a évaluées sur ce spot, pas seulement deux), les deux ou trois chiffres qui expliquent, le
+  détail replié. L'étiquette de l'adversaire (récréatif · limpeur, reg, inconnu) est affichée sur sa plaque, comme une
+  note Winamax. Les séances mélangent tes erreurs réelles, les grilles préflop (tapis/jeter, bouton à 3, calls face à
+  tapis, iso, transitions, tapis inégaux) et au plus deux **quiz population** (« sur 100 fois, combien de fois le limpeur
+  se couche ? », réponse mesurée avec son effectif). Répétition espacée (1, 3, 7, 14, 30 jours), mode pression (8 s),
+  mode RNG pour les nœuds mixtes. Le score est l'**EV perdue moyenne**, jamais le seul taux de bonnes réponses. Onglets
+  Cursus et Transfert (drill contre vraies mains).
 - **Progression** : paliers de montée (1 000 parties à CEV corrigé ≥ +55 et 0 infraction R1 pour passer à 3 tables,
   5 € à 375 €, etc.), bankroll modifiable, simulateur (probabilité d'atteindre 375 €, nombre de parties médian, risque
   de redescente et de faillite), planificateur Overdrive, repères de variance.

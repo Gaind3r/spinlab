@@ -605,6 +605,12 @@ export interface TrainerQuestion {
 export interface TrainerEvRow {
   option: string
   ev_bb: number | null
+  /** Menu complet (mains réelles) : taille en BB, équité, folds observés, effectif, convention (« jeter = 0 BB »). */
+  amount_bb?: number | null
+  equity?: number | null
+  fold_equity_observed?: number | null
+  n_pop?: number | null
+  convention?: string | null
 }
 
 export interface TrainerItem {
@@ -655,6 +661,10 @@ export interface TrainerAnswer {
   correct: boolean
   ev_lost_bb: number
   correct_option: string
+  /** Option retenue (après correspondance d'une action libre) ; `hors_menu` quand la taille n'est pas évaluée. */
+  answer?: string
+  matched?: { option: string; note: string; action: string; amount_bb: number | null } | null
+  menu?: { mode: 'raw' | 'zone'; note: string | null; cost_bb: number | null; taken: string | null } | null
   ev_table: TrainerEvRow[] | null
   next_due: string | null
   interval_days: number | null
@@ -1320,7 +1330,7 @@ export const api = {
     }),
   // --- entraîneur
   trainerSession: (p: { n?: number; mode?: string; category?: string; seed?: number } = {}) => call<TrainerSession>(`/api/trainer/session${qs(p)}`),
-  trainerAnswer: (body: { item_id: number; answer: string; response_ms?: number; mode?: string; rng_draw?: number | null }) =>
+  trainerAnswer: (body: { item_id: number; answer?: string; action?: string; amount_bb?: number | null; response_ms?: number; mode?: string; rng_draw?: number | null }) =>
     call<TrainerAnswer>('/api/trainer/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   trainerStats: (days = 30) => call<TrainerStats>(`/api/trainer/stats${qs({ days })}`),
   trainerTransfer: () => call<{ rows: TransferRow[] }>('/api/trainer/transfer'),

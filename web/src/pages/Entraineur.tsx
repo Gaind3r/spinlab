@@ -3,18 +3,19 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, ApiError, type Curriculum, type TrainerAnswer, type TrainerStats, type TrainerUnlock } from '../api'
 import { apiTable, itemTable, type TrainerItemT, type TrainerSessionT } from '../apiTable'
 import { useApi } from '../useApi'
-import { fmtNum, fmtPct, fmtSigned, fmtStake, NBSP } from '../format'
+import { fmtNum, fmtPct, fmtSigned, NBSP } from '../format'
 import { ErrorBox, Loading, Notice, Pct } from '../components/ui'
 import { nodeKeyFr } from '../decisionText'
 import { savePreMode } from '../preDecision'
-import type { TableState } from '../tableTypes'
+import type { FreeAction, TableState } from '../tableTypes'
 import { PokerTable } from '../components/table/PokerTable'
 import { ActionBar } from '../components/table/ActionBar'
 import { HandHistory } from '../components/table/HandHistory'
-import { RevealPanel } from '../components/table/RevealPanel'
+import { Reveal } from '../components/table/Reveal'
+import { PopulationQuiz } from '../components/table/PopulationQuiz'
 import { SPEEDS, useTimeline } from '../components/table/useTimeline'
 import { buildFrames, firstVoluntary } from '../components/table/replay'
-import { CATEGORY_FR, KIND_FR, POSITION_FR, SOURCE_FR, VILLAIN_FR, currentStreak, optionsOf, rngView, summarize, type Attempt, type SessionSummary } from '../trainerText'
+import { CATEGORY_FR, KIND_FR, SOURCE_FR, currentStreak, optionsOf, rngView, summarize, type Attempt, type SessionSummary } from '../trainerText'
 
 type Tab = 'seance' | 'cursus' | 'transfert'
 type Mode = 'normal' | 'pressure'
@@ -34,6 +35,7 @@ function isTyping(e: KeyboardEvent): boolean {
 export function EntraineurPage() {
   const [sp, setSp] = useSearchParams()
   const tab = (sp.get('tab') as Tab | null) ?? 'seance'
+  const [focus, setFocus] = useState(false)
   const setTab = (t: Tab) => {
     const next = new URLSearchParams(sp)
     if (t === 'seance') next.delete('tab')
@@ -41,22 +43,26 @@ export function EntraineurPage() {
     setSp(next, { replace: true })
   }
   return (
-    <div className="page">
-      <h1>Entraîneur</h1>
-      <div className="tabs" role="tablist">
-        {(
-          [
-            ['seance', 'Séance'],
-            ['cursus', 'Cursus'],
-            ['transfert', 'Transfert'],
-          ] as [Tab, string][]
-        ).map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' active' : ''}`} onClick={() => setTab(k)}>
-            {label}
-          </button>
-        ))}
-      </div>
-      {tab === 'seance' && <SessionTab />}
+    <div className={`page tr-page${focus ? ' focus' : ''}`}>
+      {!focus && (
+        <>
+          <h1>Entraîneur</h1>
+          <div className="tabs" role="tablist">
+            {(
+              [
+                ['seance', 'Séance'],
+                ['cursus', 'Cursus'],
+                ['transfert', 'Transfert'],
+              ] as [Tab, string][]
+            ).map(([k, label]) => (
+              <button key={k} type="button" role="tab" aria-selected={tab === k} className={`tab${tab === k ? ' active' : ''}`} onClick={() => setTab(k)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {tab === 'seance' && <SessionTab onFocus={setFocus} />}
       {tab === 'cursus' && <CursusTab />}
       {tab === 'transfert' && <TransferTab />}
     </div>
@@ -65,11 +71,15 @@ export function EntraineurPage() {
 
 // ============================================================================= séance
 
-function SessionTab() {
+function SessionTab({ onFocus }: { onFocus: (v: boolean) => void }) {
   const [sp] = useSearchParams()
   const nParam = Number(sp.get('n'))
   const [phase, setPhase] = useState<Phase>({ kind: 'setup' })
   const stats = useApi(() => api.trainerStats(), [phase.kind])
+  useEffect(() => {
+    onFocus(phase.kind === 'running')
+    return () => onFocus(false)
+  }, [phase.kind, onFocus])
 
   if (phase.kind === 'running') {
     return phase.mode === 'pressure' ? (
@@ -126,69 +136,38 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
 
   const d = stats?.daily
   return (
-    <>
+    <div className="tr-setup">
       {fromWarmup && (
         <Notice>
           <strong>Rappel d'échauffement</strong> : {fmtNum(defaultN)} questions, puis retour à la <Link to="/seance">séance</Link>.
         </Notice>
       )}
       {statsError && <ErrorBox error={statsError} />}
-      {d && (
-        <div className="ts-head" role="status">
-          <span className="ts-title">Aujourd'hui</span>
-          <span className="ts-stat">
-            <small>questions</small>
-            <b>
-              {fmtNum(d.today_items)} <span className="rv-muted">/ objectif {d.target_min}–{d.target_max}</span>
-            </b>
-          </span>
-          <span className="ts-stat">
-            <small>EV perdue moy. ({fmtNum(d.period_days)} j)</small>
-            <b className={d.ev_lost_mean !== null && d.ev_lost_mean < 0.2 ? 'gain' : ''}>{d.ev_lost_mean === null ? '—' : `${fmtNum(d.ev_lost_mean, 2)}${NBSP}BB`}</b>
-          </span>
-          {stats?.recent_grade && (
-            <span className="ts-stat">
-              <small>note (200 dernières)</small>
-              <b>{stats.recent_grade.grade ?? '—'}</b>
-            </span>
-          )}
-          <span className="ts-stat">
-            <small>items disponibles</small>
-            <b>{fmtNum(stats?.counts.active ?? 0)}</b>
-          </span>
-          {theme.data?.label && (
-            <span className="ts-pill accent" title="thème de la semaine">
-              thème : {theme.data.label}
-            </span>
-          )}
-          <span className="spacer" />
-          <span className="rv-muted">{d.advice_fr}</span>
-        </div>
-      )}
 
-      <div className="setup">
-        <button type="button" className={`mode-opt${mode === 'normal' ? ' active' : ''}`} onClick={() => setMode('normal')}>
-          <strong>Normal</strong>
-          <span>Un spot à la fois, à la table : la main se rejoue, tu agis, puis la correction (EV perdue, meilleure option, source).</span>
+      <div className="tr-modes">
+        <button type="button" className={`tr-mode${mode === 'normal' ? ' active' : ''}`} onClick={() => setMode('normal')}>
+          <span className="tr-mode-title">Séance normale</span>
+          <span className="tr-mode-text">Une main à la fois, à la table. Tu agis comme en partie, puis tu vois l'EV de chaque option.</span>
         </button>
-        <button type="button" className={`mode-opt${mode === 'pressure' ? ' active' : ''}`} onClick={() => setMode('pressure')}>
-          <strong>Pression</strong>
-          <span>Lots de 2–4 spots, 8 s par spot après la relecture éclair, enjeu affiché, série perdue à la première erreur. Correction après chaque lot.</span>
+        <button type="button" className={`tr-mode${mode === 'pressure' ? ' active' : ''}`} onClick={() => setMode('pressure')}>
+          <span className="tr-mode-title">Pression</span>
+          <span className="tr-mode-text">Lots de 3 mains, 8 secondes par décision, série perdue à la première erreur. Correction après chaque lot.</span>
         </button>
-        <button type="button" className="mode-opt" onClick={goPreDecision}>
-          <strong>Pré-décision (replayer) →</strong>
-          <span>Tes vraies mains s'arrêtent avant chaque décision ; tu réponds à la table, puis tu vois. {theme.data?.label ? `Ouvre un exemple du thème « ${theme.data.label} ».` : 'Ouvre la liste des parties.'}</span>
+        <button type="button" className="tr-mode" onClick={goPreDecision}>
+          <span className="tr-mode-title">Pré-décision →</span>
+          <span className="tr-mode-text">Tes vraies parties dans le replayer : la main s'arrête avant chacune de tes décisions.</span>
         </button>
       </div>
+
       <form
-        className="setup-row"
+        className="tr-start"
         onSubmit={(e) => {
           e.preventDefault()
           void start()
         }}
       >
         <label>
-          Nombre de questions
+          <span>Questions</span>
           <select value={n} onChange={(e) => setN(Number(e.target.value))}>
             {[...new Set([...N_CHOICES, n])]
               .sort((a, b) => a - b)
@@ -200,9 +179,9 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
           </select>
         </label>
         <label>
-          Niveau du cursus
+          <span>Niveau</span>
           <select value={category} onChange={(e) => setCategory(e.target.value)}>
-            <option value="">tous (entrelacés, thème en priorité)</option>
+            <option value="">tous les niveaux, thème en priorité</option>
             {(curriculum.data?.levels ?? []).map((l) => (
               <option key={l.key} value={l.key}>
                 {l.level}. {l.name}
@@ -210,17 +189,38 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
             ))}
           </select>
         </label>
-        <button type="submit" className="rv-next" disabled={busy}>
+        <button type="submit" className="tr-go" disabled={busy}>
           {busy ? 'Préparation…' : mode === 'pressure' ? 'Commencer en pression' : 'Commencer'}
         </button>
       </form>
       {error && <ErrorBox error={error} />}
-      {empty && <Notice tone="warn">Aucun item disponible pour ce choix : élargis le niveau ou lance un import (les items se régénèrent à chaque import).</Notice>}
-      <p className="rv-muted">
-        À la table : <span className="kbd">F</span> se coucher · <span className="kbd">C</span> parole / suivre · <span className="kbd">R</span> miser / relancer (puis <span className="kbd">1</span>…<span className="kbd">3</span> ou flèches pour la taille) ·{' '}
-        <span className="kbd">A</span> tapis · <span className="kbd">Espace</span> passer l'animation · <span className="kbd">Entrée</span> suivant · <span className="kbd">Échap</span> passer la question.
+      {empty && <Notice tone="warn">Aucune question disponible pour ce choix : élargis le niveau ou lance un import.</Notice>}
+
+      {d && (
+        <div className="tr-today">
+          <span>
+            <b>{fmtNum(d.today_items)}</b> questions aujourd'hui <span className="tr-muted">(objectif {d.target_min}–{d.target_max})</span>
+          </span>
+          <span>
+            EV perdue moyenne sur {fmtNum(d.period_days)} jours : <b className={d.ev_lost_mean !== null && d.ev_lost_mean < 0.2 ? 'gain' : ''}>{d.ev_lost_mean === null ? '—' : `${fmtNum(d.ev_lost_mean, 2)}${NBSP}BB`}</b>
+          </span>
+          {stats?.recent_grade?.grade ? (
+            <span>
+              Note récente : <b>{stats.recent_grade.grade}</b>
+            </span>
+          ) : null}
+          {theme.data?.label ? (
+            <span>
+              Thème de la semaine : <b>{theme.data.label}</b>
+            </span>
+          ) : null}
+        </div>
+      )}
+      <p className="tr-muted tr-keys">
+        À la table : <span className="kbd">F</span> se coucher · <span className="kbd">C</span> parole / suivre · <span className="kbd">R</span> miser / relancer au montant choisi · <span className="kbd">A</span> tapis · <span className="kbd">1</span>…<span className="kbd">5</span> crans de taille ·{' '}
+        <span className="kbd">←</span> <span className="kbd">→</span> ajuster · <span className="kbd">Espace</span> passer l'animation · <span className="kbd">Entrée</span> suivant · <span className="kbd">Échap</span> passer la question.
       </p>
-    </>
+    </div>
   )
 }
 
@@ -228,34 +228,34 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
 
 function SessionHead({ title, mode, themeLabel, k, n, sum, streak, streakLost, extra, onAbort }: { title: string; mode: Mode; themeLabel: string | null; k: number; n: number; sum: SessionSummary; streak: number; streakLost?: boolean; extra?: ReactNode; onAbort: () => void }) {
   return (
-    <div className="ts-head" role="status">
-      <span className="ts-title">{title}</span>
-      <span className={`ts-pill ${mode === 'pressure' ? 'bad' : 'accent'}`}>{mode === 'pressure' ? 'pression' : 'normal'}</span>
-      {themeLabel && (
-        <span className="ts-pill" title={`thème de la semaine : ${themeLabel}`}>
-          thème : {themeLabel}
-        </span>
-      )}
-      <span className="ts-count" title="question en cours / total">
-        {fmtNum(k)} / {fmtNum(n)}
+    <div className="tr-head" role="status">
+      <span className="tr-head-title">
+        {title}
+        {mode === 'pressure' ? <span className="tr-pill bad">pression</span> : null}
       </span>
-      <span className="ts-stat">
-        <small>EV perdue cumulée</small>
+      <span className="tr-head-count">
+        <b>{fmtNum(k)}</b>
+        <span> / {fmtNum(n)}</span>
+      </span>
+      <span className="tr-head-stat">
+        <small>EV perdue</small>
         <b>
           {fmtNum(sum.ev_lost_total, 2)}
-          {NBSP}BB{sum.n > 0 ? <span className="rv-muted"> (moy. {fmtNum(sum.ev_lost_mean, 2)})</span> : null}
+          {NBSP}BB
         </b>
       </span>
-      <span className="ts-stat">
+      <span className="tr-head-stat">
         <small>série</small>
-        <b className={streakLost ? 'loss' : ''}>
-          {fmtNum(streak)}
-          {streakLost ? ' (perdue)' : ''}
-        </b>
+        <b className={streakLost ? 'loss' : ''}>{fmtNum(streak)}</b>
       </span>
       {extra}
       <span className="spacer" />
-      <button type="button" className="rv-small-btn" onClick={onAbort}>
+      {themeLabel && (
+        <span className="tr-muted tr-head-theme" title="thème de la semaine">
+          thème : {themeLabel}
+        </span>
+      )}
+      <button type="button" className="tr-stop" onClick={onAbort}>
         Arrêter
       </button>
     </div>
@@ -265,7 +265,8 @@ function SessionHead({ title, mode, themeLabel, k, n, sum, streak, streakLost, e
 // ----------------------------------------------------------------------------- un item à la table
 
 interface Current {
-  answer: string
+  action: FreeAction | null
+  answer: string | null
   result: TrainerAnswer | null
   error: string | null
   busy: boolean
@@ -274,7 +275,8 @@ interface Current {
 interface SceneProps {
   item: TrainerItemT
   current: Current | null
-  onChoose: (optionId: string, ms: number) => void
+  /** Action à la table (mains et drills) ou pourcentage (quiz population) ; `null` = temps écoulé. */
+  onAct: (a: FreeAction | null, pct: string | null, ms: number) => void
   onSkip?: () => void
   onNext?: () => void
   nextLabel?: string
@@ -305,24 +307,44 @@ function useCountdown(seconds: number | undefined, armed: boolean, onZero: () =>
   return left
 }
 
-function TableScene({ item, table, current, onChoose, onSkip, onNext, nextLabel, seconds, fast }: SceneProps & { table: TableState }) {
+/** Ligne de contexte au-dessus de la table : d'où vient la main, tapis effectif, garde-fou, série, révision. */
+function ContextLine({ item }: { item: TrainerItemT }) {
+  const q = item.question
+  const parts: ReactNode[] = []
+  if (item.source === 'mistake' || item.source === 'manual') parts.push(<span key="src" className="tr-chip accent">{q.source && /^ta main/i.test(q.source) ? q.source.charAt(0).toUpperCase() + q.source.slice(1) : 'Une de tes mains'}</span>)
+  else if (item.source === 'preflop') parts.push(<span key="src" className="tr-chip accent">{q.kind && KIND_FR[q.kind] ? `Grille : ${KIND_FR[q.kind]}` : 'Grille préflop'}</span>)
+  else parts.push(<span key="src" className="tr-chip">{SOURCE_FR[item.source] ?? item.source}</span>)
+  if (q.eff_stack_bb !== null && q.eff_stack_bb !== undefined) parts.push(<span key="eff" className="tr-chip">tapis effectif {fmtNum(q.eff_stack_bb, 1)}{NBSP}BB</span>)
+  if (q.mode === 'rng') parts.push(<span key="rng" className="tr-chip warn">nœud mixte</span>)
+  if (typeof q.guardrail === 'string' && q.guardrail) parts.push(<span key="g" className="tr-chip warn">garde-fou {q.guardrail}</span>)
+  if (q.series) parts.push(<span key="s" className="tr-chip">transition {q.series.step}/{q.series.of}</span>)
+  if (item.sm2_reps > 0) parts.push(<span key="r" className="tr-chip">révision n° {item.sm2_reps + 1}</span>)
+  parts.push(<span key="cat" className="tr-muted">{CATEGORY_FR[item.category] ?? item.category}</span>)
+  return <div className="tr-ctx">{parts}</div>
+}
+
+function TableScene({ item, table, current, onAct, onSkip, onNext, nextLabel, seconds, fast }: SceneProps & { table: TableState }) {
   const frames = useMemo(() => buildFrames(table), [table])
   const tl = useTimeline(frames, { start: firstVoluntary(frames), autoplay: true, speedBoost: fast ? 2.5 : 1 })
   const options = useMemo(() => optionsOf(item), [item])
   const ready = tl.atEnd
   const askedAt = useRef<number | null>(null)
+  const revealRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (ready && askedAt.current === null) askedAt.current = Date.now()
   }, [ready])
-  const onZero = useCallback(() => onChoose('timeout', (seconds ?? 0) * 1000), [onChoose, seconds])
+  const onZero = useCallback(() => onAct(null, null, (seconds ?? 0) * 1000), [onAct, seconds])
   const left = useCountdown(seconds, ready && !current, onZero)
-  const choose = useCallback(
-    (id: string) => {
+  const act = useCallback(
+    (a: FreeAction) => {
       if (current) return
-      onChoose(id, askedAt.current ? Date.now() - askedAt.current : 0)
+      onAct(a, null, askedAt.current ? Date.now() - askedAt.current : 0)
     },
-    [current, onChoose],
+    [current, onAct],
   )
+  useEffect(() => {
+    if (current?.result) revealRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+  }, [current?.result])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -334,6 +356,7 @@ function TableScene({ item, table, current, onChoose, onSkip, onNext, nextLabel,
         }
         return
       }
+      if (e.key === ' ') e.preventDefault() // jamais de défilement de page pendant une question
       if (current?.result && (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault()
         onNext?.()
@@ -349,11 +372,10 @@ function TableScene({ item, table, current, onChoose, onSkip, onNext, nextLabel,
   }, [ready, current, tl, onNext, onSkip])
 
   const hero = table.seats.find((s) => s.is_hero)
-  const q = item.question
-  const showText = item.source === 'preflop'
   return (
-    <div className="ts-layout">
-      <div className="ts-main">
+    <div className="tr-layout">
+      <div className="tr-main">
+        <ContextLine item={item} />
         <PokerTable
           frame={tl.frame}
           timer={seconds && ready && !current ? { left, total: seconds } : null}
@@ -362,7 +384,7 @@ function TableScene({ item, table, current, onChoose, onSkip, onNext, nextLabel,
               <>
                 <span>La main se rejoue…</span>
                 <button type="button" onClick={tl.skipToEnd}>
-                  Passer l'animation
+                  Passer <span className="kbd">Espace</span>
                 </button>
                 <select value={tl.speed} onChange={(e) => tl.setSpeed(Number(e.target.value))} aria-label="vitesse de l'animation">
                   {SPEEDS.map((s) => (
@@ -375,100 +397,34 @@ function TableScene({ item, table, current, onChoose, onSkip, onNext, nextLabel,
             ) : undefined
           }
         />
-        <ActionBar
-          options={options}
-          active={ready && !current}
-          onChoose={choose}
-          chosen={current?.answer ?? null}
-          toCallBb={table.to_call_bb}
-          bb={table.level.bb}
-          rng={rngView(item, options)}
-          waitText={ready ? undefined : "La main se rejoue — Espace pour passer l'animation."}
-        />
-        {showText && <p className="rv-muted" style={{ textAlign: 'center', margin: '8px 0 0' }}>{q.text}</p>}
+        {!current?.result && (
+          <ActionBar state={tl.frame} active={ready && !current} onAct={act} chosen={current?.action ?? null} bb={table.level.bb} rng={rngView(item, options)} waitText={ready ? undefined : 'La main se rejoue jusqu’à ta décision.'} />
+        )}
         {ready && !current && onSkip && (
-          <p className="rv-muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>
+          <p className="tr-muted tr-skip">
             Passer cette question (non comptée) : <span className="kbd">Échap</span>
           </p>
         )}
-      </div>
-      <div className="ts-side">
         {current?.busy && <Loading text="Correction…" />}
         {current?.error && <ErrorBox error={current.error} />}
-        {current?.result ? <RevealPanel item={item} answer={current.answer} result={current.result} options={options} onNext={onNext} nextLabel={nextLabel} /> : <SituationCard item={item} table={table} />}
-        <HandHistory frame={tl.frame} pending={ready && !current ? (hero?.name ?? table.hero) : null} openAll={!!current?.result} />
+        {current?.result && (
+          <div ref={revealRef}>
+            <Reveal item={item} action={current.action} result={current.result} options={options} onNext={onNext} nextLabel={nextLabel} />
+          </div>
+        )}
       </div>
+      <aside className="tr-side">
+        <HandHistory frame={tl.frame} pending={ready && !current ? (hero?.name ?? table.hero) : null} openAll={!!current?.result} title="Historique" />
+      </aside>
     </div>
   )
 }
 
-/** Petite carte « ce que tu dois savoir » pendant la question : source, type de drill, hypothèse d'adversaire, garde-fou. */
-function SituationCard({ item, table }: { item: TrainerItemT; table: TableState }) {
-  const q = item.question
-  const vt = q.villain_type ? (VILLAIN_FR[q.villain_type] ?? q.villain_type) : null
-  const note = table.note ?? q.hypothesis
-  return (
-    <div className="rv">
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 6 }}>
-        <span className="ts-pill accent">{SOURCE_FR[item.source] ?? item.source}</span>
-        <span className="ts-pill">{CATEGORY_FR[item.category] ?? item.category}</span>
-        {q.kind && KIND_FR[q.kind] && <span className="ts-pill">{KIND_FR[q.kind]}</span>}
-        {q.mode === 'rng' && <span className="ts-pill warn">nœud mixte (RNG)</span>}
-        {q.series && (
-          <span className="ts-pill accent">
-            transition {q.series.step}/{q.series.of}
-          </span>
-        )}
-        {item.sm2_reps > 0 && <span className="ts-pill">révision n° {item.sm2_reps + 1}</span>}
-      </div>
-      <dl className="rv-kv">
-        {(vt || note) && (
-          <>
-            <dt>Adversaire</dt>
-            <dd>
-              {vt}
-              {vt && note ? ' — ' : ''}
-              {note}
-            </dd>
-          </>
-        )}
-        {q.eff_stack_bb !== null && q.eff_stack_bb !== undefined && (
-          <>
-            <dt>Tapis effectif</dt>
-            <dd>
-              {fmtNum(q.eff_stack_bb, 1)}
-              {NBSP}BB{q.depth_band ? ` (bande ${q.depth_band})` : ''}
-            </dd>
-          </>
-        )}
-        {q.guardrail && (
-          <>
-            <dt>Garde-fou</dt>
-            <dd>
-              <span className="rv-badge warn" style={{ marginLeft: 0 }}>
-                {q.guardrail}
-              </span>
-            </dd>
-          </>
-        )}
-        {table.played_at && (
-          <>
-            <dt>Main</dt>
-            <dd>une de tes mains réelles (adversaires anonymisés)</dd>
-          </>
-        )}
-      </dl>
-    </div>
-  )
-}
-
-/** Drill « population » (pas de table) : question à choix, trois pourcentages en gros boutons, puis la valeur mesurée. */
-function PopulationScene({ item, current, onChoose, onSkip, onNext, nextLabel, seconds }: SceneProps) {
-  const options = useMemo(() => optionsOf(item), [item])
+/** Quiz population (pas de table) : phrase claire, trois pourcentages, jauge après réponse. */
+function PopulationScene({ item, current, onAct, onSkip, onNext, nextLabel, seconds }: SceneProps) {
   const askedAt = useRef(Date.now())
-  const onZero = useCallback(() => onChoose('timeout', (seconds ?? 0) * 1000), [onChoose, seconds])
+  const onZero = useCallback(() => onAct(null, null, (seconds ?? 0) * 1000), [onAct, seconds])
   const left = useCountdown(seconds, !current, onZero)
-  const q = item.question
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (isTyping(e) || e.defaultPrevented) return
@@ -483,41 +439,33 @@ function PopulationScene({ item, current, onChoose, onSkip, onNext, nextLabel, s
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [current, onNext, onSkip])
-  const ctx = [
-    q.stake ? fmtStake(q.stake) : null,
-    q.players ? (q.players === 2 ? 'tête-à-tête' : `${q.players} joueurs`) : null,
-    q.position ? POSITION_FR[q.position] ?? q.position : null,
-    q.depth_band ? `tapis ${q.depth_band}${NBSP}BB` : null,
-    q.villain_type ? `population ${VILLAIN_FR[q.villain_type] ?? q.villain_type}` : null,
-  ].filter(Boolean)
   return (
-    <div className="pop-layout">
-      <div>
-        <div className="pop-card">
-          <p className="pop-context">
-            <span className="ts-pill accent">{SOURCE_FR[item.source] ?? item.source}</span> {ctx.join(' · ')}
-          </p>
-          <p className="pop-q">{q.text}</p>
-          <ActionBar options={options} active={!current} onChoose={(id) => onChoose(id, Date.now() - askedAt.current)} chosen={current?.answer ?? null} toCallBb={0} bb={null} />
-          {seconds && !current ? (
-            <p className={`rv-muted${left <= 3 ? ' loss' : ''}`} style={{ marginTop: 8 }}>
-              {left.toFixed(1)} s
-            </p>
-          ) : null}
-          {!current && onSkip && (
-            <p className="rv-muted" style={{ marginTop: 8 }}>
-              Touches <span className="kbd">1</span> <span className="kbd">2</span> <span className="kbd">3</span> · passer : <span className="kbd">Échap</span>
-            </p>
-          )}
+    <div className="tr-pop">
+      <PopulationQuiz item={item} chosen={current?.answer ?? null} result={current?.result ?? null} active={!current} onChoose={(pct) => onAct(null, pct, Date.now() - askedAt.current)} seconds={seconds} left={left} />
+      {current?.busy && <Loading text="Correction…" />}
+      {current?.error && <ErrorBox error={current.error} />}
+      {!current && onSkip && (
+        <p className="tr-muted tr-skip">
+          Touches <span className="kbd">1</span> <span className="kbd">2</span> <span className="kbd">3</span> · passer : <span className="kbd">Échap</span>
+        </p>
+      )}
+      {current?.result && onNext && (
+        <div className="rev-actions">
+          <span className="spacer" />
+          <button type="button" className="rev-next" onClick={onNext} autoFocus>
+            {nextLabel ?? 'Suivant'} <span className="kbd">Entrée</span>
+          </button>
         </div>
-      </div>
-      <div>
-        {current?.busy && <Loading text="Correction…" />}
-        {current?.error && <ErrorBox error={current.error} />}
-        {current?.result && <RevealPanel item={item} answer={current.answer} result={current.result} options={options} onNext={onNext} nextLabel={nextLabel} />}
-      </div>
+      )}
     </div>
   )
+}
+
+/** Corps de la requête de réponse : action libre (table), pourcentage (population) ou temps écoulé. */
+function answerBody(item: TrainerItemT, a: FreeAction | null, pct: string | null, ms: number, mode: Mode) {
+  const base = { item_id: item.id, response_ms: ms, mode, ...(item.question.mode === 'rng' ? { rng_draw: item.question.rng ?? null } : {}) }
+  if (a) return { ...base, action: a.kind, amount_bb: a.amount_bb ?? null }
+  return { ...base, answer: pct ?? 'timeout' }
 }
 
 // ----------------------------------------------------------------------------- séance normale
@@ -528,17 +476,21 @@ function Runner({ session, themeLabel, onDone, onAbort }: { session: TrainerSess
   const [attempts, setAttempts] = useState<Attempt[]>([])
   const [current, setCurrent] = useState<Current | null>(null)
   const item = items[idx]
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [idx])
 
-  const choose = useCallback(
-    async (id: string, ms: number) => {
+  const act = useCallback(
+    async (a: FreeAction | null, pct: string | null, ms: number) => {
       if (!item || current) return
-      setCurrent({ answer: id, result: null, error: null, busy: true })
+      setCurrent({ action: a, answer: pct, result: null, error: null, busy: true })
       try {
-        const r = await api.trainerAnswer({ item_id: item.id, answer: id, response_ms: ms, mode: 'normal', ...(item.question.mode === 'rng' ? { rng_draw: item.question.rng ?? null } : {}) })
-        setCurrent({ answer: id, result: r, error: null, busy: false })
-        setAttempts((a) => [...a, { item, answer: id, result: r, response_ms: ms }])
+        const r = await api.trainerAnswer(answerBody(item, a, pct, ms, 'normal'))
+        const answer = r.answer ?? pct ?? 'timeout'
+        setCurrent({ action: a, answer, result: r, error: null, busy: false })
+        setAttempts((x) => [...x, { item, answer, action: a, result: r, response_ms: ms, timeout: !a && !pct }])
       } catch (e) {
-        setCurrent({ answer: id, result: null, error: errMsg(e), busy: false })
+        setCurrent({ action: a, answer: pct, result: null, error: errMsg(e), busy: false })
       }
     },
     [item, current],
@@ -558,8 +510,8 @@ function Runner({ session, themeLabel, onDone, onAbort }: { session: TrainerSess
   const sum = summarize(attempts)
   return (
     <>
-      <SessionHead title="Séance" mode="normal" themeLabel={themeLabel} k={idx + 1} n={items.length} sum={sum} streak={currentStreak(attempts)} onAbort={onAbort} extra={<span className="rv-muted">{fmtNum(session.due)} à réviser · {fmtNum(session.new)} nouveaux</span>} />
-      <ItemScene key={item.id} item={item} current={current} onChoose={(id, ms) => void choose(id, ms)} onSkip={current ? undefined : next} onNext={next} nextLabel={idx + 1 >= items.length ? 'Terminer la séance' : 'Question suivante'} />
+      <SessionHead title="Séance" mode="normal" themeLabel={themeLabel} k={idx + 1} n={items.length} sum={sum} streak={currentStreak(attempts)} onAbort={onAbort} />
+      <ItemScene key={item.id} item={item} current={current} onAct={(a, pct, ms) => void act(a, pct, ms)} onSkip={current ? undefined : next} onNext={next} nextLabel={idx + 1 >= items.length ? 'Terminer la séance' : 'Question suivante'} />
     </>
   )
 }
@@ -596,18 +548,21 @@ function PressureRunner({ session, themeLabel, onDone, onAbort }: { session: Tra
   const item = batch?.items[st.k]
   const streak = currentStreak(all) + currentStreak(st.answers)
   const streakLost = st.answers.some((a) => !a.result?.correct)
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [b, st.k, st.phase])
 
   const record = useCallback(
-    async (id: string, ms: number) => {
+    async (a: FreeAction | null, pct: string | null, ms: number) => {
       if (!item || !batch || lock) return
-      setLock({ answer: id, result: null, error: null, busy: true })
+      setLock({ action: a, answer: pct, result: null, error: null, busy: true })
       let result: TrainerAnswer | null = null
       try {
-        result = await api.trainerAnswer({ item_id: item.id, answer: id, response_ms: ms, mode: 'pressure', ...(item.question.mode === 'rng' ? { rng_draw: item.question.rng ?? null } : {}) })
+        result = await api.trainerAnswer(answerBody(item, a, pct, ms, 'pressure'))
       } catch {
         result = null
       }
-      const attempt: Attempt = { item, answer: id, result, response_ms: ms, timeout: id === 'timeout' }
+      const attempt: Attempt = { item, answer: result?.answer ?? pct ?? 'timeout', action: a, result, response_ms: ms, timeout: !a && !pct }
       setSt((s) => {
         const answers = [...s.answers, attempt]
         const nextK = s.k + 1
@@ -649,7 +604,7 @@ function PressureRunner({ session, themeLabel, onDone, onAbort }: { session: Tra
   return (
     <>
       <SessionHead
-        title="Mode pression"
+        title="Pression"
         mode="pressure"
         themeLabel={themeLabel}
         k={Math.min(session.items.length, done + (st.phase === 'ask' ? 1 : 0))}
@@ -659,41 +614,35 @@ function PressureRunner({ session, themeLabel, onDone, onAbort }: { session: Tra
         streakLost={streakLost}
         onAbort={onAbort}
         extra={
-          <>
-            <span className="ts-pill warn" title={batch.rule_fr}>
-              lot {fmtNum(b + 1)} / {fmtNum(batches.length)} · {batch.stake_fr}
-            </span>
-            {st.phase === 'ask' && (
-              <span className="rv-muted" aria-label="spots du lot">
-                {batch.items.map((it, i) => (
-                  <span key={it.id} className={`ts-pill${i === st.k ? ' accent' : ''}`} style={{ marginRight: 3, opacity: i < st.k ? 0.5 : 1 }}>
-                    {i + 1}
-                  </span>
-                ))}
-              </span>
-            )}
-          </>
+          <span className="tr-head-stat" title={batch.rule_fr}>
+            <small>lot {fmtNum(b + 1)} / {fmtNum(batches.length)}</small>
+            <b>{batch.stake_fr.replace(/^enjeu\s*:\s*/i, '')}</b>
+          </span>
         }
       />
-      {st.phase === 'ask' && item && <ItemScene key={item.id} item={item} current={lock} onChoose={(id, ms) => void record(id, ms)} seconds={batch.seconds_each} fast />}
+      {st.phase === 'ask' && item && <ItemScene key={item.id} item={item} current={lock} onAct={(a, pct, ms) => void record(a, pct, ms)} seconds={batch.seconds_each} fast />}
 
       {st.phase === 'recap' && (
-        <div>
-          <h2 style={{ fontSize: '1.05rem', margin: '4px 0 8px' }}>
-            Correction du lot {fmtNum(b + 1)} <span className="rv-muted">— {batch.stake_fr} · EV perdue sur ce lot : {fmtNum(st.answers.reduce((s, a) => s + (a.result?.ev_lost_bb ?? 0), 0), 2)}{NBSP}BB</span>
+        <div className="tr-recap">
+          <h2>
+            Correction du lot {fmtNum(b + 1)}
+            <span className="tr-muted">
+              {' '}
+              · EV perdue sur ce lot : {fmtNum(st.answers.reduce((s, a) => s + (a.result?.ev_lost_bb ?? 0), 0), 2)}
+              {NBSP}BB
+            </span>
           </h2>
-          <div className="cards-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))' }}>
+          <div className="tr-recap-grid">
             {st.answers.map((a) => (
-              <div key={a.item.id}>
-                <p className="rv-muted" style={{ margin: '0 0 4px' }}>
-                  {a.item.question.text}
-                </p>
-                {a.result ? <RevealPanel item={a.item} answer={a.answer} result={a.result} options={optionsOf(a.item)} compact /> : <ErrorBox error="Réponse non enregistrée (API injoignable)." />}
+              <div key={a.item.id} className="tr-recap-item">
+                <p className="tr-muted">{a.item.question.text}</p>
+                {a.result ? <Reveal item={a.item} action={a.action ?? null} result={a.result} options={optionsOf(a.item)} compact /> : <ErrorBox error="Réponse non enregistrée (API injoignable)." />}
               </div>
             ))}
           </div>
-          <div className="rv-actions">
-            <button type="button" className="rv-next" onClick={nextBatch} autoFocus>
+          <div className="rev-actions">
+            <span className="spacer" />
+            <button type="button" className="rev-next" onClick={nextBatch} autoFocus>
               {b + 1 >= batches.length ? 'Terminer la séance' : 'Lot suivant'} <span className="kbd">Entrée</span>
             </button>
           </div>
@@ -710,11 +659,13 @@ function Summary({ attempts, mode, stats, onRestart }: { attempts: Attempt[]; mo
   const worst = [...attempts].filter((a) => (a.result?.ev_lost_bb ?? 0) > 0).sort((a, b) => (b.result?.ev_lost_bb ?? 0) - (a.result?.ev_lost_bb ?? 0)).slice(0, 5)
   const tone = s.grade === 'A' || s.grade === 'B' ? 'good' : s.grade === 'C' ? 'warn' : 'bad'
   return (
-    <div>
-      <div className="ts-head">
-        <span className="ts-title">Séance terminée</span>
-        <span className={`ts-pill ${mode === 'pressure' ? 'bad' : 'accent'}`}>{mode === 'pressure' ? 'pression' : 'normal'}</span>
-        <span className="rv-muted">le score est l'EV perdue moyenne ; le taux de bonnes réponses est secondaire</span>
+    <div className="tr-summary">
+      <div className="tr-head">
+        <span className="tr-head-title">
+          Séance terminée
+          {mode === 'pressure' ? <span className="tr-pill bad">pression</span> : null}
+        </span>
+        <span className="tr-muted">le score est l'EV perdue moyenne ; le taux de bonnes réponses est secondaire</span>
       </div>
       {s.n === 0 ? (
         <Notice>Aucune question répondue.</Notice>
@@ -759,7 +710,7 @@ function Summary({ attempts, mode, stats, onRestart }: { attempts: Attempt[]; mo
           <strong>À revoir (ce qui a coûté le plus)</strong>
           <ul className="rp-list" style={{ marginTop: 6 }}>
             {worst.map((a) => (
-              <li key={a.item.id} style={{ padding: '5px 0' }}>
+              <li key={a.item.id} style={{ padding: '6px 0' }}>
                 <span className="loss" style={{ fontWeight: 700 }}>
                   −{fmtNum(a.result?.ev_lost_bb ?? 0, 2)}
                   {NBSP}BB
@@ -777,13 +728,13 @@ function Summary({ attempts, mode, stats, onRestart }: { attempts: Attempt[]; mo
         </div>
       )}
       {stats && (
-        <p className="rv-muted" style={{ marginTop: 8 }}>
+        <p className="tr-muted" style={{ marginTop: 8 }}>
           {stats.daily.advice_fr}
           {stats.recent_grade ? ` · ${stats.recent_grade.label_fr}` : ''}
         </p>
       )}
-      <div className="rv-actions">
-        <button type="button" className="rv-next" onClick={onRestart}>
+      <div className="rev-actions">
+        <button type="button" className="rev-next" onClick={onRestart}>
           Nouvelle séance
         </button>
         <Link className="rv-small-btn" to="/entraineur?tab=cursus">

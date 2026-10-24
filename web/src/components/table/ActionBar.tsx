@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fmtNum, NBSP } from '../../format'
-import type { TableOption } from '../../tableTypes'
-import { bbChips, groupOptions, isShove, optionAmount, optionLabelFr, optionVerb } from './replay'
+import type { FreeAction, TableFrame, TableState } from '../../tableTypes'
+import { legalActions, roundStep, type Legal } from './actions'
+import { bbChips, bbTxt } from './replay'
 
 export interface RngView {
   draw: number
@@ -11,16 +12,15 @@ export interface RngView {
 }
 
 export interface ActionBarProps {
-  options: TableOption[]
+  state: TableState | TableFrame
   /** Accepte les clics et le clavier. */
   active: boolean
-  onChoose: (id: string) => void
-  /** Option déjà choisie (barre figée après réponse). */
-  chosen?: string | null
-  toCallBb: number
+  onAct: (a: FreeAction) => void
+  /** Action déjà choisie (barre figée après réponse). */
+  chosen?: FreeAction | null
   bb: number | null
   rng?: RngView | null
-  /** Texte quand la barre est inactive (« l'animation se joue… »). */
+  /** Texte quand la barre est inactive (« la main se rejoue… »). */
   waitText?: string
   extra?: ReactNode
 }
@@ -31,135 +31,121 @@ function isTyping(e: KeyboardEvent): boolean {
 }
 
 /**
- * Barre d'action façon Winamax : [Se coucher] [Parole / Suivre X] [Miser / Relancer / Tapis]. Plusieurs tailles →
- * le bouton agressif ouvre une rangée (1/2/3, flèches, Entrée). Touches F / C / R / A ; les options absentes sont grisées.
- * Les drills « population » (pourcentages) affichent leurs choix en gros boutons 1/2/3.
+ * Barre d'action façon Winamax : crans de taille + curseur + montant, puis [Se coucher] [Parole / Suivre X]
+ * [Miser X / Relancer à X / Tapis]. Toutes les actions légales sont toujours proposées ; la correspondance avec le
+ * menu évalué se fait après coup (serveur ou `matchAction`). Touches F / C / R / A, 1–5 crans, ← → curseur, Entrée.
  */
-export function ActionBar({ options, active, onChoose, chosen, toCallBb, bb, rng, waitText, extra }: ActionBarProps) {
-  const g = useMemo(() => groupOptions(options), [options])
-  const [open, setOpen] = useState(false)
-  const [focus, setFocus] = useState(0)
-  const sizes = g.aggressive
-  const shove = sizes.find((o) => isShove(o.id)) ?? null
-  const single = sizes.length === 1 ? sizes[0]! : null
+export function ActionBar({ state, active, onAct, chosen, bb, rng, waitText, extra }: ActionBarProps) {
+  const legal: Legal = useMemo(() => legalActions(state), [state])
+  const sz = legal.sizing
+  const [amount, setAmount] = useState<number>(sz ? sz.min : 0)
+  const [text, setText] = useState<string>('')
   const locked = !active || !!chosen
+  const numRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    setOpen(false)
-    setFocus(0)
-  }, [options])
+    setAmount(sz ? sz.min : 0)
+    setText('')
+  }, [sz])
 
-  const choose = useCallback(
-    (o: TableOption | null | undefined) => {
-      if (!o || locked) return
-      setOpen(false)
-      onChoose(o.id)
+  const clamp = useCallback((x: number) => (sz ? Math.min(sz.max, Math.max(sz.min, x)) : 0), [sz])
+  const setAmt = useCallback(
+    (x: number) => {
+      const v = clamp(x)
+      setAmount(v)
+      setText('')
     },
-    [locked, onChoose],
+    [clamp],
   )
+  const isAllIn = !!sz && amount >= sz.max - 1e-9
+  /** Plus qu'une relance possible : tout le tapis → pas de curseur, juste le bouton Tapis. */
+  const onlyAllIn = !!sz && sz.min >= sz.max - 1e-9
+  const aggressive: FreeAction | null = sz ? (isAllIn ? { kind: 'allin', amount_bb: sz.max } : { kind: sz.kind, amount_bb: amount }) : null
 
-  const pressR = useCallback(() => {
-    if (locked || sizes.length === 0) return
-    if (single) choose(single)
-    else {
-      setOpen((v) => !v)
-      setFocus(Math.max(0, sizes.findIndex((o) => !isShove(o.id))))
-    }
-  }, [locked, sizes, single, choose])
+  const act = useCallback(
+    (a: FreeAction | null) => {
+      if (!a || locked) return
+      onAct(a)
+    },
+    [locked, onAct],
+  )
 
   useEffect(() => {
     if (locked) return
     function onKey(e: KeyboardEvent) {
-      if (isTyping(e) || e.altKey || e.ctrlKey || e.metaKey) return
+      if (e.altKey || e.ctrlKey || e.metaKey) return
+      const typing = isTyping(e)
       const k = e.key
       const upper = k.length === 1 ? k.toUpperCase() : k
-      if (g.other.length > 0 && /^[1-9]$/.test(k)) {
-        const o = g.other[Number(k) - 1]
-        if (o) {
+      if (typing && k !== 'Enter' && k !== 'Escape') return
+      if (upper === 'F') {
+        e.preventDefault()
+        act({ kind: 'fold' })
+      } else if (upper === 'C') {
+        e.preventDefault()
+        act(legal.canCheck ? { kind: 'check' } : legal.canCall ? { kind: 'call', amount_bb: legal.callAmount } : null)
+      } else if (upper === 'A') {
+        e.preventDefault()
+        if (sz) act({ kind: 'allin', amount_bb: sz.max })
+        else if (legal.callIsAllIn) act({ kind: 'call', amount_bb: legal.callAmount })
+      } else if (upper === 'R' || k === 'Enter') {
+        if (!sz) return
+        e.preventDefault()
+        if (typing) (e.target as HTMLInputElement).blur()
+        act(aggressive)
+      } else if (sz && /^[1-5]$/.test(k)) {
+        const p = sz.presets.find((x) => x.key === k)
+        if (p) {
           e.preventDefault()
-          choose(o)
+          setAmt(p.amount)
         }
-        return
-      }
-      if (upper === 'F' && g.fold) {
+      } else if (sz && (k === 'ArrowRight' || k === 'ArrowUp')) {
         e.preventDefault()
-        choose(g.fold)
-      } else if (upper === 'C' && g.passive) {
+        setAmt(roundStep(amount + sz.step, sz.step))
+      } else if (sz && (k === 'ArrowLeft' || k === 'ArrowDown')) {
         e.preventDefault()
-        choose(g.passive)
-      } else if (upper === 'A' && shove) {
-        e.preventDefault()
-        choose(shove)
-      } else if (upper === 'R') {
-        e.preventDefault()
-        pressR()
-      } else if (open) {
-        if (/^[1-9]$/.test(k)) {
-          const o = sizes[Number(k) - 1]
-          if (o) {
-            e.preventDefault()
-            choose(o)
-          }
-        } else if (k === 'ArrowLeft' || k === 'ArrowUp') {
-          e.preventDefault()
-          setFocus((f) => (f - 1 + sizes.length) % sizes.length)
-        } else if (k === 'ArrowRight' || k === 'ArrowDown') {
-          e.preventDefault()
-          setFocus((f) => (f + 1) % sizes.length)
-        } else if (k === 'Enter') {
-          e.preventDefault()
-          choose(sizes[focus])
-        } else if (k === 'Escape') {
-          e.preventDefault()
-          setOpen(false)
-        }
+        setAmt(roundStep(amount - sz.step, sz.step))
+      } else if (k === 'Escape' && typing) {
+        ;(e.target as HTMLInputElement).blur()
       }
     }
-    // phase de capture : la barre traite F/C/R/A, chiffres, flèches, Entrée, Échap avant les raccourcis de la page,
-    // qui ignorent les événements déjà traités (`defaultPrevented`).
+    // phase de capture : la barre traite ses touches avant les raccourcis de la page (`defaultPrevented`).
     window.addEventListener('keydown', onKey, true)
     return () => window.removeEventListener('keydown', onKey, true)
-  }, [locked, g, shove, sizes, open, focus, choose, pressR])
+  }, [locked, legal, sz, aggressive, amount, act, setAmt])
 
-  const aggLabel = (): { verb: string; amount: string; key: string } => {
-    if (single) return { verb: optionVerb(single), amount: optionAmount(single), key: isShove(single.id) ? 'A' : 'R' }
-    if (sizes.length === 0) return { verb: 'Relancer', amount: '', key: 'R' }
-    const nonShove = sizes.filter((o) => !isShove(o.id))
-    const verb = nonShove.length ? optionVerb(nonShove[0]!) : 'Tapis'
-    return { verb, amount: `${fmtNum(sizes.length)} tailles`, key: 'R' }
-  }
-  const agg = aggLabel()
-  const chosenIn = (ids: (string | undefined)[]) => !!chosen && ids.includes(chosen)
+  const chosenKind = chosen?.kind ?? null
+  const chips = (x: number) => (bb ? ` (${fmtNum(Math.round(x * bb))})` : '')
+  const aggLabel = sz
+    ? isAllIn
+      ? `Tapis ${bbTxt(sz.max)}`
+      : sz.kind === 'bet'
+        ? `Miser ${bbTxt(amount)}`
+        : `Relancer à ${bbTxt(amount)}`
+    : 'Relancer'
+  const passiveLabel = legal.canCheck ? 'Parole' : legal.callIsAllIn ? `Tapis ${bbTxt(legal.callAmount)}` : `Suivre ${bbTxt(legal.callAmount)}`
+  const passiveAction: FreeAction | null = legal.canCheck ? { kind: 'check' } : legal.canCall ? { kind: 'call', amount_bb: legal.callAmount } : null
 
-  if (g.other.length > 0 && !g.fold && !g.passive && sizes.length === 0) {
-    return (
-      <div className="ab" aria-label="choix">
-        <div className="pop-choices">
-          {g.other.map((o, i) => (
-            <button key={o.id} type="button" className={`ab-btn other${chosen === o.id ? ' chosen' : ''}`} disabled={locked} onClick={() => choose(o)}>
-              <span className="ab-key">{i + 1}</span>
-              {o.label || o.id}
-            </button>
-          ))}
-        </div>
-        {!active && waitText && <div className="ab-wait">{waitText}</div>}
-      </div>
-    )
+  function commitText() {
+    if (!sz) return
+    const v = Number(text.replace(',', '.'))
+    if (Number.isFinite(v) && v > 0) setAmt(roundStep(v, 0.01))
+    else setText('')
   }
 
   return (
-    <div className="ab" aria-label="barre d'action">
-      <div className="ab-info">
-        {toCallBb > 0 ? (
+    <div className={`wx${locked ? ' locked' : ''}`} aria-label="barre d'action">
+      <div className="wx-top">
+        {legal.canCall ? (
           <span>
-            À payer : <strong>{bbChips(toCallBb, bb)}</strong>
+            À payer <strong>{bbChips(legal.callAmount, bb)}</strong>
           </span>
         ) : (
-          <span>Rien à payer</span>
+          <span className="wx-muted">Rien à payer</span>
         )}
         {rng && (
-          <span className="ab-rng" title="nœud mixte : le tirage décide entre les deux actions">
-            <span className="ab-rng-draw">{fmtNum(rng.draw)}</span>
+          <span className="wx-rng" title="nœud mixte : le tirage décide entre les deux actions">
+            <span className="wx-rng-draw">{fmtNum(rng.draw)}</span>
             <span>
               tirage sur 100 · &lt;{NBSP}{fmtNum(rng.threshold)} → {rng.actionLabel}
               {rng.altLabel ? `, sinon ${rng.altLabel}` : ''}
@@ -168,62 +154,82 @@ export function ActionBar({ options, active, onChoose, chosen, toCallBb, bb, rng
         )}
         {extra}
         <span className="spacer" />
-        <span className="rv-muted">
-          <span className="kbd">F</span> <span className="kbd">C</span> <span className="kbd">R</span> <span className="kbd">A</span>
-          {sizes.length > 1 ? (
-            <>
-              {' '}
-              · tailles <span className="kbd">1</span>…<span className="kbd">{sizes.length}</span>
-            </>
-          ) : null}
-        </span>
+        {!locked && (
+          <span className="wx-keys" aria-hidden="true">
+            <span className="kbd">F</span> <span className="kbd">C</span> <span className="kbd">R</span> <span className="kbd">A</span>
+            {sz && !onlyAllIn ? (
+              <>
+                {' '}
+                · crans <span className="kbd">1</span>…<span className="kbd">{sz.presets.length}</span> · <span className="kbd">←</span>
+                <span className="kbd">→</span>
+              </>
+            ) : null}
+          </span>
+        )}
       </div>
 
-      {open && sizes.length > 1 && (
-        <div className="ab-sizes" role="group" aria-label="tailles">
-          {sizes.map((o, i) => (
-            <button
-              key={o.id}
-              type="button"
-              className={`ab-size${isShove(o.id) ? ' shove' : ''}${i === focus ? ' focus' : ''}`}
-              disabled={locked}
-              onMouseEnter={() => setFocus(i)}
-              onClick={() => choose(o)}
-              title={optionLabelFr(o)}
-            >
-              <span>
-                <span className="ab-key">{isShove(o.id) && shove === o ? 'A' : i + 1}</span>
-                {optionVerb(o)}
-              </span>
-              <span className="ab-amount">{optionAmount(o) || '—'}</span>
+      {sz && !locked && !onlyAllIn && (
+        <div className="wx-size" role="group" aria-label="taille de la mise">
+          <div className="wx-presets">
+            {sz.presets.map((p) => (
+              <button key={p.label} type="button" className={`wx-preset${Math.abs(p.amount - amount) < 1e-9 ? ' on' : ''}${p.label === 'Tapis' ? ' allin' : ''}`} onClick={() => setAmt(p.amount)} title={`${p.label} : ${bbTxt(p.amount)}${chips(p.amount)}`}>
+                <span className="wx-preset-key">{p.key}</span>
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <div className="wx-slider">
+            <button type="button" className="wx-step" onClick={() => setAmt(roundStep(amount - sz.step, sz.step))} aria-label="moins" disabled={amount <= sz.min + 1e-9}>
+              −
             </button>
-          ))}
+            <input type="range" min={sz.min} max={sz.max} step={sz.step} value={amount} onChange={(e) => setAmt(Number(e.target.value))} aria-label="montant" />
+            <button type="button" className="wx-step" onClick={() => setAmt(roundStep(amount + sz.step, sz.step))} aria-label="plus" disabled={amount >= sz.max - 1e-9}>
+              +
+            </button>
+            <label className="wx-amount">
+              <input
+                ref={numRef}
+                type="text"
+                inputMode="decimal"
+                value={text !== '' ? text : amount.toLocaleString('fr-FR', { maximumFractionDigits: 2 })}
+                onChange={(e) => setText(e.target.value)}
+                onFocus={() => setText(amount.toLocaleString('fr-FR', { maximumFractionDigits: 2 }))}
+                onBlur={commitText}
+                aria-label="montant en grosses blindes"
+              />
+              <span>BB{bb ? <small>{chips(amount)}</small> : null}</span>
+            </label>
+          </div>
         </div>
       )}
 
-      <div className="ab-row">
-        <button type="button" className={`ab-btn fold${chosenIn([g.fold?.id]) ? ' chosen' : ''}`} disabled={locked || !g.fold} onClick={() => choose(g.fold)} title={g.fold ? 'Se coucher (F)' : 'pas une option dans ce spot'}>
-          <span className="ab-key">F</span>
+      <div className="wx-btns">
+        <button type="button" className={`wx-btn fold${chosenKind === 'fold' ? ' chosen' : ''}`} disabled={locked} onClick={() => act({ kind: 'fold' })}>
+          <span className="wx-key">F</span>
           Se coucher
         </button>
-        <button type="button" className={`ab-btn passive${chosenIn([g.passive?.id]) ? ' chosen' : ''}`} disabled={locked || !g.passive} onClick={() => choose(g.passive)} title={g.passive ? `${optionLabelFr(g.passive)} (C)` : 'pas une option dans ce spot'}>
-          <span className="ab-key">C</span>
-          {g.passive ? optionVerb(g.passive) : toCallBb > 0 ? 'Suivre' : 'Parole'}
-          {g.passive && optionAmount(g.passive) ? <span className="ab-amount">{optionAmount(g.passive)}</span> : null}
+        <button type="button" className={`wx-btn passive${chosenKind === 'check' || chosenKind === 'call' ? ' chosen' : ''}`} disabled={locked || !passiveAction} onClick={() => act(passiveAction)}>
+          <span className="wx-key">C</span>
+          {chosen && (chosen.kind === 'check' || chosen.kind === 'call') ? passiveLabel : passiveLabel}
+          {legal.canCall && bb ? <small className="wx-chips">{chips(legal.callAmount).trim()}</small> : null}
         </button>
         <button
           type="button"
-          className={`ab-btn aggressive${sizes.length > 1 ? (open ? ' open' : ' closed') : ''}${chosenIn(sizes.map((o) => o.id)) ? ' chosen' : ''}`}
-          disabled={locked || sizes.length === 0}
-          onClick={pressR}
-          title={sizes.length === 0 ? 'pas une option dans ce spot' : single ? `${optionLabelFr(single)} (${agg.key})` : 'choisir une taille (R)'}
+          className={`wx-btn aggressive${isAllIn ? ' allin' : ''}${chosenKind === 'bet' || chosenKind === 'raise' || chosenKind === 'allin' ? ' chosen' : ''}`}
+          disabled={locked || !sz}
+          onClick={() => act(aggressive)}
+          title={sz ? `${aggLabel} (R / Entrée) · tapis direct : A` : "plus de relance possible : tout ton tapis part en suivant"}
         >
-          <span className="ab-key">{agg.key}</span>
-          {agg.verb}
-          {agg.amount ? <span className="ab-amount">{agg.amount}</span> : null}
+          <span className="wx-key">{isAllIn ? 'A' : 'R'}</span>
+          {chosen && (chosen.kind === 'bet' || chosen.kind === 'raise' || chosen.kind === 'allin')
+            ? chosen.kind === 'allin'
+              ? `Tapis ${bbTxt(chosen.amount_bb ?? sz?.max ?? 0)}`
+              : `${chosen.kind === 'bet' ? 'Miser' : 'Relancer à'} ${bbTxt(chosen.amount_bb ?? 0)}`
+            : aggLabel}
+          {sz && bb ? <small className="wx-chips">{chips(isAllIn ? sz.max : amount).trim()}</small> : null}
         </button>
       </div>
-      {!active && waitText && <div className="ab-wait">{waitText}</div>}
+      {!active && waitText && <div className="wx-wait">{waitText}</div>}
     </div>
   )
 }

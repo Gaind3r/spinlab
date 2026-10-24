@@ -7,13 +7,14 @@ import { fmtBB, fmtDateTime, fmtNum, fmtPct, NBSP } from '../format'
 import { ErrorBox, Loading } from '../components/ui'
 import { optionFr, verdictFr } from '../decisionText'
 import { loadPreMode, loadStats, resetStats, savePreMode, saveStats, type SessionStats } from '../preDecision'
-import type { TableOption, TableState, TableStreet } from '../tableTypes'
+import type { FreeAction, TableState, TableStreet } from '../tableTypes'
 import { PokerTable } from '../components/table/PokerTable'
 import { ActionBar } from '../components/table/ActionBar'
+import { freeActionLabel, matchAction } from '../components/table/actions'
 import { HandHistory, type HistoryBadge } from '../components/table/HandHistory'
 import { DecisionCard, type LocalAnswer, type TrainState } from '../components/table/DecisionCard'
 import { useTimeline } from '../components/table/useTimeline'
-import { STREET_LABEL, bbChips, firstVoluntary, framesFromHand, optionLabelFr, optionsFromEv, streetsOf } from '../components/table/replay'
+import { STREET_LABEL, bbChips, firstVoluntary, framesFromHand, optionLabelFr, optionsFromEv, streetsOf, withTags } from '../components/table/replay'
 
 const POS_FR: Record<string, string> = { BTN: 'bouton', SB: 'petite blinde', BB: 'grosse blinde' }
 const VERDICT_TONE: Record<string, string> = { mistake: 'bad', missed_value: 'warn', borderline: 'warn', good: 'good', strong: 'good' }
@@ -34,7 +35,7 @@ export function ReplayerPage() {
 }
 
 function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisions }: { h: HandDetail; decisions: Decisions | null; decisionsError: ApiError | null; decisionsLoading: boolean; reloadDecisions: () => void }) {
-  const frames = useMemo(() => framesFromHand(h), [h])
+  const frames = useMemo(() => withTags(framesFromHand(h), decisions?.villain_labels), [h, decisions])
   const start = useMemo(() => firstVoluntary(frames), [frames])
   const spots = useMemo(() => decisions?.spots ?? [], [decisions])
   const spotByOrd = useMemo(() => new Map(spots.map((s) => [s.action_ord, s])), [spots])
@@ -127,16 +128,19 @@ function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisi
   }
 
   const answer = useCallback(
-    (optionId: string) => {
+    (a: FreeAction) => {
       if (!pending) return
       const rows = pending.ev_table
-      const row = rows.find((r) => r.option === optionId)
+      const opts = states[pending.action_ord]?.options ?? optionsFromEv(rows, frame)
+      const m = matchAction(a, opts, frame)
+      let row: { option: string; ev_bb: number } | undefined = rows.find((r) => r.option === m.option)
+      if (m.option === 'fold' && !row && frame.to_call_bb > 0) row = { option: 'fold', ev_bb: 0 }
       if (!row || rows.length === 0) {
-        setFlash(`Option « ${optionFr(optionId)} » absente de l'évaluation de ce spot : choisis une autre action.`)
+        setFlash(m.option === 'hors_menu' ? `${m.note.charAt(0).toUpperCase()}${m.note.slice(1)}. Choisis une autre taille.` : `Option « ${optionFr(m.option)} » absente de l'évaluation de ce spot : choisis une autre action.`)
         return
       }
-      const best = rows.reduce((a, b) => (b.ev_bb > a.ev_bb ? b : a))
-      const res: LocalAnswer = { option: row.option, ev_bb: row.ev_bb, best_option: best.option, ev_best_bb: best.ev_bb, lost_bb: Math.max(0, best.ev_bb - row.ev_bb) }
+      const best = rows.reduce((x, y) => (y.ev_bb > x.ev_bb ? y : x))
+      const res: LocalAnswer = { option: row.option, ev_bb: row.ev_bb, best_option: best.option, ev_best_bb: best.ev_bb, lost_bb: Math.max(0, best.ev_bb - row.ev_bb), note: m.note || undefined, played: freeActionLabel(a) }
       setFlash(null)
       setAnswers((a) => ({ ...a, [pending.id]: res }))
       const s: SessionStats = { decisions: stats.decisions + 1, lost_bb: stats.lost_bb + res.lost_bb, best: stats.best + (res.lost_bb < 0.005 ? 1 : 0) }
@@ -144,7 +148,7 @@ function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisi
       saveStats(s)
       tl.setIndex(index + 1)
     },
-    [pending, stats, tl, index],
+    [pending, stats, tl, index, states, frame],
   )
   const skip = useCallback(() => {
     if (!pending) return
@@ -202,7 +206,6 @@ function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisi
     return () => window.removeEventListener('keydown', onKey)
   })
 
-  const pendingOptions: TableOption[] = pending ? (states[pending.action_ord]?.options ?? optionsFromEv(pending.ev_table, frame)) : []
   const shownAnswer = shownSpot ? (answers[shownSpot.id] ?? null) : null
   const badges = new Map<number, HistoryBadge>()
   for (const s of spots) {
@@ -315,7 +318,7 @@ function Replayer({ h, decisions, decisionsError, decisionsLoading, reloadDecisi
             </span>
           </div>
           {pending && (
-            <ActionBar options={pendingOptions} active onChoose={answer} toCallBb={frame.to_call_bb} bb={h.bb} extra={<span className="ts-pill accent">À toi de jouer</span>} />
+            <ActionBar state={frame} active onAct={answer} bb={h.bb} extra={<span className="ts-pill accent">À toi de jouer</span>} />
           )}
           {pending && (
             <p className="rv-muted" style={{ textAlign: 'center', margin: '6px 0 0' }}>

@@ -13,6 +13,9 @@ export interface LocalAnswer {
   best_option: string
   ev_best_bb: number
   lost_bb: number
+  /** Correspondance d'une taille libre vers l'option évaluée (« mise de 50 % classée comme ⅔ pot ») et action jouée. */
+  note?: string
+  played?: string
 }
 
 export interface TrainState {
@@ -85,7 +88,7 @@ export function DecisionCard({ spot, label, index, answer, options, onTrain, tra
 
       {answer && (
         <p className="rv-line">
-          Ta réponse : <strong className="mine">{labelOf(answer.option)}</strong> (EV {fmtSigned(answer.ev_bb, 2)}{NBSP}BB) · meilleure : <strong className="best">{labelOf(answer.best_option)}</strong> (EV{' '}
+          Ta réponse : <strong className="mine">{answer.played ?? labelOf(answer.option)}</strong>{answer.note ? <span className="rv-muted"> ({answer.note})</span> : null} (EV {fmtSigned(answer.ev_bb, 2)}{NBSP}BB) · meilleure : <strong className="best">{labelOf(answer.best_option)}</strong> (EV{' '}
           {fmtSigned(answer.ev_best_bb, 2)}{NBSP}BB)
         </p>
       )}

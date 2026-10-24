@@ -26,6 +26,8 @@ export interface TableSeat {
   folded: boolean
   allin: boolean
   to_act: boolean
+  /** Étiquette d'adversaire (classifieur) affichée sur la plaque, comme une note Winamax ; null pour le héros ou sans avis. */
+  tag?: { label: string; sub: string | null; type: string } | null
 }
 
 export interface TableAction {
@@ -83,6 +85,16 @@ export interface TableState {
   /** Présents sur `/api/hands/{id}/state?ord=N` quand N est une décision du héros. */
   spot_id?: number | null
   options?: TableOption[]
+  /** Cadre du menu complet : `raw` (EV brutes cohérentes) ou `zone` (préflop : la grille tranche), coût retenu, action jouée. */
+  menu?: { mode: 'raw' | 'zone'; note: string | null; cost_bb: number | null; taken: string | null } | null
+}
+
+/** Action libre façon Winamax : ce que le joueur fait à la table, avant toute correspondance avec le menu évalué. */
+export type FreeActionKind = 'fold' | 'check' | 'call' | 'bet' | 'raise' | 'allin'
+export interface FreeAction {
+  kind: FreeActionKind
+  /** Montant en BB : mise, ou total « à » de la relance ; absent pour se coucher / parole / suivre / tapis. */
+  amount_bb?: number | null
 }
 
 /** Une image de la main : l'état de table après `index` actions, plus de quoi l'afficher et l'animer. */

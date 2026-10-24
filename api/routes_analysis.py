@@ -103,12 +103,21 @@ def hand_state(hand_id: str, ord: Optional[int] = None):
         h = load_hand(conn, hand_id)
         if not h:
             raise HTTPException(404, "main inconnue")
-        state = table_state_from_hand(h, upto_ord=ord)
+        from api.routes_trainer import _tags_for as _tags
+        state = table_state_from_hand(h, upto_ord=ord, tags=_tags(conn, h.tournament_id, h.hero))
         spot = conn.execute("SELECT id FROM spots WHERE hand_id = ? AND action_ord = ?", (hand_id, ord if ord is not None else -1)).fetchone()
         if spot:
-            evs = conn.execute("SELECT option, ev_bb FROM evaluations WHERE spot_id = ? AND hypothesis = 'population' ORDER BY ev_bb DESC", (spot["id"],)).fetchall()
+            from api.routes_trainer import _spot_menu
+            from core.trainer.table_state import OPTION_LABEL, OPTION_KEY
             state["spot_id"] = spot["id"]
-            state["options"] = options_with_amounts([e["option"] for e in evs], state, [{"option": e["option"], "ev_bb": e["ev_bb"]} for e in evs])
+            menu = _spot_menu(conn, spot["id"], state)
+            if menu:
+                state["menu"] = {k: menu[k] for k in ("mode", "note", "cost_bb", "taken")}
+                state["options"] = [{"id": o["option"], "label": OPTION_LABEL.get(o["option"], o["option"]), "key": OPTION_KEY.get(o["option"], ""),
+                                     "amount_bb": o["amount_bb"], "ev_bb": o["ev_bb"]} for o in menu["options"]]
+            else:
+                evs = conn.execute("SELECT option, ev_bb FROM evaluations WHERE spot_id = ? AND hypothesis = 'population' ORDER BY ev_bb DESC", (spot["id"],)).fetchall()
+                state["options"] = options_with_amounts([e["option"] for e in evs], state, [{"option": e["option"], "ev_bb": e["ev_bb"]} for e in evs])
         return state
 
 

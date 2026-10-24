@@ -331,3 +331,49 @@ sans toucher à `core/` ; trois routes ajoutées côté API pour servir des éta
 - `DecisionPanel.tsx` n'est plus utilisé (remplacé par `DecisionCard`), laissé en place.
 - Six réponses de test envoyées à l'entraîneur le 24/10 à 15h11 (items 1, 5289, 10, 53, 5378, 5262) : elles comptent
   dans l'historique SM-2 du joueur ; sans conséquence au-delà d'une révision décalée.
+
+
+## Entraîneur v2 (24/10/2026, soir)
+Retour du joueur après la refonte : les quiz population avec pourcentages sont incompréhensibles, les décisions n'offrent
+pas toutes les actions de Winamax avec les bonnes tailles, l'écran reste trop serré ; l'entraîneur sera l'écran le plus
+utilisé et doit permettre de travailler efficacement.
+
+**Fait**
+- **Menu complet par spot** (`core/trainer/menu.py`, `build_menu`) : pour une main réelle, toutes les options évaluées
+  par le moteur (table `evaluations`, hypothèse population) avec leur taille (`size_bb`), cadrées par le verdict (bonne
+  option, action jouée, coût gradué). « Jeter = 0 BB » ajouté quand le héros fait face à une mise. Deux cadres :
+  `raw` (la bonne option est aussi la meilleure EV brute : 88 % des 5 214 items) et `zone` (préflop : la zone solveur
+  tranche contre l'EV brute approchée, écart médian 0,27 BB, p90 0,55) où seules la bonne option (+coût) et l'action
+  jouée (0) portent une EV et toute déviation coûte le coût gradué du verdict.
+- **Action libre façon Winamax** (`match_action`) : se coucher / parole / suivre / miser X / relancer à X / tapis →
+  option évaluée la plus proche. Mises par bande de taille de la population (< 45 % petite, 45–80 % moyenne, > 80 %
+  grosse) ; relance « proche » jusqu'à ×1,5 d'une taille évaluée (note affichée), au-delà « hors menu » = comptée comme
+  la pire option du menu (convention existante « réponse non évaluée ») ; ≥ 85 % du tapis = tapis. `POST
+  /api/trainer/answer` accepte `action` + `amount_bb` et renvoie `matched` (option, note). Même règle côté web pour le
+  replayer (`components/table/actions.ts`).
+- **Score** (`score_choice`) : bonne option → 0 ; action réellement jouée → coût gradué du verdict ; autre option →
+  écart d'EV brute ; mode zone → coût gradué pour toute déviation. Les quiz population et nœuds mixtes gardent le score
+  historique (`core/trainer/score.py`).
+- **Étiquettes d'adversaire** sur les sièges (`seat.tag` : récréatif · limpeur, reg, inconnu ; drills : Nash /
+  population) depuis `villain_labels`, dans l'entraîneur et le replayer.
+- **Quiz population** : au plus deux par séance, phrase claire construite depuis les champs structurés, jauge de la
+  valeur mesurée avec intervalle à 95 % et n.
+- Interface : barre d'action identique à Winamax (crans, curseur, montant en BB et jetons, touches), correction large
+  sous la table avec l'EV de chaque option en barres et les faits clés, écran en mode focus, historique aéré. Détails
+  dans `web/NOTES_WEB.md`.
+- Tests : `tests/test_trainer_menu.py` (menu, correspondance, score), `tests/test_api.py` (menu complet, action libre,
+  état d'une main avec étiquettes).
+
+**Décisions**
+- Le moteur n'est pas modifié : le menu complet relit ses évaluations ; les 613 items « zone » (préflop) gardent le
+  verdict de la zone solveur, l'EV brute des autres options n'est pas montrée comme autorité.
+- Une taille absente du menu est une information pour le joueur (« à cette profondeur, le menu est 2 BB ou tapis »), pas une
+  interpolation d'EV.
+- Correction de passage : `core.trainer` est importé au chargement de l'API (deux requêtes simultanées au premier appel
+  provoquaient un import partiel).
+
+**Reste**
+- Le replayer note localement sans coût gradué (écart d'EV brute) : cohérent avec son usage de revue, différent du score
+  de l'entraîneur sur les items « zone ».
+- Drill « transition » et item à plus de trois tailles non vus en vrai ; « temps écoulé » en pression vérifié en code
+  seulement.

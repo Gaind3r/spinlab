@@ -106,3 +106,25 @@ def test_coach_routes(client):
     txt = client.get("/api/coach/export?limit=2").text
     assert "BB" in txt
     assert "sessions" in client.get("/api/coach/sessions").json()
+
+
+def test_trainer_item_has_full_menu_and_free_answer(client):
+    s = client.get("/api/trainer/session?n=20").json()
+    real = [i for i in s["items"] if i["spot_id"] and i.get("table") and i["table"].get("menu")]
+    assert real, "au moins une main réelle avec menu complet dans la séance"
+    it = real[0]
+    t = it["table"]
+    assert t["menu"]["mode"] in ("raw", "zone")
+    ids = [o["id"] for o in t["options"]]
+    assert set(ids) >= {o["option"] for o in it["ev_table"]} and len(ids) >= 2
+    # étiquette d'adversaire sur un siège adverse quand le classifieur a parlé
+    assert all(("tag" in seat) for seat in t["seats"])
+    # action libre : se coucher est toujours accepté ; une mise libre est ramenée à une option du menu
+    r = client.post("/api/trainer/answer", json={"item_id": it["id"], "action": "fold", "response_ms": 1200}).json()
+    assert r["matched"]["option"] == "fold" and isinstance(r["ev_lost_bb"], float) and r["ev_table"]
+    hero = next(x for x in t["seats"] if x["is_hero"])
+    r2 = client.post("/api/trainer/answer", json={"item_id": it["id"], "action": "raise", "amount_bb": round(hero["stack_bb"] + hero["committed_bb"], 2)}).json()
+    assert r2["matched"]["option"] in ("shove", "iso_shove", "call", "hors_menu")
+    # état d'une main : mêmes options avec montants, étiquettes présentes
+    st = client.get(f"/api/hands/{it['question']['hand_id']}/state?ord={t['next_ord']}").json()
+    assert st.get("spot_id") == it["spot_id"] and st["options"] and all("tag" in x for x in st["seats"])

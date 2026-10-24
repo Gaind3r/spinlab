@@ -427,3 +427,41 @@ Replayer (refaits en parallèle autour du composant de table, `components/table/
   écoulé » du mode pression (vérifié en code seulement : les captures répondent avant 8 s).
 - Les items d'entraînement sans `table` (anciens items, population) tombent sur la carte question ; un import régénère
   la table des autres.
+
+
+## Entraîneur v2 (24/10/2026, soir)
+
+Retour du joueur : quiz population incompréhensibles, pas toutes les actions ni les bonnes tailles, écran trop serré.
+
+**Fait**
+- `components/table/ActionBar.tsx` réécrit façon Winamax : toutes les actions légales toujours proposées
+  ([Se coucher] [Parole / Suivre X] [Miser X / Relancer à X / Tapis]), rangée de crans (préflop 2 / 2,5 / 3 BB / pot /
+  tapis ; postflop ⅓ ½ ⅔ pot / pot / tapis ; face à une mise min / 2,5× / 3× / pot / tapis), curseur, champ en BB avec les
+  jetons, touches F C R A, 1–5, ← →, Entrée. Quand il ne reste que le tapis, pas de curseur. L'action émise est libre
+  (`FreeAction` : kind + montant) ; la correspondance avec le menu évalué est faite par le serveur (`core/trainer/menu.py`)
+  et, pour le replayer qui note localement, par `components/table/actions.ts` (`matchAction`, même règle).
+- `legalActions()` : relance minimale = plus grosse mise de la rue + dernier incrément (1 BB par défaut), relance pot =
+  engagé + à payer + (pot + à payer), bornes au tapis ; pas 0,25 BB sous 12 BB de tapis, 0,5 sinon.
+- `components/table/Reveal.tsx` (remplace RevealPanel) : large, sous la table : verdict, EV perdue, « Toi / Meilleure »,
+  note de correspondance, `EvBars` (EV de chaque option en barres, zéro = jeter, meilleure en vert, « toi » marqué),
+  faits clés extraits de l'explication (lignes avec % et n, « sous l'équilibre », garde-fou), détail replié, Suivant.
+- `components/table/PopulationQuiz.tsx` : phrase construite depuis `metric / position / players / street / taille`
+  (« Un adversaire limpe, tu iso-relances. Sur 100 fois, combien de fois le limpeur se couche ? »), trois gros boutons,
+  jauge 0–100 avec intervalle à 95 % et effectif. Au plus deux quiz par séance (serveur).
+- `pages/Entraineur.tsx` : mode « focus » (titre et onglets masqués pendant la séance), en-tête fin, ligne de contexte
+  (source, tapis effectif, garde-fou, transition, révision), table, barre ou correction, historique aéré à droite
+  (collant), Espace ne fait plus défiler la page, retour en haut à chaque question.
+- `Seat.tsx` : étiquette d'adversaire (`seat.tag`) sous le tapis ; replayer : étiquettes depuis `/decisions`
+  (`withTags`). Plus de bulle d'action pour les blindes.
+- Item : `table.options` = menu complet (toutes les options évaluées, taille en BB) et `table.menu` (`raw` / `zone`),
+  `ev_table` = le menu avec équité, folds observés, n.
+
+**Décisions**
+- Jamais d'option grisée : la barre est celle de Winamax ; c'est la correction qui dit si la taille jouée est dans le
+  menu (« classée comme ⅔ pot ») ou hors menu (comptée comme la pire option).
+- Préflop en mode `zone` : seules la bonne option et l'action jouée portent une EV ; les autres affichent « — » avec la
+  note ; drills de grille : EV approchée affichée telle quelle.
+- Quiz population hors table, volontairement court et visuel ; ils ne portent pas d'EV.
+
+**Vérifié** : build strict, séance réelle en Chromium (1 280 et 390 px, POST de réponse simulé), replayer en pré-décision
+avec taille libre, zéro erreur console. Captures : scratchpad `final/tr-*.png`, `final/rp-*.png`.

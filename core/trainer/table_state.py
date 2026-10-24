@@ -24,8 +24,27 @@ def _r(x: float, d: int = 1) -> float:
     return round(float(x), d)
 
 
-def table_state_from_hand(hand: Hand, upto_ord: Optional[int] = None, anonymize: bool = False) -> dict:
-    """État juste **avant** l'action d'indice `upto_ord` (toutes les actions si None)."""
+VILLAIN_TAG_FR = {"rec": "récréatif", "reg": "reg", "unknown": "inconnu", "equilibrium": "Nash", "population": "population", "all": "population"}
+SUB_FR = {"limper": "limpeur", "big_baller": "grosses mises", "sizing_tell": "sizing tell", "fast_player": "rapide", "under_bluffer": "sous-bluffeur",
+          "station": "station", "bb_overfolder": "jette trop en BB", "maniac": "maniaque", "nit": "serré", "shover": "pousseur", "min_raiser": "min-raiseur",
+          "limp_caller": "paie les iso", "overfolder": "jette trop", "timing_tell": "timing", "shortstack_limper": "limpe court", "trapper": "piégeur"}
+
+
+def villain_tag(villain_type, sublabels=None) -> Optional[dict]:
+    """Étiquette d'adversaire affichée sur la plaque : {label: 'récréatif', sub: 'limpeur'} ; None si rien à dire."""
+    if not villain_type:
+        return None
+    label = VILLAIN_TAG_FR.get(str(villain_type), str(villain_type))
+    sub = None
+    if sublabels:
+        first = sublabels[0] if isinstance(sublabels, list) else str(sublabels)
+        sub = SUB_FR.get(str(first), str(first).replace("_", " "))
+    return {"label": label, "sub": sub, "type": str(villain_type)}
+
+
+def table_state_from_hand(hand: Hand, upto_ord: Optional[int] = None, anonymize: bool = False, tags: Optional[dict] = None) -> dict:
+    """État juste **avant** l'action d'indice `upto_ord` (toutes les actions si None). `tags` : {pseudo réel: {"label", "sub"}}
+    (étiquette d'adversaire affichée sur la plaque, comme une note Winamax)."""
     bb = hand.bb or 1
     n_actions = len(hand.actions) if upto_ord is None else max(0, min(upto_ord, len(hand.actions)))
     acts = hand.actions[:n_actions]
@@ -80,7 +99,8 @@ def table_state_from_hand(hand: Hand, upto_ord: Optional[int] = None, anonymize:
                       "stack_bb": _r(remaining / bb), "stack_chips": int(remaining), "stack_start_bb": _r(p.stack_start / bb),
                       "committed_bb": _r(committed_street[p.name] / bb, 2), "committed_chips": int(committed_street[p.name]),
                       "cards": (hand.hero_cards if p.name == hand.hero else (p.cards if upto_ord is None else None)),
-                      "folded": p.name in folded, "allin": p.name in allin, "to_act": p.name == to_act})
+                      "folded": p.name in folded, "allin": p.name in allin, "to_act": p.name == to_act,
+                      "tag": (tags or {}).get(p.name) if p.name != hand.hero else None})
     to_call = 0
     if to_act:
         to_call = min(max(0, max_street - committed_street[to_act]), hand.player(to_act).stack_start - committed_total[to_act])
@@ -143,7 +163,8 @@ def table_state_from_question(q: dict, ev_table=None, answer=None) -> Optional[d
                       "stack_bb": _r(st - committed[pos]), "stack_chips": None, "stack_start_bb": _r(st),
                       "committed_bb": committed[pos], "committed_chips": None,
                       "cards": (q.get("hero_cards_ascii") or q.get("hero_cards")) if pos == hero_pos else None,
-                      "folded": False, "allin": False, "to_act": pos == hero_pos})
+                      "folded": False, "allin": False, "to_act": pos == hero_pos,
+                      "tag": None if pos == hero_pos else villain_tag(q.get("villain_type"))})
     history = [{"street": "preflop", "name": s["name"], "position": s["position"], "type": "post_sb" if s["position"] == "SB" else "post_bb",
                 "amount_bb": committed[s["position"]], "to_amount_bb": committed[s["position"]], "allin": False, "is_hero": s["is_hero"],
                 "text": f"{'petite' if s['position'] == 'SB' else 'grosse'} blinde {committed[s['position']]} BB"}

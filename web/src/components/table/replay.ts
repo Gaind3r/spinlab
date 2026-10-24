@@ -415,3 +415,36 @@ export function optionsFromEv(rows: { option: string; ev_bb: number | null; deta
     return { id, label: id, key, amount_bb: amount, ev_bb: r.ev_bb }
   })
 }
+
+
+/** Étiquettes d'adversaire (classifieur, `/decisions`) posées sur les sièges des images : {label, sub, type}. */
+export function withTags(frames: TableFrame[], labels: Record<string, { label: string; sublabels?: string[] | string | null }> | null | undefined): TableFrame[] {
+  if (!labels) return frames
+  const TAG: Record<string, string> = { rec: 'récréatif', reg: 'reg', unknown: 'inconnu' }
+  const tagOf = (name: string) => {
+    const l = labels[name]
+    if (!l) return null
+    const subs = Array.isArray(l.sublabels) ? l.sublabels : typeof l.sublabels === 'string' ? l.sublabels.replace(/[[\]"]/g, '').split(',').map((x) => x.trim()).filter(Boolean) : []
+    return { label: TAG[l.label] ?? l.label, sub: subs[0] ? SUB_FR[subs[0]] ?? subs[0].replace(/_/g, ' ') : null, type: l.label }
+  }
+  return frames.map((f) => ({ ...f, seats: f.seats.map((s) => (s.is_hero ? s : { ...s, tag: tagOf(s.name) })) }))
+}
+
+const SUB_FR: Record<string, string> = {
+  limper: 'limpeur',
+  big_baller: 'grosses mises',
+  sizing_tell: 'sizing tell',
+  fast_player: 'rapide',
+  under_bluffer: 'sous-bluffeur',
+  station: 'station',
+  bb_overfolder: 'jette trop en BB',
+  maniac: 'maniaque',
+  nit: 'serré',
+  shover: 'pousseur',
+  min_raiser: 'min-raiseur',
+  limp_caller: 'paie les iso',
+  overfolder: 'jette trop',
+  timing_tell: 'timing',
+  shortstack_limper: 'limpe court',
+  trapper: 'piégeur',
+}

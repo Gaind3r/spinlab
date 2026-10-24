@@ -4,7 +4,7 @@
  */
 import type { TrainerAnswer, TrainerItem, TrainerMode, TrainerOption, TrainerQuestion, TrainerSource } from './api'
 import { itemTable, type TrainerItemT } from './apiTable'
-import type { OptionKey, TableOption } from './tableTypes'
+import type { FreeAction, OptionKey, TableOption } from './tableTypes'
 import { optionLabelFr } from './components/table/replay'
 import { optionFr } from './decisionText'
 
@@ -156,7 +156,10 @@ export function heroCards(q: TrainerQuestion): string | null {
 
 export interface Attempt {
   item: TrainerItem
+  /** Option retenue (après correspondance de l'action libre). */
   answer: string
+  /** Ce que le joueur a fait à la table (null : quiz population ou temps écoulé). */
+  action?: FreeAction | null
   result: TrainerAnswer | null
   response_ms: number
   timeout?: boolean

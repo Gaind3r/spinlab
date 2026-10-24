@@ -47,6 +47,12 @@ export function Seat({ seat, bb, x, y, say, result, reveal, dealerSide = 'right'
         <div className="pt-stack" title="tapis restant">
           {seat.stack_bb <= 0 && !seat.folded ? 'tapis engagé' : bbChips(seat.stack_bb, bb, 1)}
         </div>
+        {seat.tag && !seat.is_hero && (
+          <div className={`pt-tag ${seat.tag.type}`} title={`étiquette d'adversaire : ${seat.tag.label}${seat.tag.sub ? ` (${seat.tag.sub})` : ''}`}>
+            {seat.tag.label}
+            {seat.tag.sub ? <span className="pt-tag-sub"> · {seat.tag.sub}</span> : null}
+          </div>
+        )}
         {result !== undefined && (
           <div className={`pt-result ${result > 0 ? 'win' : result < 0 ? 'loss' : ''}`} title="résultat de la main">
             {resultLabel(result, bb)}
