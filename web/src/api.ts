@@ -615,9 +615,17 @@ export interface TrainerEvRow {
   excluded?: string | null
 }
 
+/** Niveau de preuve d'une recommandation : calculé (Nash / équité), mesuré (n ≥ 100), tendance (30–99), règle de la spec, modélisé. */
+export interface Evidence {
+  level: 'calcule' | 'mesure' | 'tendance' | 'regle' | 'modele' | string
+  label_fr: string
+  n: number
+}
+
 export interface TrainerItem {
   id: number
   source: TrainerSource
+  evidence?: Evidence | null
   spot_id: number | null
   category: string
   node_key: string
@@ -647,6 +655,7 @@ export interface TrainerSession {
   due: number
   new: number
   mode: string
+  solid?: boolean
   batches?: PressureBatch[]
 }
 
@@ -725,6 +734,7 @@ export interface TrainerStats {
     today_items: number
     advice_fr: string
   }
+  evidence_counts?: Record<string, number>
   counts: { active: number; by_source: Record<string, number>; by_category: Record<string, number> }
   unlock: Record<string, TrainerUnlock>
   level: string

@@ -413,3 +413,70 @@ n = 6). Vérification : il avait raison, pour deux raisons de modèle.
 **Reste**
 - Le même biais (ligne non-tapis valorisée sur le pot préflop) existe face à une relance à tapis profond (payer contre
   3-bet-tapis) ; écarts plus petits (≈ 1 BB), à surveiller sur les items 18–25 BB « payer → tapis ».
+
+## Audit des recommandations et niveau de preuve (25/10/2026)
+Objectif fixé par le joueur : ≥ 95 % des décisions enseignées justes. Méthode : pour chaque famille (rue × action adverse ×
+position × tête-à-tête ou 3 joueurs) × profondeur × force de main (centile préflop, classe postflop), distribution de la
+« meilleure option » du moteur sur les 23 834 spots, confrontée aux tables de la spec (3.2–3.4) et aux lectures par
+défaut. Script : `scratchpad/audit.py` (lecture seule), rapports avant / après conservés dans le scratchpad.
+
+**Anomalies trouvées (avant)**, toutes du même type : un prior de fréquence de fold (40–55 %) sans effectif rend
+n'importe quel bluff « rentable », et la formule préflop ne compte pas la valeur postflop des lignes non-tapis.
+- Flop face à une mise, rien en main : **relance recommandée 92–99 %** (n fold-to-raise = 0 partout) ; famille de fuite
+  « jeter au lieu de relancer » 3e du classement (313).
+- River premier à parler, rien en main : mise recommandée 79–99 % ; audit de range de la même page : cible 25 %.
+- Turn, rien en main : barrel recommandé 73 %. Face à une mise river sans paire : payer 30–42 %.
+- Ouverture 21–25 BB : tapis « meilleure option » avec les 10 % meilleures mains (60–76 %) et avec des mains moyennes
+  (SB à 3 : 29–33 %) ; face à une relance à 11–15 BB : re-tapis avec des mains 60–100 % (38–50 %, n = 0–11).
+- SB face au limp du bouton : tapis avec n'importe quoi (43–62 %) ; la BB derrière était ignorée et compléter était
+  compté comme un check gratuit.
+- Bouton ayant relancé face à un re-tapis de 25 BB : payer avec A9o, A8o, KTo (range de re-tapis = range d'open-jam).
+- Mise pot avec top paire 98–100 % (menu 3.4 : moyenne pour une paire).
+
+**Fait** (`core/decision/defaults.py`, appliqué dans `Engine.evaluate` avant le verdict ; `verdict.decide` ignore les
+options écartées ; `evidence_level` par décision)
+- Règle générale : sans effectif (n < 30) la ligne hors référence est **écartée de la recommandation** mais reste évaluée
+  et affichée (« non retenue » + raison) ; elle redevient recommandable quand la population la justifie (n ≥ 30 et folds
+  observés ≥ folds nécessaires + 5 points ; pour un tapis avec une main forte : les adversaires paient ≥ 1 fois sur 2).
+- Préflop : D1 pas de tapis d'ouverture au-delà de 15 BB ; main forte (10 % meilleures) au-delà de 10 BB → relance
+  2 BB / iso, jamais le tapis (3.3 : ≥ 70 % d'équité → min-raise) ; D3 pas de re-tapis bluff hors zone face à une
+  relance ; zones ajoutées pour « raise » (défense × 0,8), « 3bet » (tiers haut), SB face au limp du bouton (≈ 45 %,
+  approximation notée), BB face à min-raise par profondeur (≈ 50 % à ≤ 10 BB) ; range de re-tapis sur notre relance par
+  profondeur (30 / 20 / 12 %) ; SB face à un limp à 3 : la BB derrière compte, compléter coûte 0,5 BB.
+- Postflop : D5 bluff premier à parler hors référence sauf c-bet tête-à-tête de l'agresseur au flop (petite / moyenne) ;
+  à 3 joueurs pas de bluff pur ; D6 pas de relance-bluff avec de l'air (tirage < 8 outs compris) ; D6b flotter avec de
+  l'air seulement tête-à-tête face à ≤ ⅓ pot ; D7 pas de bluff-catch sans paire à la river sans range montrée ; D8 avec
+  une paire, mise moyenne (grosse mise réservée aux mains polarisées ou SPR ≤ 1,5).
+- **Niveau de preuve** par décision (`slots.evidence`) : calculé (Nash / équité : tapis-jeter ≤ 10 BB, calls face à
+  tapis), mesuré (n ≥ 100), tendance (30–99), règle par défaut (zone, garde-fou, option écartée), modélisé (EV approchée
+  sans effectif). Exposé par l'API sur chaque item et affiché dans l'entraîneur (badge). **Par défaut, les séances ne
+  servent que les décisions calculées, mesurées, tendance ou règle** ; les « modélisées » s'activent par une case.
+- Tests : `tests/test_engine_defaults.py` (8 cas : AA 25 BB → relance, AA 13 BB → relance mais A5s peut pousser, 72o
+  face à une relance → pas de re-tapis, A9o face à un re-tapis 25 BB → fold, air face à une mise → pas de relance-bluff,
+  c-bet air HU agresseur permis / 3 joueurs écarté, As-haut river → fold, top paire → mise moyenne).
+
+**Résultat (base ré-évaluée, 25/10)**
+- Verdicts : 11 242 bonnes, 2 245 très bonnes, 6 444 cas limites, 2 079 manques à gagner, 1 824 erreurs (avant l'audit :
+  9 983 / 1 927 / 6 829 / 3 203 / 1 892 ; les 1 100 « manques » disparus étaient presque tous des bluffs recommandés sur
+  prior). Familles de fuite : « jeter au lieu de relancer au flop » (313) et « river : bluff jamais pris » (237) ont
+  disparu du classement ; restent les familles préflop mesurées (V8) et les garde-fous R1.
+- Après l'audit, plus aucun tapis d'ouverture recommandé au-delà de 15 BB ni avec une main forte au-delà de 10 BB ;
+  face à une mise au flop sans rien : jeter 97 % (relance 0 %) ; river sans rien : check 85–87 % ; face à une mise river
+  sans paire : jeter 100 % ; top paire / overpair : mise moyenne 82–94 %.
+- Niveau de preuve des 23 834 décisions : règle 6 765, mesuré 6 109, tendance 5 411, calculé 3 538, modélisé 2 011 (8 %).
+  Items d'entraînement actifs issus des erreurs : 4 297 (règle 1 267, tendance 911, mesuré 825, modélisé 673, calculé
+  621) ; les 673 « modélisés » ne sont pas servis par défaut. `spinlab validate` 102/102, 27 tests `fulldata` et 253 tests
+  rapides verts.
+
+**Décisions**
+- Une ligne écartée reste visible : Le joueur voit ce que le modèle calcule et pourquoi ce n'est pas la référence.
+- Les données priment sur la règle dès n ≥ 30 (folds observés ≥ nécessaires + 5 points ; pour pousser une main forte :
+  les adversaires paient ≥ 1 fois sur 2). Avant, un prior sans effectif tenait lieu de donnée.
+- Les cibles de zone ajoutées sans source chiffrée publiée (SB face au limp du bouton ≈ 45 %, relance non-min = défense
+  × 0,8, face à un 3-bet ≈ 35 %) sont étiquetées « approximation » dans la source affichée.
+
+**Reste**
+- « Modélisé » (8 % des décisions) : postflop sans effectif ni règle ; à réduire en mesurant plus (import régulier) ou
+  en ajoutant des règles 3.4 par texture (c-bet par type de board) si le joueur en veut.
+- Pas de valeur postflop dans la formule d'EV préflop : les lignes non-tapis restent sous-évaluées face aux mains
+  fortes ; couvert par les règles D1/D2, pas corrigé à la racine.

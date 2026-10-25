@@ -87,16 +87,27 @@ def play_target(street: str, facing: str, heads_up: bool, position: str, players
         if not heads_up and position == "SB":
             return {"target": 0.67, "lines": ["raise", "complete"], "source": "[SOLVEUR] relance ~3 BB polarisée + limp large, fold du tiers bas", "spot": "sb_vs_btn_fold"}
         return None
-    # ---- face à un min-raise
-    if facing == "minraise":
+    # ---- face à un min-raise (relance plus grosse : défense × 0,8 ; face à un 3-bet : continuer avec le tiers haut)
+    if facing in ("minraise", "raise", "3bet"):
+        if facing == "3bet":
+            return {"target": 0.35, "lines": ["call", "shove"], "source": "[SOLVEUR] face à un 3-bet : continuer (payer / 4-bet tapis) avec ≈ le tiers haut de l'ouverture (3.2, approximation)", "spot": "vs_3bet"}
+        k = 1.0 if facing == "minraise" else 0.8
+        suffix = "" if facing == "minraise" else " ; relance plus grosse → défense × 0,8 (approximation)"
         if heads_up and position == "BB":
-            return {"target": 0.75 if S < 21 else 0.70, "lines": ["call", "shove"], "source": "[SOLVEUR] BB défend 70–80 % vs min-raise HU", "spot": "bb_hu_vs_minraise"}
+            t = 0.50 if S <= 10 else (0.75 if S < 21 else 0.70)
+            src = "[SOLVEUR] BB vs min-raise HU : ≤ 10 BB tapis/call ≈ 50 % (15 BB : « fold ou tapis dominent »), 70–80 % à 11–20 BB, ≈ 70 % à 21–25" + suffix
+            return {"target": t * k, "lines": ["call", "shove"], "source": src, "spot": "bb_hu_vs_minraise"}
         if position == "BB":
-            return {"target": 0.67, "lines": ["call", "3bet", "shove"], "source": "[SOLVEUR] BB défend 65–70 % vs min-raise du bouton", "spot": "bb_vs_btn_raise"}
+            t = 0.45 if S <= 10 else 0.67
+            return {"target": t * k, "lines": ["call", "3bet", "shove"], "source": "[SOLVEUR] BB défend 65–70 % vs min-raise du bouton (≈ 45 % à ≤ 10 BB, tapis ou fold)" + suffix, "spot": "bb_vs_btn_raise"}
         if position == "SB":
-            return {"target": 0.35, "lines": ["call", "3bet", "shove"], "source": "[SOLVEUR] SB vs ouverture : 3-bet ≈ 10–14 %, call serré (hors position, un joueur derrière)", "spot": "sb_vs_btn_raise"}
+            return {"target": 0.35 * k, "lines": ["call", "3bet", "shove"], "source": "[SOLVEUR] SB vs ouverture : 3-bet ≈ 10–14 %, call serré (hors position, un joueur derrière)" + suffix, "spot": "sb_vs_btn_raise"}
         return None
     # ---- face à un limp
+    if facing == "limp" and position == "SB" and not heads_up:
+        # SB face au limp du bouton, BB derrière : iso / tapis avec la moitié haute, compléter le reste (pas de source
+        # chiffrée publiée pour ce nœud : approximation notée, à remplacer par la population dès n ≥ 30)
+        return {"target": 0.45, "lines": ["iso", "shove"], "source": "[COACH] approximation : iso ou tapis sur le limp du bouton ≈ 45 %, compléter le reste", "spot": "sb_vs_btn_limp"}
     if facing == "limp" and position == "BB":
         if S <= 8:
             p = _nash_pct("hu", S)

@@ -2673,3 +2673,54 @@
   opacity: 0.45;
   background-image: repeating-linear-gradient(135deg, transparent 0 4px, rgba(0, 0, 0, 0.35) 4px 8px);
 }
+
+/* --- niveau de preuve ------------------------------------------------------------------- */
+.ev-badge {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-2, #3a414b);
+  color: var(--text-2, #b9b6ae);
+  background: var(--surface, #1b1f24);
+  cursor: help;
+}
+.ev-badge.good {
+  color: var(--good-text, #4cc45a);
+  border-color: rgba(12, 163, 12, 0.5);
+  background: var(--good-soft, rgba(12, 163, 12, 0.16));
+}
+.ev-badge.accent {
+  color: var(--accent, #e6a93b);
+  border-color: rgba(230, 169, 59, 0.5);
+  background: var(--accent-soft, rgba(230, 169, 59, 0.14));
+}
+.ev-badge.muted {
+  color: var(--muted, #8a877f);
+  border-style: dashed;
+}
+.tr-ctx-right {
+  margin-left: auto;
+}
+.rev-evidence {
+  margin-left: auto;
+}
+.tr-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-2, #b9b6ae);
+  align-self: center;
+  padding-bottom: 10px;
+}
+.tr-evidence-line {
+  line-height: 2;
+}
+.tr-start label.tr-check {
+  flex-direction: row;
+  align-items: center;
+}

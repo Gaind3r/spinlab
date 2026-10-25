@@ -18,6 +18,7 @@ from core import KNOWLEDGE_DIR
 from core.decision import nash_adapter as nash
 from core.decision.ev import Option, ev_bet, ev_call, ev_check, folds_needed, required_equity
 from core.decision.families import family_for
+from core.decision.defaults import apply_defaults, evidence_level
 from core.decision.preflop_targets import ZONE_FR, hand_percentile, play_target, zone_for
 from core.decision.ranges import (CLASS_ORDER, STRONG, dist_from_counts, equity_vs_dist_relative as equity_vs_class_dist,
                                   equity_vs_combos, equity_vs_freqs, range_pct, strong_part, top_fraction_of_dist, top_pct_range)
@@ -165,6 +166,9 @@ class Engine:
             else:
                 res = self._postflop_vs_raise(spot, hand, vt)
         situation, options, options_eq, slots, n_pop = res
+        default_notes = apply_defaults(spot, situation, options, options_eq, slots)
+        if default_notes:
+            slots["defaults_applied"] = default_notes
         # tapis restant de l'adversaire au moment de décider (R2 : pas de bluff contre un tapis < pot)
         try:
             spot.villain_remaining_bb = villain_remaining_bb(hand, spot.villain, spot.action_ord) if spot.villain else None
@@ -199,12 +203,13 @@ class Engine:
             verdict.notes.append("relance 2 BB et tapis : deux lignes standard, écart du modèle < 1,5 BB")
         # préflop : ouverture / défense face à un min-raise ou un limp → zone solveur (jouer / jeter / limite)
         tgt = play_target(spot.street, spot.facing, bool(spot.heads_up), spot.hero_position, spot.players_in_hand, spot.eff_stack_bb) \
-            if spot.street == "preflop" and spot.facing in ("nothing", "minraise", "limp") and spot.hero_hand_class else None
+            if spot.street == "preflop" and spot.facing in ("nothing", "minraise", "raise", "3bet", "limp") and spot.hero_hand_class else None
         if tgt and not g:
             hp = hand_percentile(spot.hero_hand_class)
             z = zone_for(hp, tgt["target"])
             slots.update({"target_pct": tgt["target"], "hand_pct": hp, "zone_fr": ZONE_FR[z], "target_source": tgt["source"]})
-            passive = verdict.taken in ("fold",) or (spot.facing == "limp" and verdict.taken == "check")
+            passive = verdict.taken in ("fold",) or (spot.facing == "limp" and verdict.taken in ("check", "complete", "limp", "call"))
+            passive_ref = "check" if any(o.name == "check" for o in options) else ("complete" if any(o.name == "complete" for o in options) else "fold")
             # coût gradué : 0,5 BB à la frontière, +2 BB par tranche de 100 % d'écart au seuil (proxy monotone, documenté)
             graded = 0.5 + 2.0 * abs(tgt["target"] - hp)
             if passive and z == "play":
@@ -221,7 +226,7 @@ class Engine:
             elif not passive and z == "fold":
                 verdict.verdict = "mistake"
                 verdict.delta_ev = max(verdict.delta_ev, graded)
-                verdict.best_option = "fold" if spot.facing != "limp" else "check"
+                verdict.best_option = "fold" if spot.facing != "limp" else passive_ref
                 verdict.notes.append(f"zone solveur : {spot.hero_hand_class} ({hp:.0%}) est hors des {tgt['target']:.0%} que la référence joue ({tgt['source']})")
             elif z == "edge":
                 if verdict.verdict in ("mistake", "missed_value"):
@@ -232,6 +237,7 @@ class Engine:
                     verdict.verdict = "borderline"
                     verdict.notes.append("lignes standard : écart du modèle < 1,5 BB")
         verdict.cost_vs_actual = self._cost_vs_actual(spot, hand, options, verdict)
+        slots["evidence"] = evidence_level(situation, spot, verdict, options, slots)
         fam = family_for(spot, verdict.verdict, verdict.taken, verdict.best_option, g.rule_id if g else None, vt)
         if tgt and not g and verdict.verdict in ("mistake", "missed_value") and fam in ("preflop_other", None, "sb_hu_overfold_push", "bb_hu_no_iso"):
             if fam not in ("sb_hu_overfold_push", "bb_hu_no_iso"):
@@ -253,9 +259,10 @@ class Engine:
     @staticmethod
     def _ev_supports_taken(options, taken) -> bool:
         by = {o.name: o for o in options}
-        if taken not in by:
+        if taken not in by or by[taken].detail.get("excluded"):
             return False
-        best = max(options, key=lambda o: o.ev)
+        eligible = [o for o in options if not o.detail.get("excluded")] or list(options)
+        best = max(eligible, key=lambda o: o.ev)
         return best.ev - by[taken].ev < 0.5
 
     # ------------------------------------------------------------------ coût contre la vraie main
@@ -304,6 +311,11 @@ class Engine:
         # range de tapis : montrée (n) mélangée à Nash
         got = self.lookup.shown_range(vnode, spot.depth_band, vt, "shove", min_n=SHOWN_MIN_N)
         nash_range, nash_src = (nash.hu_push_range(S) if spot.heads_up or vpos != "BTN" else nash.btn_push_range(S))
+        if facing_v == "minraise" and S > 10:
+            # re-tapis sur notre relance : 3.2 « 3-bet 10–14 % à 20–25 BB », « 3-bets = tapis à ≤ 18 BB », 15 BB « fold ou tapis dominent »
+            p3 = 0.30 if S <= 15 else (0.20 if S <= 20 else 0.12)
+            nash_range = top_pct_range(p3, nash.ordering())
+            nash_src = f"[SOLVEUR] range de re-tapis sur relance ≈ {p3:.0%} à {S:.0f} BB (3.2)"
         eq_nash = equity_vs_freqs(hero, nash_range)
         n_shown = int(got["n"]) if got else 0
         if got and n_shown >= SHOWN_MIN_N and got.get("combos"):
@@ -414,20 +426,27 @@ class Engine:
         hero_rem = f.get("hero_stack_bb", S)
         limpers = f.get("limpers") or ([spot.villain] if spot.villain else [])
         n_l = max(1, len(limpers))
+        # SB face au limp du bouton : la BB parle encore ; ses folds comptent dans la fold equity (iso et tapis)
+        behind = 1 if (int(spot.players_in_hand or 2) >= 3 and spot.hero_position == "SB") else 0
         # range du limpeur : tout sauf le haut (cappée) ≈ 60 % médianes ; prior simple
         limp_rng = {c: 1.0 for c in nash.ordering()[int(0.08 * 169):int(0.75 * 169)]}
         eq_limp = equity_vs_freqs(hero, limp_rng)
         real = 0.85 if spot.hero_position == "BB" and not spot.heads_up else (1.0 if spot.hero_position == "BB" and spot.heads_up else 0.85)
         # en HU la BB est hors position postflop
         real = 0.85
-        check = Option("check", eq_limp * real * pot, equity=eq_limp, detail={"source": "équité vs range de limp cappée × 0,85 (hors position)"})
+        if behind:
+            # SB face au limp du bouton : la ligne passive est « compléter » (0,5 BB de plus), pas un check gratuit
+            check = Option("complete", eq_limp * real * (pot + 0.5) - 0.5, size_bb=0.5, equity=eq_limp,
+                           detail={"source": "équité vs range de limp cappée × 0,85 (hors position), compléter 0,5 BB"})
+        else:
+            check = Option("check", eq_limp * real * pot, equity=eq_limp, detail={"source": "équité vs range de limp cappée × 0,85 (hors position)"})
         f_iso = self.freq(spot.node_key, spot.depth_band, vt, "fold_to_iso", prior=prior_value("fold_to_iso", 0.26), prior_label="[JOUEUR]")
         p_fold_iso = f_iso.shrunk if f_iso.shrunk is not None else 0.26
         iso_size = 3.0 if S > 10 else 2.5
         cost_iso = iso_size - 1.0
         pot_after = pot + cost_iso + (iso_size - 1.0) * n_l
         eq_iso_called = equity_vs_freqs(hero, top_pct_range(0.5, nash.ordering()))
-        ev_iso = (p_fold_iso ** n_l) * pot + (1 - p_fold_iso ** n_l) * (eq_iso_called * real * pot_after - cost_iso)
+        ev_iso = (p_fold_iso ** (n_l + behind)) * pot + (1 - p_fold_iso ** (n_l + behind)) * (eq_iso_called * real * pot_after - cost_iso)
         iso = Option("iso", ev_iso, size_bb=iso_size, equity=eq_iso_called, fold_equity_observed=p_fold_iso, n_pop=int(f_iso.trials),
                      prior_weight=f_iso.prior_weight, detail={"source": f"fold-to-iso {f_iso.label_fr()}"})
         call_rng, call_src = nash.hu_call_range(S)
@@ -444,7 +463,7 @@ class Engine:
         caller = top_pct_range(min(1.0, 1 - p_fold_sh), nash.ordering())
         eq_sh = equity_vs_freqs(hero, caller)
         E = min(S, villain_remaining_bb(hand, limpers[0], spot.action_ord) + 1.0) if limpers and limpers[0] else S
-        ev_sh = (p_fold_sh ** n_l) * pot + (1 - p_fold_sh ** n_l) * (eq_sh * (2 * E) - (E - 1.0))
+        ev_sh = (p_fold_sh ** (n_l + behind)) * pot + (1 - p_fold_sh ** (n_l + behind)) * (eq_sh * (2 * E) - (E - 1.0))
         shove = Option("shove", ev_sh, size_bb=hero_rem, equity=eq_sh, fold_equity_observed=p_fold_sh, n_pop=int(f_sh.trials),
                        prior_weight=f_sh.prior_weight, detail={"source": f"fold-to-shove-over-limp {f_sh.label_fr()}"})
         # R4 / 3.3 : au-delà de 15 BB, la référence face à un limp est l'iso (3 BB, 60 % des mains) ; le modèle d'EV ne
@@ -464,7 +483,7 @@ class Engine:
         shove_eq = Option("shove", ev_sh_eq, equity=eq_eq, fold_equity_observed=pf_eq, detail={"source": call_src})
         if S > 15:
             shove_eq.detail["excluded"] = "solveur : au-delà de 15 BB, iso avec les mains fortes (3.3) ; EV sans valeur postflop de l'iso"
-        options_eq = [Option("check", check.ev, equity=eq_limp), Option("iso", (0.5 * pot + 0.5 * (eq_iso_called * real * pot_after - cost_iso)), equity=eq_iso_called),
+        options_eq = [Option(check.name, check.ev, equity=eq_limp), Option("iso", (0.5 * pot + 0.5 * (eq_iso_called * real * pot_after - cost_iso)), equity=eq_iso_called),
                       shove_eq]
         n_pop = int(max(f_iso.trials, f_sh.trials))
         srt = sorted([o for o in options if not o.detail.get("excluded")], key=lambda o: -o.ev)

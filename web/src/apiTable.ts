@@ -44,7 +44,7 @@ export const apiTable = {
   handState: (handId: string, ord?: number | null) =>
     call<TableState>(`/api/hands/${encodeURIComponent(handId)}/state${ord === undefined || ord === null ? '' : `?ord=${ord}`}`),
   trainerItem: (id: number) => call<TrainerItemT>(`/api/trainer/items/${id}`),
-  trainerSession: (p: { n?: number; mode?: string; category?: string; seed?: number } = {}) => {
+  trainerSession: (p: { n?: number; mode?: string; category?: string; seed?: number; solid?: number } = {}) => {
     const q = new URLSearchParams()
     for (const [k, v] of Object.entries(p)) if (v !== undefined && v !== null && v !== '') q.set(k, String(v))
     const s = q.toString()

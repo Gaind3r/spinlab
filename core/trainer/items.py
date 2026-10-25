@@ -1140,6 +1140,7 @@ def from_verdict(spot_row: dict, verdict_row: dict, now=None) -> TrainingItem:
          "board": board, "stacks_bb": stacks, "eff_stack_bb": eff, "depth_band": spot.get("depth_band") or depth_band(eff),
          "position": pos, "players": 2 if hu else 3, "street": street, "villain_action": facing_fr,
          "villain_type": vt, "hypothesis": f"adversaire {vt_fr}" + (f" ({slots['evidence_fr']})" if slots.get("evidence_fr") else ""),
+         "evidence": slots.get("evidence"),
          "source": label, "options": options, "options_fr": {o: OPTION_FR.get(o, o) for o in options},
          "text": text, "action_taken": taken, "verdict": v.get("verdict"), "delta_ev_bb": v.get("delta_ev_bb"),
          "leak_family": v.get("leak_family"), "explanation": v.get("explanation_text"),
@@ -1235,3 +1236,27 @@ def manual_item(text: str, options: Sequence[str], answer: str, category: str = 
          "hypothesis": hypothesis or "hypothèse d'adversaire non précisée (item manuel)", **(extra or {})}
     return TrainingItem(source="manual", category=category, node_key=node_key, question=q, answer=answer,
                         ev_table=list(ev_table or []), due_at=now_iso(now), created_at=now_iso(now), updated_at=now_iso(now))
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# niveau de preuve d'un item (badge de l'entraîneur) : mains réelles → verdict ; drills → nature de la source
+# ----------------------------------------------------------------------------------------------------------------
+CALCULATED_KINDS = {"hu_push", "hu_call", "btn_push", "call_vs_shove_nash", "call_vs_shove_sb3", "call_vs_shove_bb3", "unequal_stacks"}
+RULE_KINDS = {"btn_open", "iso_vs_limp", "call_vs_shove_r3", "call_vs_shove_hu_r3", "transition"}
+
+
+def evidence_for_item(source: str, question: dict, verdict_evidence: Optional[dict] = None) -> dict:
+    """{level, label_fr, n} : calculé (Nash / équité), mesuré / tendance (population, n), règle par défaut (tables de la
+    spec), modélisé (EV approchée sans effectif). Les mains réelles reprennent le niveau du verdict."""
+    q = question or {}
+    if source in ("mistake", "manual") and verdict_evidence:
+        return dict(verdict_evidence)
+    if source == "population":
+        n = int(q.get("n") or 0)
+        return {"level": "mesure" if n >= 100 else "tendance", "label_fr": f"mesuré (n = {n})" if n >= 100 else f"tendance (n = {n})", "n": n}
+    kind = str(q.get("kind") or "")
+    if kind in CALCULATED_KINDS or (kind == "transition" and set(q.get("options") or []) <= {"shove", "fold", "call"}):
+        return {"level": "calcule", "label_fr": "calculé (Nash / équité)", "n": 0}
+    if kind in RULE_KINDS:
+        return {"level": "regle", "label_fr": "règle de référence (tables de la spec)", "n": 0}
+    return {"level": "modele", "label_fr": "modélisé (EV approchée)", "n": 0}

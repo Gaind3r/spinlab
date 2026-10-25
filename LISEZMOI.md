@@ -72,7 +72,11 @@ Conventions d'import (modifiables dans `config/exclusions.yaml`) : freerolls ign
   tapis, iso, transitions, tapis inégaux) et au plus deux **quiz population** (« sur 100 fois, combien de fois le limpeur
   se couche ? », réponse mesurée avec son effectif). Répétition espacée (1, 3, 7, 14, 30 jours), mode pression (8 s),
   mode RNG pour les nœuds mixtes. Le score est l'**EV perdue moyenne**, jamais le seul taux de bonnes réponses. Onglets
-  Cursus et Transfert (drill contre vraies mains).
+  Cursus et Transfert (drill contre vraies mains). Chaque décision porte son **niveau de preuve** : *calculé* (Nash,
+  grilles, équités : à apprendre par cœur), *mesuré* (population, n ≥ 100), *tendance* (30 ≤ n < 100), *règle* (table de
+  la spec faute d'effectif) ou *modélisé* (EV approchée sans effectif). Par défaut, les séances ne servent que les quatre
+  premiers ; une case permet d'inclure les décisions modélisées. Une option affichée « non retenue » est évaluée mais
+  écartée de la recommandation (ex. tapis d'ouverture à 25 BB), avec la raison.
 - **Progression** : paliers de montée (1 000 parties à CEV corrigé ≥ +55 et 0 infraction R1 pour passer à 3 tables,
   5 € à 375 €, etc.), bankroll modifiable, simulateur (probabilité d'atteindre 375 €, nombre de parties médian, risque
   de redescente et de faillite), planificateur Overdrive, repères de variance.

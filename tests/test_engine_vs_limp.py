@@ -73,9 +73,9 @@ def test_kk_vs_limp_8bb_shove_is_reference(tmp_path):
 
 
 def test_kk_vs_limp_25bb_with_data_can_shove(tmp_path):
-    # le limpeur paie les tapis très large à cette profondeur (n = 60, 40 % de folds) : les données priment
+    # le limpeur paie les tapis très large à cette profondeur (n = 120, 35 % de folds, rétréci ≈ 53 %) : les données priment
     _, spot = _eval(tmp_path)
-    ev, _ = _eval(tmp_path, pop=[(spot.node_key, spot.depth_band, "fold_to_shove_over_limp", 24, 60)])
+    ev, _ = _eval(tmp_path, pop=[(spot.node_key, spot.depth_band, "fold_to_shove_over_limp", 42, 120)])
     by = {o.name: o for o in ev.options}
     assert not by["shove"].detail.get("excluded")
     assert ev.verdict.best_option == "shove"

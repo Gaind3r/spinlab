@@ -5,7 +5,7 @@ import type { TrainerItemT } from '../../apiTable'
 import { fmtDate, fmtNum, NBSP } from '../../format'
 import type { FreeAction, TableOption } from '../../tableTypes'
 import { nodeKeyFr } from '../../decisionText'
-import { VILLAIN_FR, labelOf as labelOfItem, rngInfo } from '../../trainerText'
+import { EvidenceBadge, VILLAIN_FR, labelOf as labelOfItem, rngInfo } from '../../trainerText'
 import { freeActionLabel } from './actions'
 import { EvBars } from './EvBars'
 
@@ -72,6 +72,11 @@ export function Reveal({ item, action, result, options, onNext, nextLabel, compa
             {result.ev_lost_bb > 0 ? `−${fmtNum(result.ev_lost_bb, 2)}` : '0,00'}
             {NBSP}BB
           </span>
+          {item.evidence ? (
+            <span className="rev-evidence">
+              <EvidenceBadge level={item.evidence.level} label={item.evidence.label_fr} />
+            </span>
+          ) : null}
         </div>
         <div className="rev-you">
           <span>

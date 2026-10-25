@@ -15,7 +15,7 @@ import { Reveal } from '../components/table/Reveal'
 import { PopulationQuiz } from '../components/table/PopulationQuiz'
 import { SPEEDS, useTimeline } from '../components/table/useTimeline'
 import { buildFrames, firstVoluntary } from '../components/table/replay'
-import { CATEGORY_FR, KIND_FR, SOURCE_FR, currentStreak, optionsOf, rngView, summarize, type Attempt, type SessionSummary } from '../trainerText'
+import { CATEGORY_FR, EvidenceBadge, KIND_FR, SOURCE_FR, currentStreak, optionsOf, rngView, summarize, type Attempt, type SessionSummary } from '../trainerText'
 
 type Tab = 'seance' | 'cursus' | 'transfert'
 type Mode = 'normal' | 'pressure'
@@ -107,6 +107,7 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
   const [mode, setMode] = useState<Mode>('normal')
   const [n, setN] = useState(defaultN)
   const [category, setCategory] = useState('')
+  const [includeModel, setIncludeModel] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [empty, setEmpty] = useState(false)
@@ -118,7 +119,7 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
     setError(null)
     setEmpty(false)
     try {
-      const s = await apiTable.trainerSession({ n, mode: mode === 'pressure' ? 'pressure' : 'normal', category: category || undefined })
+      const s = await apiTable.trainerSession({ n, mode: mode === 'pressure' ? 'pressure' : 'normal', category: category || undefined, solid: includeModel ? 0 : 1 })
       if (s.items.length === 0) setEmpty(true)
       else onStart(s, mode, theme.data?.label ?? null)
     } catch (e) {
@@ -189,10 +190,29 @@ function Setup({ defaultN, fromWarmup, stats, statsError, onStart }: { defaultN:
             ))}
           </select>
         </label>
+        <label className="tr-check" title="Les décisions « modélisées » reposent sur une EV approchée sans effectif de population : elles ne sont pas servies par défaut.">
+          <input type="checkbox" checked={includeModel} onChange={(e) => setIncludeModel(e.target.checked)} />
+          <span>inclure les décisions modélisées</span>
+        </label>
         <button type="submit" className="tr-go" disabled={busy}>
           {busy ? 'Préparation…' : mode === 'pressure' ? 'Commencer en pression' : 'Commencer'}
         </button>
       </form>
+      {stats?.evidence_counts && (
+        <p className="tr-muted tr-evidence-line">
+          Niveau de preuve des questions disponibles :{' '}
+          {(['calcule', 'mesure', 'tendance', 'regle', 'modele'] as const)
+            .filter((k) => (stats.evidence_counts?.[k] ?? 0) > 0)
+            .map((k, i) => (
+              <span key={k}>
+                {i > 0 ? ' · ' : ''}
+                <EvidenceBadge level={k} /> {fmtNum(stats.evidence_counts?.[k] ?? 0)}
+              </span>
+            ))}
+          {(stats.evidence_counts?.drill ?? 0) > 0 ? ` · grilles ${fmtNum(stats.evidence_counts?.drill ?? 0)}` : ''}
+          . Par défaut, seules les décisions calculées, mesurées ou tirées d'une règle de la spec sont servies.
+        </p>
+      )}
       {error && <ErrorBox error={error} />}
       {empty && <Notice tone="warn">Aucune question disponible pour ce choix : élargis le niveau ou lance un import.</Notice>}
 
@@ -320,6 +340,7 @@ function ContextLine({ item }: { item: TrainerItemT }) {
   if (q.series) parts.push(<span key="s" className="tr-chip">transition {q.series.step}/{q.series.of}</span>)
   if (item.sm2_reps > 0) parts.push(<span key="r" className="tr-chip">révision n° {item.sm2_reps + 1}</span>)
   parts.push(<span key="cat" className="tr-muted">{CATEGORY_FR[item.category] ?? item.category}</span>)
+  if (item.evidence) parts.push(<span key="ev" className="tr-ctx-right"><EvidenceBadge level={item.evidence.level} label={item.evidence.label_fr} /></span>)
   return <div className="tr-ctx">{parts}</div>
 }
 

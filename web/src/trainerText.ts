@@ -2,6 +2,7 @@
  * Entraîneur : libellés fixes, options d'un item au format « table », tirage RNG, résumé de séance (EV perdue d'abord).
  * Rien n'est généré à l'exécution : les textes viennent de l'API ou de ces tables.
  */
+import { createElement } from 'react'
 import type { TrainerAnswer, TrainerItem, TrainerMode, TrainerOption, TrainerQuestion, TrainerSource } from './api'
 import { itemTable, type TrainerItemT } from './apiTable'
 import type { FreeAction, OptionKey, TableOption } from './tableTypes'
@@ -51,6 +52,20 @@ export const KIND_FR: Record<string, string> = {
 }
 
 export const POSITION_FR: Record<string, string> = { BTN: 'bouton', SB: 'petite blinde', BB: 'grosse blinde' }
+
+/** Niveau de preuve d'une recommandation (badge) : ce qu'il faut apprendre par cœur d'abord. */
+export const EVIDENCE_FR: Record<string, { short: string; long: string; tone: string }> = {
+  calcule: { short: 'calculé', long: 'Calculé : Nash, grilles, équités. À apprendre par cœur.', tone: 'good' },
+  mesure: { short: 'mesuré', long: 'Mesuré sur la population (n ≥ 100) : fiable contre ce type d’adversaire.', tone: 'good' },
+  tendance: { short: 'tendance', long: 'Mesuré sur la population (30 ≤ n < 100) : tendance, à confirmer.', tone: 'accent' },
+  regle: { short: 'règle', long: 'Règle de référence de la spec (solveur / coach) faute d’effectif : repère sûr.', tone: 'accent' },
+  modele: { short: 'modélisé', long: 'EV approchée avec un prior (n < 30) : repère, pas une vérité. Non servi par défaut.', tone: 'muted' },
+}
+
+export function EvidenceBadge({ level, label }: { level: string; label?: string }) {
+  const e = EVIDENCE_FR[level] ?? { short: level, long: label ?? level, tone: 'muted' }
+  return createElement('span', { className: `ev-badge ${e.tone}`, title: label ? `${label} — ${e.long}` : e.long }, label ?? e.short)
+}
 export const VILLAIN_FR: Record<string, string> = {
   rec: 'récréatif',
   reg: 'régulier (reg)',

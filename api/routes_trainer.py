@@ -94,7 +94,18 @@ def _ensure_mix(items: list, pool: list, n: int) -> list:
     return items
 
 
+def _verdict_evidence(conn, spot_id) -> Optional[dict]:
+    if conn is None or not spot_id:
+        return None
+    try:
+        row = conn.execute("SELECT json_extract(slots_json, '$.evidence') FROM verdicts WHERE spot_id = ?", (spot_id,)).fetchone()
+        return json.loads(row[0]) if row and row[0] else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _item_public(it, conn=None) -> dict:
+    from core.trainer.items import evidence_for_item
     d = it.to_row() if hasattr(it, "to_row") else dict(it)
     for k in ("question_json", "ev_table_json", "history_json"):
         if k in d and isinstance(d[k], str):
@@ -104,7 +115,24 @@ def _item_public(it, conn=None) -> dict:
                 d[k[:-5]] = None
     d["id"] = getattr(it, "id", d.get("id"))
     d["table"] = _table_for(d, conn)
+    d["evidence"] = evidence_for_item(d.get("source", ""), d.get("question") or {}, _verdict_evidence(conn, d.get("spot_id")))
     return d
+
+
+SOLID_LEVELS = ("calcule", "mesure", "tendance", "regle")
+
+
+def _filter_solid(conn, items: list) -> list:
+    """Garde les items dont la recommandation repose sur du calcul, des données (n ≥ 30) ou une règle de la spec ;
+    écarte les « modélisé » (EV approchée avec prior) — ce qui s'apprend doit être sûr."""
+    from core.trainer.items import evidence_for_item
+    out = []
+    for it in items:
+        q = it.question if isinstance(getattr(it, "question", None), dict) else {}
+        ev = evidence_for_item(getattr(it, "source", ""), q, _verdict_evidence(conn, getattr(it, "spot_id", None)))
+        if ev.get("level") in SOLID_LEVELS:
+            out.append(it)
+    return out
 
 
 def _tags_for(conn, tournament_id: int, hero: str) -> dict:
@@ -188,18 +216,22 @@ def _table_for(d: dict, conn) -> Optional[dict]:
 
 
 @router.get("/session")
-def session(n: int = 30, mode: str = "normal", category: Optional[str] = None, seed: Optional[int] = None):
+def session(n: int = 30, mode: str = "normal", category: Optional[str] = None, seed: Optional[int] = None, solid: int = 1):
+    """Séance ; `solid=1` (défaut) : seulement les décisions au niveau de preuve calculé / mesuré / tendance / règle."""
     from core.trainer.store import due_items, new_items
     from core.trainer.scheduler import build_session, pressure_batches
     with db() as conn:
         due = due_items(conn, limit=200, category=category)
-        new_all = new_items(conn, limit=200, category=category)
+        new_all = new_items(conn, limit=400 if solid else 200, category=category)
         for src in ("preflop", "population", "manual"):
             new_all += _new_by_source(conn, src, limit=120, category=category)
+        if solid:
+            due = _filter_solid(conn, due)
+            new_all = _filter_solid(conn, new_all)
         new = _mix_sources(new_all, n * 3)
         items = build_session(due, new, n=n, theme=_theme(conn), seed=seed)
         items = _ensure_mix(items, new_all, n)
-        out = {"items": [_item_public(i, conn) for i in items], "theme": _theme(conn), "due": len(due), "new": len(new), "mode": mode}
+        out = {"items": [_item_public(i, conn) for i in items], "theme": _theme(conn), "due": len(due), "new": len(new), "mode": mode, "solid": bool(solid)}
         if mode == "pressure":
             out["batches"] = pressure_batches(items, size=3)
             for b in out["batches"]:
@@ -306,8 +338,12 @@ def stats(days: int = 30):
     with db() as conn:
         st = unlock_status(attempts_by_category(conn))
         recent = attempts(conn, limit=200) if "limit" in attempts.__code__.co_varnames else []
+        ev_counts = {}
+        for r in conn.execute("""SELECT COALESCE(json_extract(v.slots_json, '$.evidence.level'), CASE ti.source WHEN 'population' THEN 'mesure' ELSE 'drill' END) lvl, COUNT(*)
+                                 FROM training_items ti LEFT JOIN verdicts v ON v.spot_id = ti.spot_id WHERE ti.active = 1 GROUP BY lvl""").fetchall():
+            ev_counts[str(r[0])] = int(r[1])
         return {"daily": daily_stats(conn, days=days), "counts": count_items(conn), "unlock": st, "level": current_level(st),
-                "theme": _theme(conn), "recent_grade": grade(recent) if recent else None}
+                "theme": _theme(conn), "recent_grade": grade(recent) if recent else None, "evidence_counts": ev_counts}
 
 
 @router.get("/transfer")
