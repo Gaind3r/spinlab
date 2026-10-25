@@ -168,3 +168,27 @@ def test_top_pair_first_to_act_bets_medium_not_pot(tmp_path):
     assert by["bet_big"].detail.get("excluded")
     assert ev.verdict.best_option in ("bet_medium", "bet_small")
     assert ev.slots["evidence"]["level"] in ("regle", "modele", "tendance", "mesure", "calcule")
+
+
+# ------------------------------------------------------------------------------------------------------ sur-call
+
+def _overcall_hand(hero_cards):
+    # 15/30 : le bouton pousse 80 (2,67 BB), la SB paie avec 13 BB derrière, la BB (héros) décide pour 50 de plus
+    return _hand([(1, "Jorgee"), (2, "Gary"), (3, "Hero")], 1, 15, 30, hero_cards,
+                 [("BLINDS", None, ["Gary posts small blind 15", "Hero posts big blind 30"]),
+                  ("PRE-FLOP", None, ["Jorgee raises 80 to 80 and is all-in", "Gary calls 65", "Hero folds"]),
+                  ("FLOP", "Kd 7s 2c", ["Gary checks"]), ("TURN", "9h", ["Gary checks"]), ("RIVER", "3d", ["Gary checks"])],
+                 190, "Gary", stacks={"Jorgee": 80, "Gary": 396, "Hero": 960})
+
+
+def test_overcall_short_shove_with_trash_folds(tmp_path):
+    ev, spot = _evaluate(tmp_path, _overcall_hand("2c 6d"), "preflop", action="fold")
+    assert spot.facing == "shove" and spot.to_call_bb == pytest.approx(1.67, abs=0.01)
+    assert ev.slots["overcall"] and ev.slots["overcall"]["caller"] == "Gary"
+    assert ev.verdict.best_option == "fold", (ev.verdict, ev.slots["overcall"])
+    assert ev.slots["evidence"]["level"] == "regle"
+
+
+def test_overcall_short_shove_with_strong_hand_calls(tmp_path):
+    ev, _ = _evaluate(tmp_path, _overcall_hand("Ad Kd"), "preflop", action="fold")
+    assert ev.verdict.best_option == "call"

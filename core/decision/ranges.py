@@ -354,3 +354,60 @@ def equity_vs_freqs(hero: str, freqs: dict[str, float], board: Sequence[str] = (
     if not text:
         return 0.5
     return equity_vs_range(hero, text, list(board), iterations=iterations)
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# équité à trois joueurs (sur-call d'un tapis déjà payé) : Monte Carlo déterministe contre deux ranges pondérées
+# ----------------------------------------------------------------------------------------------------------------
+_EQ3_CACHE: dict = {}
+
+
+def _sample_combo(rng: random.Random, classes: list, weights: list, dead: set):
+    for _ in range(50):
+        cls = rng.choices(classes, weights)[0]
+        combos = [c for c in eval7.HandRange(cls)]
+        combo, _w = rng.choice(combos)
+        if combo[0] in dead or combo[1] in dead:
+            continue
+        return combo
+    return None
+
+
+def equity_vs_two_freqs(hero: str, freqs_a: dict[str, float], freqs_b: dict[str, float], iterations: int = 3000) -> float:
+    """Équité préflop du héros contre deux adversaires dont les mains sont tirées de deux ranges pondérées par classe
+    (poids = fréquence × combos). Monte Carlo à graine fixe (même entrée → même sortie), mis en cache."""
+    key = (hand_class(hero), tuple(sorted((k, round(v, 3)) for k, v in freqs_a.items() if v > 0)),
+           tuple(sorted((k, round(v, 3)) for k, v in freqs_b.items() if v > 0)), iterations)
+    if key in _EQ3_CACHE:
+        return _EQ3_CACHE[key]
+    rng = random.Random(int(hashlib.sha1(repr(key).encode()).hexdigest()[:8], 16))
+    hero_cards = eval7.HandRange(hero.replace(" ", ""))
+    hero_combo = next(iter(hero_cards))[0]
+    ca, wa = zip(*[(c, class_combos(c) * w) for c, w in freqs_a.items() if w > 0]) if freqs_a else ((), ())
+    cb, wb = zip(*[(c, class_combos(c) * w) for c, w in freqs_b.items() if w > 0]) if freqs_b else ((), ())
+    if not ca or not cb:
+        return 0.33
+    deck_all = eval7.Deck().cards
+    wins = 0.0
+    done = 0
+    while done < iterations:
+        dead = {hero_combo[0], hero_combo[1]}
+        a = _sample_combo(rng, list(ca), list(wa), dead)
+        if a is None:
+            continue
+        dead |= {a[0], a[1]}
+        b = _sample_combo(rng, list(cb), list(wb), dead)
+        if b is None:
+            continue
+        dead |= {b[0], b[1]}
+        deck = [c for c in deck_all if c not in dead]
+        board = rng.sample(deck, 5)
+        vals = [eval7.evaluate(list(hero_combo) + board), eval7.evaluate(list(a) + board), eval7.evaluate(list(b) + board)]
+        m = max(vals)
+        ws = [i for i, v in enumerate(vals) if v == m]
+        if 0 in ws:
+            wins += 1.0 / len(ws)
+        done += 1
+    res = wins / iterations
+    _EQ3_CACHE[key] = res
+    return res

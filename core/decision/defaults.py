@@ -156,7 +156,10 @@ def evidence_level(situation: str, spot, verdict, options: list, slots: dict) ->
     best = verdict.best_option
     excluded = any(o.detail.get("excluded") for o in options)
     rule = bool(getattr(verdict, "guardrail_violated", None)) or bool(slots.get("zone_fr")) or excluded
-    if situation == "call_shove" or (situation in ("preflop_pushfold", "sb_3way") and S <= 10 and best in ("shove", "fold", "call")):
+    oc = slots.get("overcall") or {}
+    if situation == "call_shove" and oc and float(oc.get("realization") or 1.0) < 1.0:
+        lvl, label = "regle", "règle (sur-call : équité à 3 et réalisation approchée)"
+    elif situation == "call_shove" or (situation in ("preflop_pushfold", "sb_3way") and S <= 10 and best in ("shove", "fold", "call")):
         lvl, label = "calcule", "calculé (Nash / équité)"
     elif n >= 100:
         lvl, label = "mesure", f"mesuré (n = {n})"

@@ -109,8 +109,9 @@ def test_coach_routes(client):
 
 
 def test_trainer_item_has_full_menu_and_free_answer(client):
-    s = client.get("/api/trainer/session?n=20").json()
+    s = client.get("/api/trainer/session?n=40&solid=0").json()
     real = [i for i in s["items"] if i["spot_id"] and i.get("table") and i["table"].get("menu")]
+    assert all("evidence" in i and i["evidence"] and i["evidence"]["level"] for i in s["items"])
     assert real, "au moins une main réelle avec menu complet dans la séance"
     it = real[0]
     t = it["table"]

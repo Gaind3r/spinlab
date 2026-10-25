@@ -480,3 +480,21 @@ options écartées ; `evidence_level` par décision)
   en ajoutant des règles 3.4 par texture (c-bet par type de board) si le joueur en veut.
 - Pas de valeur postflop dans la formule d'EV préflop : les lignes non-tapis restent sous-évaluées face aux mains
   fortes ; couvert par les règles D1/D2, pas corrigé à la racine.
+
+## Correctif moteur : sur-call d'un tapis déjà payé (25/10/2026)
+Main envoyée par le joueur : BB avec 62o, le bouton à tapis pour 2,67 BB, la SB a payé avec 12,7 BB derrière ; le moteur
+disait « payer, +0,79 BB, équité 31 % ». Deux oublis : l'équité était calculée **contre le pousseur seul** (31 % en
+tête-à-tête) alors que deux adversaires sont dans le coup (21 % à trois), et la SB, qui garde 12,7 BB, jouera le flop
+contre nous : notre 62o ne réalisera pas son équité.
+
+**Fait** (`Engine._preflop_vs_shove`, `Engine._overcallers`, `core/decision/ranges.py::equity_vs_two_freqs`)
+- Détection des joueurs ayant payé le tapis avant nous (ou eux-mêmes à tapis) ; équité à trois par Monte Carlo
+  déterministe contre la range du pousseur (Nash × 0,85 si récréatif) et la range de call Nash du payeur à sa position.
+- S'il reste des jetons au payeur (≥ 1 BB) : réalisation × 0,8 si nous parlons après lui postflop, × 0,7 sinon
+  (approximation étiquetée dans la source affichée ; niveau de preuve « règle », pas « calculé »).
+- Résultat sur la main : 62o → jeter (équité à trois 21 %, nécessaire 21 % avant réalisation, 26 % après) ; AK → payer
+  (48 %) ; A7o → payer (34 %) ; 98s → payer (31 %). 36 spots concernés dans la base (20 étaient « il fallait payer »).
+- Tests : `tests/test_engine_defaults.py::test_overcall_*`.
+
+**Reste** : en SB face au tapis du bouton, la BB qui parle encore n'est pas comptée dans les spots réels (elle l'est
+dans les drills « calls à 3 ») ; effet plus petit, à traiter si une main le montre.

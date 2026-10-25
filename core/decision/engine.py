@@ -20,7 +20,7 @@ from core.decision.ev import Option, ev_bet, ev_call, ev_check, folds_needed, re
 from core.decision.families import family_for
 from core.decision.defaults import apply_defaults, evidence_level
 from core.decision.preflop_targets import ZONE_FR, hand_percentile, play_target, zone_for
-from core.decision.ranges import (CLASS_ORDER, STRONG, dist_from_counts, equity_vs_dist_relative as equity_vs_class_dist,
+from core.decision.ranges import (equity_vs_two_freqs, CLASS_ORDER, STRONG, dist_from_counts, equity_vs_dist_relative as equity_vs_class_dist,
                                   equity_vs_combos, equity_vs_freqs, range_pct, strong_part, top_fraction_of_dist, top_pct_range)
 from core.decision.rules import evaluate_rules, guardrail_for
 from core.decision.verdict import Verdict, decide
@@ -334,13 +334,61 @@ class Engine:
             eq = equity_vs_freqs(hero, rng)
             src = f"{nash_src}{' × ' + str(factor) + ' (récréatif)' if factor < 1 else ''}"
         req = required_equity(pot, tc)
-        call = Option("call", ev_call(eq, pot, tc), size_bb=tc, equity=eq, required_equity=req, n_pop=n_shown,
-                      detail={"source": src, "range_pct": round(range_pct(nash_range), 3)})
+        # sur-call : un autre joueur a déjà payé le tapis (ou est lui-même à tapis) avant nous → équité à trois contre
+        # sa range de call Nash ; s'il lui reste des jetons, le pot se joue encore postflop : réalisation × 0,8 en
+        # position, × 0,7 hors position (approximation étiquetée, 3.4 « modificateur micro »)
+        overcall = self._overcallers(spot, hand)
+        real = 1.0
+        eq3_src = None
+        if overcall:
+            other = overcall[0]
+            o_rng, o_src = (nash.call_vs_btn_shove_range(S, other["position"]) if (vpos == "BTN" and other["position"] in ("SB", "BB"))
+                            else nash.hu_call_range(S))
+            if not o_rng:
+                o_rng = top_pct_range(0.5, nash.ordering())
+            shover_rng = top_pct_range(range_pct(nash_range) * (prior_value("rec_shove_tighter_than_nash", 0.85) if vt == "rec" else 1.0), nash.ordering())
+            eq = equity_vs_two_freqs(hero, shover_rng, o_rng)
+            eq_nash = equity_vs_two_freqs(hero, nash_range, o_rng)
+            if other["behind_bb"] >= 1.0:
+                real = 0.8 if other["hero_in_position"] else 0.7
+            eq3_src = (f"équité à 3 joueurs (Monte Carlo) : tapis {src} ; {other['name']} a payé avec ≈ {o_src}"
+                       + (f" ; il lui reste {other['behind_bb']:.1f} BB → réalisation × {real}" if real < 1 else ""))
+            src = eq3_src
+        call = Option("call", eq * real * (pot + tc) - tc, size_bb=tc, equity=eq, required_equity=req, n_pop=n_shown,
+                      detail={"source": src, "range_pct": round(range_pct(nash_range), 3), "realization": real})
         fold = Option("fold", 0.0)
-        call_eq = Option("call", ev_call(eq_nash, pot, tc), equity=eq_nash, required_equity=req, detail={"source": nash_src})
+        call_eq = Option("call", eq_nash * real * (pot + tc) - tc, equity=eq_nash, required_equity=req, detail={"source": nash_src})
         slots = {"required_equity": req, "equity": eq, "ev_call": call.ev, "shove_range_pct": range_pct(nash_range),
-                 "shove_range_source": src, "shove_n": n_shown or None}
+                 "shove_range_source": src, "shove_n": n_shown or None,
+                 "overcall": ({"caller": overcall[0]["name"], "behind_bb": overcall[0]["behind_bb"], "realization": real,
+                               "required_equity_after_realization": round(req / real, 4) if real else None} if overcall else None)}
         return "call_shove", [fold, call], [Option("fold", 0.0), call_eq], slots, n_shown
+
+    @staticmethod
+    def _overcallers(spot, hand: Hand) -> list[dict]:
+        """Joueurs (hors héros et pousseur) encore dans le coup qui ont payé le tapis avant la décision : nom, position,
+        jetons restants en BB, et si le héros parle après eux postflop."""
+        bb = hand.bb or 1
+        acts = [a for a in hand.actions if a.street == "preflop" and a.ord < spot.action_ord]
+        shove_ord = max((a.ord for a in acts if a.is_allin), default=-1)
+        if shove_ord < 0:
+            return []
+        out = []
+        order = {"SB": 0, "BB": 1, "BTN": 2}   # ordre de parole postflop à 3 (SB, BB, BTN) ; en HU : SB puis BB
+        hero_pos = spot.hero_position
+        for a in acts:
+            if a.ord <= shove_ord or a.player == hand.hero or a.type not in ("call", "raise"):
+                continue
+            if a.player == spot.villain and not a.is_allin:
+                continue
+            try:
+                p = hand.player(a.player)
+            except Exception:
+                continue
+            behind = (p.stack_start - sum(x.amount for x in hand.actions if x.player == a.player and x.ord < spot.action_ord)) / bb
+            hero_ip = order.get(hero_pos, 1) > order.get(p.position, 0)
+            out.append({"name": a.player, "position": p.position, "behind_bb": round(max(0.0, behind), 2), "hero_in_position": hero_ip, "allin": a.is_allin})
+        return out
 
     def _preflop_open(self, spot, hand, vt):
         """Premier à parler (ou après des folds) : jeter / limper / relancer 2 BB / tapis."""
