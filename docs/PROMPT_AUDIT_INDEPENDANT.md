@@ -58,7 +58,11 @@ Par défaut, tu doutes. Un chiffre dont tu ne peux pas retrouver l'origine est f
    ce qui est sûr à apprendre, ce qui ne l'est pas encore et pourquoi, ce que tu as corrigé, ce qui reste. Une page de
    synthèse en tête, le détail ensuite. Pas de jargon non expliqué.
 4. `NOTES.md` : une section « Audit indépendant (date) » avec tes décisions et tes écarts, dans le style existant.
-5. Commits atomiques (un par correction ou par jalon), poussés sur la branche `claude/sweet-goldberg-k43xrz`
+5. **Un jeu d'or permanent** : les situations jugées (§3.4) versionnées dans `tests/golden/` (situation sous forme
+   de texte Winamax ou de spot sérialisé, actions acceptables, confiance, source du jugement), rejouées par un test
+   `make test-golden` qui échoue si le moteur recommande une action hors des acceptables sur plus de 5 % du jeu ou sur
+   une seule situation « calculée ». C'est ce qui empêchera les régressions après chaque import ou correction future.
+6. Commits atomiques (un par correction ou par jalon), poussés sur la branche `claude/sweet-goldberg-k43xrz`
    uniquement. Jamais de force-push. Ne modifie pas les tests de validation des bilans (V1–V13) sauf erreur prouvée,
    et dans ce cas dis-le dans le rapport.
 
@@ -101,8 +105,24 @@ nombre d'items d'entraînement actifs concernés).
   réponse du moteur avec ses EV et sa source, avis des juges) et doivent trancher et dire **pourquoi** le moteur se
   trompe (formule, prior, cible, règle manquante) ou pourquoi les juges se trompent. Ne corrige que ce qui est
   tranché contre le moteur et explicable ; regroupe par cause racine.
+- **Étalonne d'abord l'instrument.** Avant de juger quoi que ce soit, soumets aux mêmes juges 60 situations à réponse
+  connue et prouvable : tapis ou jeter à ≤ 10 BB (grille Nash HU et grille bouton, loin des frontières), payer ou jeter
+  face à un tapis (cotes et équité contre la range Nash), sur-call à trois, mains de référence des bilans (V9, 18 mains).
+  Un juge qui se trompe sur plus de 2 de ces 60 est mal briefé : corrige son prompt (ajoute les tables de la spec en
+  annexe, impose le calcul explicite des cotes et de l'équité) et recommence jusqu'à ≥ 97 %. Sans cette étape, le
+  taux mesuré ne vaut rien.
+- **Frontières.** Une main à moins de 3 points de centile d'un seuil Nash ou d'une cible de zone, ou deux options à
+  moins de 0,3 BB l'une de l'autre, a deux réponses acceptables : ne compte jamais un désaccord dans ce cas, mais
+  signale si le moteur présente comme « erreur » ce qui est à la frontière (c'est une erreur de pédagogie).
+- **Au-delà de l'action**, pour chaque situation jugée vérifie aussi : la taille recommandée (menu 3.4), que les
+  phrases de l'explication sont exactes (une fréquence citée a son effectif, « sous l'équilibre » dit vrai), que l'EV
+  perdue affichée est cohérente avec la table d'EV, et que le niveau de preuve affiché n'est pas trop flatteur.
+- **Seuil par famille.** Le 95 % global ne suffit pas : toute famille servie par défaut sous 90 % d'accord + acceptable
+  (n ≥ 30) passe au niveau « modélisé » (donc hors séance par défaut) tant qu'elle n'est pas corrigée, et le rapport
+  le dit à le joueur en clair.
 - Boucle : corrige, ré-évalue la base, retire un nouvel échantillon, remesure. Arrête quand deux tours de suite ne
-  trouvent plus de cause racine nouvelle, ou quand le taux est ≥ 95 % avec un intervalle qui ne descend pas sous 92 %.
+  trouvent plus de cause racine nouvelle, ou quand le taux est ≥ 95 % avec un intervalle qui ne descend pas sous 92 %
+  et aucune famille servie sous 90 %.
 
 ### 3.5 Les points faibles connus à examiner en priorité
 (ce sont les simplifications de l'auteur ; vérifie si elles peuvent encore produire des recommandations fausses)
@@ -132,6 +152,13 @@ nombre d'items d'entraînement actifs concernés).
   les drills préflop générés (`items.py` : grilles, transitions, tapis inégaux, R3) : leurs réponses sont-elles
   exactes ? Les quiz population : les fréquences et leurs effectifs sont-ils justes ?
 - **Niveau de preuve** (`defaults.evidence_level`) : « calculé » n'est-il attribué qu'à ce qui l'est vraiment ?
+- **Ce que l'entraîneur choisit de travailler** : le thème de la semaine et le classement des fuites
+  (`core/coach`, `core/decision/families.py`, `api/routes_analysis.py::leaks`) décident de ce qui revient le plus en
+  séance. Une famille de fuite fausse (comme l'étaient « jeter au lieu de relancer au flop » et « bluff jamais pris à
+  la river ») ferait travailler le joueur sur une erreur qui n'en est pas une : vérifie les dix premières familles.
+- **Les drills de grille** (`items.py` : `hu_push`, `hu_call`, `btn_push`, `btn_open`, `call_vs_shove_*`,
+  `iso_vs_limp`, `transition`, `unequal_stacks`) : recalcule indépendamment la réponse d'un échantillon de 100 drills ;
+  ils doivent être exacts à 100 % hors frontières.
 
 ### 3.6 Ce que tu ne fais pas
 - Pas de refonte d'architecture, pas d'interface lourde, pas de dépendance nouvelle lourde, pas de modèle de langage
@@ -150,7 +177,11 @@ nombre d'items d'entraînement actifs concernés).
 4. **Ce qui reste** : limites structurelles, ce qu'il faudrait pour les lever (données, règles, solveur), et le risque
    pour le joueur s'il apprend quand même ces décisions.
 5. **Reproductibilité** : commandes pour refaire la mesure (script du juge en aveugle versionné sous `tools/`, graine
-   fixée ; si le juge dépend d'agents, versionne les prompts et les sorties agrégées, pas les transcriptions).
+   fixée ; si le juge dépend d'agents, versionne les prompts et les sorties agrégées, pas les transcriptions) ; résultat
+   de l'étalonnage des juges (§3.4) ; emplacement et contenu du jeu d'or (`tests/golden/`) et comment le rejouer.
+6. **Ce que cet audit ne prouve pas** : dis-le en une courte section, sans détour (consensus de juges ≠ solveur ;
+   erreurs isolées possibles ; ce que le joueur doit continuer à faire : signaler toute main qui lui paraît fausse, chaque
+   cas devenant une entrée du jeu d'or).
 
 ## 5. Règles de travail
 - Tests avant code pour chaque correction ; `make test` et `make validate` verts à chaque commit ; `make test-full`
