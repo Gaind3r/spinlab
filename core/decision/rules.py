@@ -102,14 +102,17 @@ def evaluate_rules(spot) -> list[RuleHit]:
         if spot.facing in ("raise_postflop", "checkraise", "shove", "bet") and spot.facing_size_band in ("80–120", ">120", "all-in") and cls in ("weak_pair", "mid_pair"):
             hits.append(RuleHit("R2", True, ["call", "shove", "raise"], "jeter",
                                 "R2 : grosse mise ou relance adverse à la river → jeter la paire moyenne"))
-    # ---- R3 : call face à tapis préflop
+    # ---- R3 : call face à tapis préflop — la grille se lit au tapis effectif héros / pousseur (un tapis de 26 BB dans
+    # nos 2 BB est un tapis de 2 BB : « < 6 BB : large »), pas au tapis nominal du pousseur (audit 2026-10-26)
     if st == "preflop" and spot.facing == "shove":
-        rng = r3_range_for(vbb)
+        eff_v = f.get("eff_stack_vs_villain_bb") or vbb
+        eff_v = min(float(eff_v), vbb) if vbb else float(eff_v or 0)
+        rng = r3_range_for(eff_v)
         if rng:
             ok = in_range(cls, rng)
             hits.append(RuleHit("R3", not ok, [] if ok else ["call"], "jeter" if not ok else "payer",
-                                f"R3 : {cls} {'dans' if ok else 'hors'} grille de call face à un tapis de {vbb:.1f} BB ({rng})",
-                                {"range": rng, "in_range": ok}))
+                                f"R3 : {cls} {'dans' if ok else 'hors'} grille de call face à un tapis effectif de {eff_v:.1f} BB ({rng})",
+                                {"range": rng, "in_range": ok, "eff_bb": eff_v}))
     # ---- R4 : face à un limp, le joueur en BB
     if st == "preflop" and spot.facing == "limp" and spot.hero_position == "BB":
         s = spot.eff_stack_bb

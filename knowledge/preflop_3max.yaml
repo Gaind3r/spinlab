@@ -5,8 +5,8 @@
 # `knowledge/nash_calls3.json` (calcul).
 # Convention : tapis effectif = plus petit tapis avant de poster ; bandes [stack_min, stack_max[ en BB ; la bande la plus
 # étroite qui contient S l'emporte (les points 13 BB et 15 BB spécialisent la bande 11–15).
-version: 1
-date: 2026-10-23
+version: 2
+date: 2026-10-26
 label: "[SOLVEUR + NASH] fréquences cibles préflop à 3 joueurs (cahier des charges §3.2)"
 source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.2, §3.3, §3.5"
 stack_convention: "tapis effectif = plus petit tapis avant de poster, en BB, sans ante"
@@ -27,7 +27,8 @@ spots:
         actions: {raise: [38, 40], limp: 0, shove: 0}
         raise_size_bb: 2
         range_raise: "22+, A2s+, K4s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 75s+, 65s, A2o+, K8o+, Q9o+, J9o+, T9o"
-        notes: "min-raise 2 BB sur 38–40 %, zéro limp ; A2o+ mixés bas"
+        range_edge: "A2o, A3o, A4o, A5o, K7o, Q8o, J8o, T8o, K3s, Q5s, J6s, T6s, 96s, 85s, 74s, 64s, 54s"
+        notes: "min-raise 2 BB sur 38–40 %, zéro limp ; A2o+ mixés bas ; range_edge = mains mixées ou juste sous la liste (limite, jamais une erreur) [SOLVEUR + CALCUL, audit 2026-10-26]"
       - stack_min: 16
         stack_max: 20
         label: "[SOLVEUR]"

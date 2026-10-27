@@ -65,10 +65,20 @@ def apply_defaults(spot, situation: str, options: list, options_eq: list, slots:
     multi = int(spot.players_in_hand or 2) >= 3
     if street == "preflop":
         try:
-            hp = hand_percentile(spot.hero_hand_class) if spot.hero_hand_class else 1.0
+            hp = hand_percentile(spot.hero_hand_class, S) if spot.hero_hand_class else 1.0
         except Exception:
             hp = 1.0
         shove = by.get("shove")
+        mr = by.get("minraise")
+        # D4 — SB premier à parler à 8–10 BB (tête-à-tête ou à 3, bouton couché) : la référence est limp / tapis, pas le
+        # min-raise (3.3 : « pas de min-raise » à 8–10 BB ; 3.2 : « limp-jam / open-jam ») ; retenu seulement si la
+        # population jette ≥ nécessaire + 5 points face à nos 2 BB (n ≥ 30)
+        if spot.facing == "nothing" and spot.hero_position == "SB" and mr is not None and 7.5 < S <= 10.5 and not _backed(mr):
+            _exclude(mr, f"3.3 : à 8–10 BB la petite blinde limpe ou fait tapis, pas de min-raise ; retenu seulement si la population "
+                         f"jette assez face à 2 BB (n = {int(mr.n_pop or 0)} < {MIN_N} ou folds insuffisants)", notes)
+            for o in options_eq:
+                if o.name == "minraise":
+                    o.detail["excluded"] = "solveur : pas de min-raise à 8–10 BB (3.3)"
         # D1 — premier à parler : au-delà de 15 BB, ouverture 2 BB (ou limp) ; tapis réservé aux mains moyennes à 11–15 BB.
         # Main forte (10 % meilleures) au-delà de 10 BB : le tapis chasse les mains qui paieraient ; la formule d'EV ne
         # compte pas la valeur postflop de la relance, les données sur les folds adverses n'y changent rien → exclu.
@@ -89,12 +99,23 @@ def apply_defaults(spot, situation: str, options: list, options_eq: list, slots:
             for o in options_eq:
                 if o.name == "shove":
                     o.detail["excluded"] = "solveur : iso avec les mains fortes face à un limp (3.3)"
-        # D3 — face à une relance : pas de re-tapis bluff hors zone sans données
-        if spot.facing in ("minraise", "raise", "3bet") and shove is not None and not _backed(shove):
+        # D3 — face à une relance : pas de re-tapis (ni 3-bet) bluff hors zone sans données
+        if spot.facing in ("minraise", "raise", "3bet"):
             tgt = play_target("preflop", spot.facing, bool(spot.heads_up), spot.hero_position, int(spot.players_in_hand or 2), S)
-            if tgt and zone_for(hp, tgt["target"]) == "fold":
-                _exclude(shove, f"lecture par défaut : une relance adverse est de la force ; pas de re-tapis bluff avec une main hors des "
-                                f"{tgt['target']:.0%} joués ({hp:.0%}) sans données (n = {int(shove.n_pop or 0)} < {MIN_N})", notes)
+            in_fold_zone = bool(tgt) and zone_for(hp, tgt["target"]) == "fold"
+            for name in ("shove", "3bet"):
+                o = by.get(name)
+                if o is not None and in_fold_zone and not _backed(o):
+                    _exclude(o, f"lecture par défaut : une relance adverse est de la force ; pas de {'re-tapis' if name == 'shove' else '3-bet'} bluff avec une main hors des "
+                                f"{tgt['target']:.0%} joués ({hp:.0%}) sans données (n = {int(o.n_pop or 0)} < {MIN_N})", notes)
+            # D3 bis — face à une première relance à ≥ 20 BB : la référence est le 3-bet ≈ 3× (4-bet = tapis), pas le tapis
+            # direct, qui chasse les mains qui paieraient (3.2) ; tapis retenu seulement si l'ouvreur paie ≥ 1 fois sur 2 (n ≥ 30)
+            if spot.facing in ("minraise", "raise") and S >= 20 and shove is not None and by.get("3bet") is not None and not _calls_wide(shove):
+                _exclude(shove, f"3.2 : à 20–25 BB, 3-bet ≈ 3× l'ouverture (4-bet = tapis) ; le tapis direct n'est pas la référence sans données "
+                                f"(n = {int(shove.n_pop or 0)} < {MIN_N} ou l'ouvreur paie < 1 fois sur 2)", notes)
+                for o in options_eq:
+                    if o.name == "shove":
+                        o.detail["excluded"] = "solveur : 3-bet ≈ 3× à 20–25 BB, 4-bet = tapis (3.2)"
         return notes
 
     # ---------------------------------------------------------------- postflop
@@ -159,6 +180,8 @@ def evidence_level(situation: str, spot, verdict, options: list, slots: dict) ->
     oc = slots.get("overcall") or {}
     if situation == "call_shove" and oc and float(oc.get("realization") or 1.0) < 1.0:
         lvl, label = "regle", "règle (sur-call : équité à 3 et réalisation approchée)"
+    elif situation == "call_shove" and "re-tapis" in str(slots.get("shove_range_source") or ""):
+        lvl, label = "regle", "règle (range de re-tapis approchée, 3.2)"
     elif situation == "call_shove" or (situation in ("preflop_pushfold", "sb_3way") and S <= 10 and best in ("shove", "fold", "call")):
         lvl, label = "calcule", "calculé (Nash / équité)"
     elif n >= 100:

@@ -1,7 +1,7 @@
 # Priors externes de population (6.4), à remplacer par les mesures dès que n ≥ 30. Chaque entrée : valeur, étiquette,
 # source. Force du rétrécissement : α0 + β0 = 60 occasions (choix d'ingénierie, réglable).
-version: 1
-date: 2026-10-23
+version: 2
+date: 2026-10-26
 shrink_strength: 60
 reliability:
   unreliable_below: 30       # « peu fiable »
@@ -21,6 +21,9 @@ priors:
   fold_to_iso: { value: 0.26, label: "[JOUEUR]", source: "bilan 8" }
   fold_to_flop_bet: { value: 0.40, label: "[JOUEUR]", source: "bilan 8 : 40–45 %" }
   river_raise_bluff_share: { value: 0.0, label: "[JOUEUR]", source: "0 bluff sur 14 relances river montrées (1 €)" }
+  fold_to_3bet_rec: { value: 0.45, label: "[COACH/SOLVEUR] approximation", source: "ouvreur récréatif face à un 3-bet 3× à 20–25 BB : jette un peu moins que le solveur (≈ 50 %) ; à remplacer par la mesure fold_to_3bet" }
+  fold_to_3bet_reg: { value: 0.50, label: "[SOLVEUR] approximation", source: "ouvreur à l'équilibre face à un 3-bet 3× : ≈ 50 % de folds (3.2)" }
+  raise_vs_3bet_rate: { value: 0.10, label: "[COACH] approximation", source: "4-bet (= tapis) de l'ouvreur face à un 3-bet : ≈ 10 % (3.2 : 4-bet = tapis) ; audit 2026-10-26" }
   river_big_bet_bluff_share: { value: 0.14, label: "[JOUEUR]", source: "4 bluffs / 28 mises ≥ pot" }
   river_small_bet_weak_share: { value: 0.53, label: "[JOUEUR]", source: "petites mises : 53 % rien ou petite paire" }
   turn_raise_deep_shown: { strong: 14, top_pair: 7, weak_pair: 5, nothing: 6, n: 32, label: "[JOUEUR]", source: "relances turn de joueurs ≥ 15 BB montrées" }

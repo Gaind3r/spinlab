@@ -99,6 +99,11 @@ def decide(options: Sequence[Option], taken: str, n_pop: int, guardrail: Optiona
     if violated:
         v.verdict = "mistake"
         v.notes.append(f"garde-fou {violated} violé sans données contraires (n = {n_pop})")
+        if v.delta_ev < MISTAKE_BB:
+            # la règle prime sur le modèle (prior sans effectif) : coût minimal d'une règle violée, le modèle ne chiffre
+            # pas cette ligne sans données
+            v.delta_ev = MISTAKE_BB
+            v.notes.append(f"coût minimal d'une règle violée : {MISTAKE_BB} BB (ligne non chiffrée par le modèle)")
     elif taken_opt.detail.get("excluded"):
         # ligne hors référence que le modèle ne sait pas chiffrer : ni bonne ni erreur comptée
         v.verdict = "borderline"
@@ -126,7 +131,7 @@ def _closest(taken: str, by: dict) -> str:
         return taken
     groups = {
         "bet": ["bet_medium", "bet_small", "bet_big", "bet", "raise", "shove"],
-        "raise": ["raise", "bet_big", "shove"],
+        "raise": ["raise", "minraise", "iso", "bet_big", "shove"],
         "shove": ["shove", "raise", "bet_big"],
         "iso": ["iso", "raise", "minraise"],
         "minraise": ["minraise", "raise", "iso"],
@@ -135,7 +140,7 @@ def _closest(taken: str, by: dict) -> str:
         "call": ["call", "check", "limp"],
         "check": ["check", "fold"],
         "fold": ["fold", "check"],
-        "3bet": ["3bet", "raise", "shove"],
+        "3bet": ["3bet", "raise", "iso", "shove"],
         "checkraise": ["checkraise", "raise", "shove"],
         "donk": ["bet_medium", "bet_small", "bet"],
         "iso_shove": ["shove", "iso"],

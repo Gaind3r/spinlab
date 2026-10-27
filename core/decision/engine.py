@@ -19,7 +19,7 @@ from core.decision import nash_adapter as nash
 from core.decision.ev import Option, ev_bet, ev_call, ev_check, folds_needed, required_equity
 from core.decision.families import family_for
 from core.decision.defaults import apply_defaults, evidence_level
-from core.decision.preflop_targets import ZONE_FR, hand_percentile, play_target, zone_for
+from core.decision.preflop_targets import ZONE_FR, hand_percentile, play_target, zone_for, zone_for_hand
 from core.decision.ranges import (equity_vs_two_freqs, CLASS_ORDER, STRONG, dist_from_counts, equity_vs_dist_relative as equity_vs_class_dist,
                                   equity_vs_combos, equity_vs_freqs, range_pct, strong_part, top_fraction_of_dist, top_pct_range)
 from core.decision.rules import evaluate_rules, guardrail_for
@@ -113,6 +113,50 @@ def villain_position(hand: Hand, name: Optional[str]) -> str:
         return "BB"
 
 
+def street_commits(hand: Hand, spot) -> dict[str, int]:
+    """Jetons engagés par chaque joueur sur la rue de la décision, avant la décision (antes exclues : argent mort)."""
+    out: dict[str, int] = {p.name: 0 for p in hand.players}
+    for a in hand.actions:
+        if a.ord >= spot.action_ord or a.street != spot.street or a.type in ("post_ante", "post_dead"):
+            continue
+        out[a.player] = out.get(a.player, 0) + a.amount
+    return out
+
+
+def playable_pot_bb(hand: Hand, spot) -> float:
+    """Pot que le héros joue réellement (BB) : la part d'une mise adverse qui dépasse ce que le héros peut payer (son
+    tapis) n'est pas en jeu — elle lui serait rendue. Audit 2026-10-26 : sans ce plafonnement, un tapis de 52 BB face à
+    un héros de 22 BB donnait 28 % d'équité requise au lieu de 48 %."""
+    bb = hand.bb or 1
+    f = spot.features or {}
+    pot = int(f.get("pot_chips") or round(spot.pot_bb * bb))
+    tc = int(f.get("to_call_chips") or round(spot.to_call_bb * bb))
+    commits = street_commits(hand, spot)
+    hero_total = commits.get(hand.hero, 0) + tc
+    excess = sum(max(0, c - hero_total) for p, c in commits.items() if p != hand.hero)
+    return max(0.0, (pot - excess) / bb)
+
+
+def shover_depth_bb(hand: Hand, spot) -> float:
+    """Profondeur à laquelle lire la range du joueur qui a fait tapis : son tapis face au plus gros tapis encore en jeu
+    quand il a poussé (héros compris), pas le plus petit tapis de la table (un joueur à 1 BB déjà à tapis ne change
+    pas la range d'un tapis de 52 BB dans 22 BB)."""
+    bb = hand.bb or 1
+    if not spot.villain:
+        return float(spot.eff_stack_bb)
+    try:
+        vp = hand.player(spot.villain)
+    except KeyError:
+        return float(spot.eff_stack_bb)
+    aggr = [a for a in hand.actions if a.player == spot.villain and a.ord < spot.action_ord and a.street == spot.street and a.type in ("raise", "bet")]
+    shove_ord = aggr[-1].ord if aggr else spot.action_ord
+    folded = {a.player for a in hand.actions if a.type == "fold" and a.ord < shove_ord}
+    others = [p.stack_start for p in hand.players if p.name != spot.villain and p.name not in folded]
+    if not others:
+        return float(spot.eff_stack_bb)
+    return round(min(vp.stack_start, max(others)) / bb, 2)
+
+
 def _villain_node(spot, hand: Hand, facing_for_villain: str) -> str:
     vpos = villain_position(hand, spot.villain)
     return f"{spot.street}|{spot.players_in_hand}|{vpos}|{facing_for_villain}|{spot.depth_band}|{spot.facing_size_band or '-'}"
@@ -167,8 +211,6 @@ class Engine:
                 res = self._postflop_vs_raise(spot, hand, vt)
         situation, options, options_eq, slots, n_pop = res
         default_notes = apply_defaults(spot, situation, options, options_eq, slots)
-        if default_notes:
-            slots["defaults_applied"] = default_notes
         # tapis restant de l'adversaire au moment de décider (R2 : pas de bluff contre un tapis < pot)
         try:
             spot.villain_remaining_bb = villain_remaining_bb(hand, spot.villain, spot.action_ord) if spot.villain else None
@@ -178,10 +220,25 @@ class Engine:
         taken = spot.action_taken
         g = guardrail_for(taken, hits)
         has_data = n_pop >= MIN_N_FOR_EV
+        contrary = has_data and self._ev_supports_taken(options, taken)
+        # un garde-fou qui s'applique sans données (n < 30), ou violé sans données contraires, écarte ses actions bloquées
+        # de la recommandation : la « bonne réponse » enseignée est l'action de la règle, jamais une option que la règle
+        # interdit (audit 2026-10-26 : 234 verdicts enseignaient « payer » avec un R1/R3 violé)
+        for h in hits:
+            if not (h.applies and h.blocked_actions):
+                continue
+            if has_data and not (g is h and not contrary):
+                continue
+            for o in options:
+                if o.name in h.blocked_actions and not o.detail.get("excluded"):
+                    o.detail["excluded"] = f"garde-fou {h.rule_id} (sans données contraires, n = {n_pop}) : {h.reason_fr.split(' : ', 1)[-1]}"
+                    default_notes.append(f"{o.name} : {o.detail['excluded']}")
+        if default_notes:
+            slots["defaults_applied"] = default_notes
         n_conf = max(n_pop, PRIOR_EVIDENCE)   # les EV reposent toujours sur un prior étiqueté quand n est faible
         verdict = decide(options, taken, n_conf, guardrail=g.rule_id if g else None,
                          guardrail_blocks=g.blocked_actions if g else (), rules=[h.rule_id for h in hits if h.applies],
-                         has_contrary_data=has_data and self._ev_supports_taken(options, taken), equilibrium_options=options_eq)
+                         has_contrary_data=contrary, equilibrium_options=options_eq)
         verdict.n_pop = n_pop
         if n_pop < MIN_N_FOR_EV and not g:
             verdict.notes.append(f"confiance : prior étiqueté (n population = {n_pop})")
@@ -205,8 +262,8 @@ class Engine:
         tgt = play_target(spot.street, spot.facing, bool(spot.heads_up), spot.hero_position, spot.players_in_hand, spot.eff_stack_bb) \
             if spot.street == "preflop" and spot.facing in ("nothing", "minraise", "raise", "3bet", "limp") and spot.hero_hand_class else None
         if tgt and not g:
-            hp = hand_percentile(spot.hero_hand_class)
-            z = zone_for(hp, tgt["target"])
+            hp = hand_percentile(spot.hero_hand_class, spot.eff_stack_bb)
+            z = zone_for_hand(spot.hero_hand_class, hp, tgt)
             slots.update({"target_pct": tgt["target"], "hand_pct": hp, "zone_fr": ZONE_FR[z], "target_source": tgt["source"]})
             passive = verdict.taken in ("fold",) or (spot.facing == "limp" and verdict.taken in ("check", "complete", "limp", "call"))
             passive_ref = "check" if any(o.name == "check" for o in options) else ("complete" if any(o.name == "complete" for o in options) else "fold")
@@ -236,12 +293,25 @@ class Engine:
                 if verdict.verdict in ("mistake", "missed_value") and verdict.taken != "fold" and verdict.delta_ev < 1.5:
                     verdict.verdict = "borderline"
                     verdict.notes.append("lignes standard : écart du modèle < 1,5 BB")
+                if verdict.taken in tgt["lines"] and verdict.best_option in ("fold", "check", "complete") and verdict.verdict not in ("mistake",):
+                    # la ligne standard jouée dans la zone est la référence : « jeter » (EV brute approchée) n'est pas la bonne réponse
+                    verdict.best_option = verdict.taken
+                    verdict.delta_ev = 0.0
+                    if verdict.verdict == "borderline":
+                        verdict.verdict = "good"
+                    verdict.notes.append(f"zone solveur : {verdict.taken} est une ligne de référence ici ({tgt['source']})")
+                elif verdict.taken in tgt["lines"] and verdict.best_option == verdict.taken and verdict.verdict == "borderline":
+                    verdict.verdict = "good"      # ligne de référence jouée dans la zone : bonne décision, pas « cas limite »
         verdict.cost_vs_actual = self._cost_vs_actual(spot, hand, options, verdict)
         slots["evidence"] = evidence_level(situation, spot, verdict, options, slots)
         fam = family_for(spot, verdict.verdict, verdict.taken, verdict.best_option, g.rule_id if g else None, vt)
-        if tgt and not g and verdict.verdict in ("mistake", "missed_value") and fam in ("preflop_other", None, "sb_hu_overfold_push", "bb_hu_no_iso"):
-            if fam not in ("sb_hu_overfold_push", "bb_hu_no_iso"):
-                fam = "preflop_overfold" if verdict.verdict == "missed_value" else "preflop_too_wide"
+        if tgt and not g and verdict.verdict in ("mistake", "missed_value") and slots.get("zone_fr") and (
+                fam in ("preflop_other", None) or str(fam).startswith("preflop:")):
+            # verdict rendu par la zone solveur (jouée hors zone / jetée dans la zone) : famille de zone, lisible dans « Fuites »
+            if str(fam).endswith(">fold") or (verdict.verdict == "mistake" and verdict.best_option in ("fold", "check", "complete")):
+                fam = "preflop_too_wide"
+            elif verdict.verdict == "missed_value" and verdict.taken in ("fold", "check", "complete", "limp", "call"):
+                fam = "preflop_overfold"
         verdict.leak_family = fam
         slots.update({"villain_type": vt, "evidence_fr": evidence_fr, "verdict": verdict.verdict, "delta_ev": verdict.delta_ev,
                       "cost_vs_actual": verdict.cost_vs_actual, "n_pop": n_pop or None, "ev_table": [o.as_dict() for o in options],
@@ -258,7 +328,9 @@ class Engine:
 
     @staticmethod
     def _ev_supports_taken(options, taken) -> bool:
+        from core.decision.verdict import _closest
         by = {o.name: o for o in options}
+        taken = _closest(taken, by) if by else taken
         if taken not in by or by[taken].detail.get("excluded"):
             return False
         eligible = [o for o in options if not o.detail.get("excluded")] or list(options)
@@ -300,8 +372,8 @@ class Engine:
     def _preflop_vs_shove(self, spot, hand, vt):
         hero = hand.hero_cards
         cls = spot.hero_hand_class
-        pot, tc = spot.pot_bb, spot.to_call_bb
-        S = spot.eff_stack_bb
+        pot, tc = playable_pot_bb(hand, spot), spot.to_call_bb   # pot payable : la part du tapis adverse au-delà du nôtre est rendue
+        S = shover_depth_bb(hand, spot)                            # profondeur de la range du pousseur (son tapis vs le plus gros en jeu)
         vpos = villain_position(hand, spot.villain)
         facing_v = "nothing"
         prev_hero = [a for a in hand.actions if a.player == hand.hero and a.voluntary and a.street == "preflop" and a.ord < spot.action_ord]
@@ -359,7 +431,7 @@ class Engine:
         fold = Option("fold", 0.0)
         call_eq = Option("call", eq_nash * real * (pot + tc) - tc, equity=eq_nash, required_equity=req, detail={"source": nash_src})
         slots = {"required_equity": req, "equity": eq, "ev_call": call.ev, "shove_range_pct": range_pct(nash_range),
-                 "shove_range_source": src, "shove_n": n_shown or None,
+                 "shove_range_source": src, "shove_n": n_shown or None, "playable_pot_bb": round(pot, 2), "shover_depth_bb": S,
                  "overcall": ({"caller": overcall[0]["name"], "behind_bb": overcall[0]["behind_bb"], "realization": real,
                                "required_equity_after_realization": round(req / real, 4) if real else None} if overcall else None)}
         return "call_shove", [fold, call], [Option("fold", 0.0), call_eq], slots, n_shown
@@ -397,9 +469,18 @@ class Engine:
         S = spot.eff_stack_bb
         f = spot.features or {}
         pot = spot.pot_bb
-        hero_rem = f.get("hero_stack_bb", S)
-        committed = max(0.0, S - hero_rem) if spot.hero_position != "BTN" else 0.0
+        bb = hand.bb or 1
+        hero_stack = float(f.get("hero_stack_bb", S))
+        hero_rem = float(f.get("hero_remaining_chips", hero_stack * bb)) / bb      # tapis restant au moment de décider
+        committed = max(0.0, hero_stack - hero_rem)                                  # blinde déjà postée par le héros
         n_resp = 2 if (spot.players_in_hand >= 3 and spot.hero_position == "BTN") else 1
+        commits = street_commits(hand, spot)
+        folded_before = {a.player for a in hand.actions if a.type == "fold" and a.ord < spot.action_ord}
+        live_v = [p for p in hand.players if p.name != hand.hero and p.name not in folded_before]
+        # montant total que chacun peut perdre (tapis avant de poster) et argent mort (blindes des joueurs couchés, antes)
+        E = min(hero_stack, max((p.stack_start / bb for p in live_v), default=hero_stack))
+        caller = max(live_v, key=lambda p: commits.get(p.name, 0)) if live_v else None     # le payeur type : la BB
+        dead = pot - committed - (commits.get(caller.name, 0) / bb if caller else 0.0)   # ce qui reste en plus du duel
         # --- tapis
         call_rng, call_src = (nash.hu_call_range(S) if spot.heads_up else nash.call_vs_btn_shove_range(S, "BB"))
         nash_call_pct = range_pct(call_rng)
@@ -409,29 +490,34 @@ class Engine:
         caller_rng = top_pct_range(min(1.0, p_call_each), nash.ordering())
         eq_called = equity_vs_freqs(hero, caller_rng)
         p_nocall = p_fold_each ** n_resp
-        folded_before = {a.player for a in hand.actions if a.type == "fold" and a.ord < spot.action_ord}
-        live_v = [p for p in hand.players if p.name != hand.hero and p.name not in folded_before]
-        E = min(S, max((villain_remaining_bb(hand, p.name, spot.action_ord) for p in live_v), default=S))
-        dead = pot - committed
-        ev_sh = p_nocall * pot + (1 - p_nocall) * (eq_called * (2 * E + dead) - (E - committed))
+        pot_if_called = 2 * E + dead
+        cost_sh = E - committed
+        ev_sh = p_nocall * pot + (1 - p_nocall) * (eq_called * pot_if_called - cost_sh)
         shove = Option("shove", ev_sh, size_bb=hero_rem, equity=eq_called, fold_equity_observed=p_fold_each, n_pop=int(f_shove.trials),
                        prior_weight=f_shove.prior_weight, detail={"source": f"fold-to-shove {f_shove.label_fr()} ; prior {call_src}",
-                                                                   "caller_range_pct": round(range_pct(caller_rng), 3)})
-        # --- relance 2 BB
+                                                                   "caller_range_pct": round(range_pct(caller_rng), 3),
+                                                                   "pot_if_called": round(pot_if_called, 2), "cost": round(cost_sh, 2)})
+        # --- relance 2 BB : le pot payé vaut 2 + 2 + l'argent mort (tête-à-tête : 4 BB ; bouton à 3 : 4,5 BB)
         prior_fold_mr = prior_value(f"bb_fold_vs_minraise_{'reg' if vt == 'reg' else 'rec'}", 0.5)
         f_mr = self.freq(spot.node_key, spot.depth_band, vt, "fold_to_minraise", prior=prior_fold_mr, prior_label="[COACH/SOLVEUR]")
         p_fold_mr = f_mr.shrunk if f_mr.shrunk is not None else prior_fold_mr
-        p_3bet = 0.10
+        # re-tapis adverse sur notre relance : fréquence spontanée mesurée au nœud de l'adversaire (prior solveur 3.3 :
+        # « 3-bet-tapis le reste » ≈ 20–30 % à 11–20 BB ; ≈ 10 % au-delà de 20 BB)
+        vnode_mr = f"preflop|{spot.players_in_hand}|BB|minraise|{spot.depth_band}|80–120"
+        prior_3b = 0.25 if S <= 20 else 0.10
+        f_3b = self.freq(vnode_mr, spot.depth_band, vt, "v_3bet_shove_rate", prior=prior_3b, prior_label="[SOLVEUR] 3.3")
+        p_3bet = f_3b.shrunk if f_3b.shrunk is not None else prior_3b
         p_nofold = 1 - p_fold_mr ** n_resp
         defend_rng = top_pct_range(min(1.0, 1 - p_fold_mr), nash.ordering())
         eq_def = equity_vs_freqs(hero, defend_rng)
         real = 1.0 if spot.hero_position in ("BTN",) or (spot.heads_up and spot.hero_position == "SB") else 0.85
         cost_mr = 2.0 - committed
-        pot_after = pot + cost_mr + (2.0 - (1.0 if True else 0)) * 1  # pot ≈ blindes + 2 + 2
-        pot_after = dead + 2.0 + 2.0 if n_resp == 1 else dead + 2.0 + 2.0
+        pot_after = 2.0 + 2.0 + dead
         ev_mr = (1 - p_nofold) * pot + p_nofold * ((1 - p_3bet) * (eq_def * real * pot_after - cost_mr) + p_3bet * (-cost_mr))
-        minraise = Option("minraise", ev_mr, size_bb=2.0, equity=eq_def, fold_equity_observed=p_fold_mr, n_pop=int(f_mr.trials),
-                          prior_weight=f_mr.prior_weight, detail={"source": f"fold-to-minraise {f_mr.label_fr()}", "realization": real})
+        minraise = Option("minraise", ev_mr, size_bb=2.0, equity=eq_def, fold_equity_observed=p_fold_mr, fold_equity_needed=cost_mr / (pot + cost_mr),
+                          n_pop=int(f_mr.trials), prior_weight=f_mr.prior_weight,
+                          detail={"source": f"fold-to-minraise {f_mr.label_fr()} ; re-tapis adverse {f_3b.label_fr()}", "realization": real,
+                                  "pot_if_called": round(pot_after, 2), "cost": round(cost_mr, 2)})
         # --- limp (SB HU ou SB à 3 : compléter ; BTN : limp)
         options = [Option("fold", 0.0), minraise, shove]
         options_eq = [Option("fold", 0.0)]
@@ -441,18 +527,18 @@ class Engine:
             f_shov = self.freq(vnode, spot.depth_band, vt, "v_shove_over_limp_rate", prior=0.10, prior_label="[COACH]")
             p_iso = (f_iso.shrunk or 0.3) + (f_shov.shrunk or 0.1)
             cost_limp = 1.0 - committed
-            pot_limp = dead + 1.0 + (1.0 if spot.hero_position == "SB" else 0.0)
             pot_limp = pot + cost_limp
             eq_rand = equity_vs_freqs(hero, {c: 1.0 for c in nash.ordering()})
             real_l = 1.0 if spot.hero_position == "BTN" else 0.85
             ev_limp = (1 - p_iso) * (eq_rand * real_l * pot_limp - cost_limp) + p_iso * (-cost_limp)
             limp_name = "limp" if (spot.heads_up or spot.hero_position == "BTN") else "complete"
             options.append(Option(limp_name, ev_limp, size_bb=1.0, equity=eq_rand, fold_equity_observed=1 - p_iso,
-                                  n_pop=int(f_iso.trials), detail={"source": f"iso adverse {f_iso.label_fr()}"}))
+                                  n_pop=int(f_iso.trials), detail={"source": f"iso adverse {f_iso.label_fr()}", "cost": round(cost_limp, 2),
+                                                                   "pot_if_checked": round(pot_limp, 2)}))
         # équilibre : Nash pur pour le tapis ; relance 2 BB avec défense solveur
         pf_nash = (1 - nash_call_pct) ** n_resp
         eq_nash_called = equity_vs_freqs(hero, call_rng)
-        ev_sh_eq = pf_nash * pot + (1 - pf_nash) * (eq_nash_called * (2 * E + dead) - (E - committed))
+        ev_sh_eq = pf_nash * pot + (1 - pf_nash) * (eq_nash_called * pot_if_called - cost_sh)
         options_eq.append(Option("shove", ev_sh_eq, equity=eq_nash_called, fold_equity_observed=1 - nash_call_pct, detail={"source": call_src}))
         defend_eq = range_prior("preflop_minraise_defend")
         p_def_eq = float(_knowledge()["range_priors"].get("preflop_minraise_defend", {}).get("reg", 0.68))
@@ -544,9 +630,12 @@ class Engine:
     def _preflop_vs_raise(self, spot, hand, vt):
         hero = hand.hero_cards
         S = spot.eff_stack_bb
-        pot, tc = spot.pot_bb, spot.to_call_bb
+        pot, tc = playable_pot_bb(hand, spot), spot.to_call_bb
         f = spot.features or {}
-        hero_rem = f.get("hero_stack_bb", S)
+        bb = hand.bb or 1
+        hero_stack = float(f.get("hero_stack_bb", S))
+        hero_rem = float(f.get("hero_remaining_chips", hero_stack * bb)) / bb
+        committed = max(0.0, hero_stack - hero_rem)
         open_pct = 0.40 if spot.facing == "minraise" else 0.30
         open_rng = top_pct_range(open_pct, nash.ordering())
         eq_open = equity_vs_freqs(hero, open_rng)
@@ -557,16 +646,48 @@ class Engine:
         p_fold = f_f3.shrunk if f_f3.shrunk is not None else 0.55
         caller = top_pct_range(open_pct * (1 - p_fold), nash.ordering())
         eq_c = equity_vs_freqs(hero, caller)
-        E = min(S, villain_remaining_bb(hand, spot.villain, spot.action_ord) + (pot - tc - 0.5) if spot.villain else S)
-        E = min(S, max(E, tc))
-        committed = max(0.0, S - hero_rem)
-        ev_sh = p_fold * pot + (1 - p_fold) * (eq_c * (2 * E + (pot - tc - committed - (E - hero_rem if False else 0)) ) - (E - committed))
+        commits = street_commits(hand, spot)
+        v_stack = (hand.player(spot.villain).stack_start / bb) if spot.villain else S
+        E = min(hero_stack, v_stack)                                       # montant total que chacun peut perdre
+        v_commit = commits.get(spot.villain, 0) / bb if spot.villain else tc
+        dead = max(0.0, pot - committed - v_commit)                          # blindes des joueurs couchés
+        pot_if_called = 2 * E + dead
+        cost_sh = E - committed
+        ev_sh = p_fold * pot + (1 - p_fold) * (eq_c * pot_if_called - cost_sh)
         shove = Option("shove", ev_sh, size_bb=hero_rem, equity=eq_c, fold_equity_observed=p_fold, n_pop=int(f_f3.trials),
-                       prior_weight=f_f3.prior_weight, detail={"source": f"fold-to-3bet-shove {f_f3.label_fr()}"})
+                       prior_weight=f_f3.prior_weight, detail={"source": f"fold-to-3bet-shove {f_f3.label_fr()}", "pot_if_called": round(pot_if_called, 2),
+                                                               "cost": round(cost_sh, 2)})
         options = [Option("fold", 0.0), call, shove]
+        # 3-bet non à tapis (3.2 : à 20–25 BB, 3-bet ≈ 3× l'ouverture, 4-bet = tapis) : évalué dès 18 BB face à une
+        # première relance ; EV approchée (pot préflop + réalisation 0,85 hors position), re-tapis adverse ≈ 10 % [COACH]
+        three_bet = None
+        if spot.facing in ("minraise", "raise") and S >= 18 and spot.villain:
+            size = min(hero_stack, round(3.0 * max(v_commit, 2.0), 1))
+            cost_3b = size - committed
+            f_f3b = self.freq(spot.node_key, spot.depth_band, vt, "fold_to_3bet", prior=prior_value("fold_to_3bet_rec" if vt != "reg" else "fold_to_3bet_reg", 0.45),
+                              prior_label="[COACH/SOLVEUR] approximation")
+            p_fold_3b = f_f3b.shrunk if f_f3b.shrunk is not None else 0.45
+            p_jam = prior_value("raise_vs_3bet_rate", 0.10)
+            cont_rng = top_pct_range(open_pct * 0.55, nash.ordering())
+            eq_cont = equity_vs_freqs(hero, cont_rng)
+            pot_3b = 2 * size + dead
+            hp = hand_percentile(spot.hero_hand_class, S) if spot.hero_hand_class else 1.0
+            if hp <= 0.12:
+                eq_j = equity_vs_freqs(hero, top_pct_range(0.12, nash.ordering()))
+                ev_vs_jam = eq_j * pot_if_called - cost_sh
+            else:
+                ev_vs_jam = -cost_3b
+            ev_3b = p_fold_3b * pot + (1 - p_fold_3b) * ((1 - p_jam) * (eq_cont * real * pot_3b - cost_3b) + p_jam * ev_vs_jam)
+            three_bet = Option("3bet", ev_3b, size_bb=size, equity=eq_cont, fold_equity_observed=p_fold_3b, fold_equity_needed=cost_3b / (pot + cost_3b),
+                               n_pop=int(f_f3b.trials), prior_weight=f_f3b.prior_weight,
+                               detail={"source": f"fold-to-3bet {f_f3b.label_fr()} ; 3-bet ≈ 3× l'ouverture (3.2) ; EV sans valeur postflop (approximation)",
+                                       "pot_if_called": round(pot_3b, 2), "cost": round(cost_3b, 2), "realization": real})
+            options.append(three_bet)
         options_eq = [Option("fold", 0.0), Option("call", call.ev, equity=eq_open),
-                      Option("shove", 0.5 * pot + 0.5 * (equity_vs_freqs(hero, top_pct_range(open_pct * 0.5, nash.ordering())) * 2 * E - (E - committed)), detail={"source": "[SOLVEUR] 3-bet = tapis ≤ 18 BB"})]
-        slots = {"required_equity": required_equity(pot, tc), "equity": eq_open, "ev_call": call.ev}
+                      Option("shove", 0.5 * pot + 0.5 * (equity_vs_freqs(hero, top_pct_range(open_pct * 0.5, nash.ordering())) * pot_if_called - cost_sh), detail={"source": "[SOLVEUR] 3-bet = tapis ≤ 18 BB"})]
+        if three_bet is not None:
+            options_eq.append(Option("3bet", three_bet.ev, size_bb=three_bet.size_bb, equity=three_bet.equity, detail={"source": "[SOLVEUR] 3-bet ≈ 3× à 20–25 BB (3.2)"}))
+        slots = {"required_equity": required_equity(pot, tc), "equity": eq_open, "ev_call": call.ev, "playable_pot_bb": round(pot, 2)}
         return "generic", options, options_eq, slots, int(f_f3.trials)
 
     # ------------------------------------------------------------------ postflop
@@ -652,7 +773,7 @@ class Engine:
     def _postflop_vs_bet(self, spot, hand, vt):
         hero = hand.hero_cards
         board = hand.board_at(spot.street)
-        pot, tc = spot.pot_bb, spot.to_call_bb
+        pot, tc = playable_pot_bb(hand, spot), spot.to_call_bb   # pot payable (une mise adverse au-delà de notre tapis nous est rendue)
         f = spot.features or {}
         hero_rem = f.get("hero_stack_bb", spot.eff_stack_bb)
         v_rem = villain_remaining_bb(hand, spot.villain, spot.action_ord) if spot.villain else hero_rem
@@ -713,7 +834,7 @@ class Engine:
     def _postflop_vs_raise(self, spot, hand, vt):
         hero = hand.hero_cards
         board = hand.board_at(spot.street)
-        pot, tc = spot.pot_bb, spot.to_call_bb
+        pot, tc = playable_pot_bb(hand, spot), spot.to_call_bb   # pot payable
         f = spot.features or {}
         hero_rem = f.get("hero_stack_bb", spot.eff_stack_bb)
         v_rem = villain_remaining_bb(hand, spot.villain, spot.action_ord) if spot.villain else 0.0
