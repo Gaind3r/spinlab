@@ -3,7 +3,7 @@ PY ?= .venv/bin/python
 PIP ?= .venv/bin/pip
 UV := $(shell command -v uv 2>/dev/null)
 
-.PHONY: venv install install-web dev api web test test-full validate import bilan weekly clean
+.PHONY: venv install install-web dev api web test test-full test-golden validate import bilan weekly clean
 
 venv:
 	@test -d .venv || (if [ -n "$(UV)" ]; then uv venv --python 3.12 .venv; else python3 -m venv .venv; fi)
@@ -29,6 +29,9 @@ test:
 
 test-full:
 	$(PY) -m pytest -q
+
+test-golden:
+	$(PY) -m pytest -q tests/test_golden.py
 
 validate:
 	$(PY) -m cli.main validate
