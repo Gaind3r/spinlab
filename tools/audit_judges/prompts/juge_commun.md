@@ -36,3 +36,8 @@ logiciel**. Tu ne dois pas chercher à deviner ce que le logiciel répond : tu d
 Écris le JSON suivant dans le fichier de sortie indiqué dans ta mission (crée le dossier si besoin) :
 `{"judge": "<identifiant de ta lentille>", "judgments": [ {...}, ... ]}` — une entrée par carte, dans l'ordre du fichier,
 tous les `id` présents. Puis rends le chemin écrit et le nombre d'entrées.
+
+## Économie (important)
+Ne lis que les quatre fichiers de ta mission (trois briefs + le lot). Au plus **trois** calculs eval7 par lot, réservés aux cas
+où tu hésites vraiment ; ailleurs, estime l'équité de tête. Justifications courtes (deux lignes). Écris le fichier de sortie en
+une seule fois.
