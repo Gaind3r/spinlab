@@ -967,6 +967,33 @@ def cmd_sessions(a) -> int:
     return 0
 
 
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# dossiers : vérification contradictoire des désaccords (situation + réponse du moteur avec EV et source + avis des juges)
+# ----------------------------------------------------------------------------------------------------------------
+def cmd_dossiers(a) -> int:
+    cards = {c["id"]: c for c in json.loads(Path(a.cards).read_text(encoding="utf-8"))["cards"]}
+    answers = {x["id"]: x for x in json.loads(Path(a.answers).read_text(encoding="utf-8"))["answers"]}
+    rep = json.loads(Path(a.report).read_text(encoding="utf-8"))
+    out_dir = Path(a.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    n = 0
+    for r in rep.get("disagreements", []) + ([x for x in rep.get("pedagogy", [])] if a.include_pedagogy else []):
+        cid = r["id"]
+        ans = answers[cid]
+        eng = {"answer": ans.get("engine_answer"), "amount_bb": ans.get("engine_amount_bb"),
+               "options": [{k: o.get(k) for k in ("option", "ev_bb", "equity", "fold_equity_observed", "n_pop", "excluded", "size_bb", "source")} for o in ans.get("options", [])],
+               "verdict": ans.get("verdict"), "explanation": ans.get("explanation"), "evidence": ((ans.get("verdict") or {}).get("evidence") or {}),
+               "drill_kind": ans.get("drill_kind"), "source": ans.get("source"), "mixed_freq": ans.get("mixed_freq")}
+        dossier = {"id": cid, "family": ans.get("family"), "status": r["status"], "situation": cards[cid]["text"], "engine": eng,
+                   "judges": r.get("raw"), "judges_mapped": r.get("mapped"), "majority": r.get("majority")}
+        (out_dir / f"{cid}.json").write_text(json.dumps(dossier, ensure_ascii=False, indent=1), encoding="utf-8")
+        n += 1
+    print(f"{n} dossiers écrits dans {out_dir}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default=str(ROOT / "data" / "spinlab.db"))
@@ -979,9 +1006,11 @@ def main(argv=None) -> int:
     sub.add_parser("nash")
     sub.add_parser("population")
     se = sub.add_parser("sessions"); se.add_argument("--n", type=int, default=20)
+    do = sub.add_parser("dossiers"); do.add_argument("--cards", required=True); do.add_argument("--answers", required=True); do.add_argument("--report", required=True)
+    do.add_argument("--out", required=True); do.add_argument("--include-pedagogy", action="store_true")
     a = ap.parse_args(argv)
     return {"sample": cmd_sample, "calibration": cmd_calibration, "aggregate": cmd_aggregate, "drills": cmd_drills, "nash": cmd_nash,
-            "population": cmd_population, "sessions": cmd_sessions}[a.cmd](a)
+            "population": cmd_population, "sessions": cmd_sessions, "dossiers": cmd_dossiers}[a.cmd](a)
 
 
 if __name__ == "__main__":

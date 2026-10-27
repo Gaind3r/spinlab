@@ -1,5 +1,5 @@
 Tapis d'ouverture{% if eff_bb %} à {{ eff_bb|num }} BB{% endif %} avec {{ hero_hand_class }}{% if hero_cards %} ({{ hero_cards }}){% endif %}.
-{% if fold_to_shove is defined %}À cette profondeur, la population jette {{ fold_to_shove|pct }}{% if fold_to_shove_n %} (n = {{ fold_to_shove_n }}){% endif %} face à un tapis.{% endif %}
+{% if fold_to_shove is defined %}À cette profondeur, la population jette {{ fold_to_shove|pct }}{% if fold_to_shove_n %} (n = {{ fold_to_shove_n }}){% else %} (prior, aucune occasion mesurée){% endif %} face à un tapis.{% endif %}
 {% if equity_if_called %}Si payé, ton équité ≈ {{ equity_if_called|pct }}.{% endif %}
 {% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
 {% if r9_rate %}Signal R9 : {{ r9_rate }} tapis profonds hors liste pour 100 mains (normal 0,45 ; tilt ≈ 2).{% endif %}

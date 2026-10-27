@@ -1,6 +1,6 @@
 {{ position_fr }}{% if eff_bb %} à {{ eff_bb|num }} BB effectifs{% endif %} avec {{ hero_hand_class }}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if villain_name %} contre {{ villain_name }}{% endif %}.
 {% if nash_push_freq is defined %}Nash pousse cette main {{ nash_push_freq|pct }} du temps{% if nash_source %} ({{ nash_source }}){% endif %}{% if nash_push_pct %} ; range de tapis Nash à cette profondeur : {{ nash_push_pct|pct }} des mains{% endif %}.{% endif %}
-{% if call_rate is defined %}La population paie le tapis {{ call_rate|pct }} du temps à cette profondeur{% if call_n %} (n = {{ call_n }}){% endif %}{% if nash_call_pct %} contre {{ nash_call_pct|pct }} pour Nash{% endif %}.{% endif %}
+{% if call_rate is defined %}La population paie le tapis {{ call_rate|pct }} du temps à cette profondeur{% if call_n %} (n = {{ call_n }}){% else %} (prior Nash, aucune occasion mesurée){% endif %}{% if nash_call_pct %} contre {{ nash_call_pct|pct }} pour Nash{% endif %}.{% endif %}
 {% if equity_if_called %}Équité si payé ≈ {{ equity_if_called|pct }}.{% endif %}
 {% if limp_option_ev is defined %}Le limp/jam du solveur est aussi évalué : {{ limp_option_ev|bb }}.{% endif %}
 {% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}

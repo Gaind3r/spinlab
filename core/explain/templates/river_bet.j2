@@ -1,7 +1,7 @@
 River{% if board %} sur {{ board }}{% endif %} : tu as {{ hand_class_fr }}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if villain_name %} contre {{ villain_name }}{% endif %}{% if villain_bb %} ({{ villain_bb|num }} BB){% endif %}{% if pot_bb %}, pot {{ pot_bb|num }} BB{% endif %}.
-{% if value_share is defined %}Parmi les mains qui paient dans ce nœud, tu en bats {{ value_share|pct }}{% if value_n %} (n = {{ value_n }}){% endif %} ; miser en value demande > 50 %.{% endif %}
-{% if folds_observed is defined %}Face à une mise de {{ size_pct|pct }} du pot, la population jette {{ folds_observed|pct }}{% if folds_n %} (n = {{ folds_n }}){% endif %} pour {{ folds_needed|pct }} nécessaires.{% endif %}
-{% if weak_share is defined %}Quand elle mise petit ici, la population a rien ou une petite paire {{ weak_share|pct }} du temps{% if weak_n %} (n = {{ weak_n }}){% endif %}.{% endif %}
+{% if value_share is defined %}Parmi les mains qui paient dans ce nœud, tu en bats {{ value_share|pct }}{% if value_n %} (n = {{ value_n }}){% else %} (prior, aucune range montrée){% endif %} ; miser en value demande > 50 %.{% endif %}
+{% if folds_observed is defined %}Face à une mise de {{ size_pct|pct }} du pot, la population jette {{ folds_observed|pct }}{% if folds_n %} (n = {{ folds_n }}){% else %} (prior, aucune occasion mesurée){% endif %} pour {{ folds_needed|pct }} nécessaires.{% endif %}
+{% if weak_share is defined %}Quand elle mise petit ici, la population a rien ou une petite paire {{ weak_share|pct }} du temps{% if weak_n %} (n = {{ weak_n }}){% else %} (prior){% endif %}.{% endif %}
 {% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
 {% include "_ev_table.j2" %}
 {% include "_hypothesis.j2" %}

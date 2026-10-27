@@ -1,6 +1,6 @@
 {% if villain_name %}{{ villain_name }}{% else %}L'adversaire{% endif %}{% if villain_bb %} ({{ villain_bb|num }} BB){% endif %} limpe{% if limp_count %} ({{ limp_count }}){% endif %} ; tu es en BB{% if eff_bb %} à {{ eff_bb|num }} BB effectifs{% endif %} avec {{ hero_hand_class }}{% if hero_cards %} ({{ hero_cards }}){% endif %}.
-{% if fold_to_iso is defined %}Face à une iso, ce type jette {{ fold_to_iso|pct }}{% if fold_to_iso_n %} (n = {{ fold_to_iso_n }}){% endif %}.{% endif %}
-{% if fold_to_shove is defined %}Face à un tapis sur son limp, il jette {{ fold_to_shove|pct }}{% if fold_to_shove_n %} (n = {{ fold_to_shove_n }}){% endif %}.{% endif %}
+{% if fold_to_iso is defined %}Face à une iso, ce type jette {{ fold_to_iso|pct }}{% if fold_to_iso_n %} (n = {{ fold_to_iso_n }}){% else %} (prior, aucune occasion mesurée){% endif %}.{% endif %}
+{% if fold_to_shove is defined %}Face à un tapis sur son limp, il jette {{ fold_to_shove|pct }}{% if fold_to_shove_n %} (n = {{ fold_to_shove_n }}){% else %} (prior, aucune occasion mesurée){% endif %}.{% endif %}
 {% if iso_size_bb %}Taille d'iso de référence : {{ iso_size_bb|num }} BB{% if iso_source %} ({{ iso_source }}){% endif %}.{% endif %}
 {% if shove_note %}{{ shove_note }}.{% endif %}
 {% if both_good %}Les deux lignes ({{ both_good }}) sont à moins de 0,3 BB : les deux sont bonnes.{% endif %}

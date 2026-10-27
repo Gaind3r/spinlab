@@ -1,5 +1,5 @@
 Petite blinde à 3 joueurs{% if eff_bb %} à {{ eff_bb|num }} BB{% endif %} avec {{ hero_hand_class }}{% if hero_cards %} ({{ hero_cards }}){% endif %}{% if facing_fr %}, {{ facing_fr }}{% endif %}.
-{% if bb_fold_rate is defined %}La BB jette {{ bb_fold_rate|pct }} face à ta relance{% if bb_fold_n %} (n = {{ bb_fold_n }}){% endif %}.{% endif %}
+{% if bb_fold_rate is defined %}La BB jette {{ bb_fold_rate|pct }} face à ta relance{% if bb_fold_n %} (n = {{ bb_fold_n }}){% else %} (prior, aucune occasion mesurée){% endif %}.{% endif %}
 {% if guardrail %}Garde-fou {{ guardrail }} : {{ guardrail_text }}.{% endif %}
 {% if target_pct is defined %}Référence : jouer ≈ {{ target_pct|pct }} des mains ici ({{ target_source }}) ; {{ hero_hand_class }} est dans les {{ hand_pct|pct }} meilleures → {{ zone_fr }}.{% endif %}
 {% include "_ev_table.j2" %}
