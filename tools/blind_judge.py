@@ -994,6 +994,65 @@ def cmd_dossiers(a) -> int:
     return 0
 
 
+
+
+# ----------------------------------------------------------------------------------------------------------------
+# golden : constitution du jeu d'or (tests/golden/golden.json) à partir des réponses d'étalonnage / des jugements
+# ----------------------------------------------------------------------------------------------------------------
+DRILL_ACTIONS = {"shove": "shove", "fold": "fold", "call": "call", "limp": "limp", "check": "check", "minraise": "minraise", "iso3": "iso3"}
+
+
+def _population_rows(conn, spot_id: int, stake: float) -> list:
+    """Lignes de population_stats (cumul) du nœud du spot et de ses replis, pour rejouer dans les mêmes conditions."""
+    row = conn.execute("SELECT node_key, depth_band FROM spots WHERE id = ?", (spot_id,)).fetchone()
+    if not row:
+        return []
+    out = []
+    for r in conn.execute("""SELECT node_key, depth_band, villain_type, metric, successes, trials FROM population_stats
+                             WHERE ABS(stake - ?) < 0.001 AND window = 'cumul' AND node_key = ? AND metric NOT LIKE 'shown:%' AND metric NOT LIKE 'v_shown:%'""",
+                          (stake, row["node_key"])):
+        out.append([r["node_key"], r["depth_band"], r["villain_type"], r["metric"], round(r["successes"], 3), round(r["trials"], 3)])
+    return out
+
+
+def cmd_golden(a) -> int:
+    from core.parser.serialize import hand_to_json
+    from db.repository import load_hand
+    conn = _connect(Path(a.db))
+    answers = json.loads(Path(a.answers).read_text(encoding="utf-8"))["answers"]
+    entries = []
+    for x in answers:
+        kind = x.get("calib_kind")
+        if kind in ("hu_push", "hu_call", "btn_push"):
+            acc = [DRILL_ACTIONS[o] for o in x["accepted"] if o in DRILL_ACTIONS]
+            entries.append({"id": x["id"], "kind": "drill", "family": x["family"], "evidence": "calcule", "acceptable": acc, "confidence": 5,
+                            "source": "étalonnage : " + x["proof"], "drill": {"kind": kind, "hand": x["hand"], "eff_stack_bb": x["S"]}})
+        elif kind == "call3":
+            entries.append({"id": x["id"], "kind": "drill", "family": x["family"], "evidence": "calcule", "acceptable": x["accepted"], "confidence": 5,
+                            "source": "étalonnage : " + x["proof"],
+                            "drill": {"kind": "call_vs_shove_nash", "hand": x["hand"], "eff_stack_bb": x["S"], "position": x["pos"], "players": 3, "reference": "nash", "villain_bb": x["S"]}})
+        elif kind == "ref" and x.get("spot_id"):
+            spot = conn.execute("SELECT s.*, t.stake FROM spots s JOIN tournaments t ON t.id = s.tournament_id WHERE s.id = ?", (x["spot_id"],)).fetchone()
+            if not spot:
+                continue
+            hand = load_hand(conn, spot["hand_id"])
+            vt = conn.execute("SELECT villain_type_used FROM verdicts WHERE spot_id = ?", (x["spot_id"],)).fetchone()
+            ev = conn.execute("SELECT json_extract(slots_json, '$.evidence.level') FROM verdicts WHERE spot_id = ?", (x["spot_id"],)).fetchone()
+            acc = [o for o in x["accepted"] if o != "bet"] + (["bet_small", "bet_medium"] if "bet" in x["accepted"] else [])
+            entries.append({"id": x["id"], "kind": "real", "family": x["family"], "evidence": (ev[0] if ev else None) or "regle", "acceptable": acc,
+                            "confidence": 4, "source": f"étalonnage ({x.get('label')}) : {x['proof']}", "stake": float(spot["stake"]),
+                            "villain_type": (vt[0] if vt else None) or "rec", "action_ord": int(spot["action_ord"]), "hand": hand_to_json(hand),
+                            "population": _population_rows(conn, x["spot_id"], float(spot["stake"]))})
+    out = Path(a.out)
+    existing = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"version": 1, "date": "2026-10-27", "entries": []}
+    known = {e["id"] for e in existing.get("entries", [])}
+    existing["entries"] += [e for e in entries if e["id"] not in known]
+    existing["date"] = a.date or existing.get("date")
+    out.write_text(json.dumps(existing, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(existing['entries'])} entrées dans {out} (+{len([e for e in entries if e['id'] not in known])})")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--db", default=str(ROOT / "data" / "spinlab.db"))
@@ -1008,9 +1067,10 @@ def main(argv=None) -> int:
     se = sub.add_parser("sessions"); se.add_argument("--n", type=int, default=20)
     do = sub.add_parser("dossiers"); do.add_argument("--cards", required=True); do.add_argument("--answers", required=True); do.add_argument("--report", required=True)
     do.add_argument("--out", required=True); do.add_argument("--include-pedagogy", action="store_true")
+    go = sub.add_parser("golden"); go.add_argument("--answers", required=True); go.add_argument("--out", default=str(ROOT / "tests" / "golden" / "golden.json")); go.add_argument("--date", default=None)
     a = ap.parse_args(argv)
     return {"sample": cmd_sample, "calibration": cmd_calibration, "aggregate": cmd_aggregate, "drills": cmd_drills, "nash": cmd_nash,
-            "population": cmd_population, "sessions": cmd_sessions, "dossiers": cmd_dossiers}[a.cmd](a)
+            "population": cmd_population, "sessions": cmd_sessions, "dossiers": cmd_dossiers, "golden": cmd_golden}[a.cmd](a)
 
 
 if __name__ == "__main__":

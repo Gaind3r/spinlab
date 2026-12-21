@@ -1,0 +1,428 @@
+{
+ "meta": {
+  "seed": 1,
+  "n": 60
+ },
+ "cards": [
+  {
+   "id": "cal-001",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec T♠ T♥. Tapis : toi 5 BB, grosse blinde 5 BB (tapis effectif 5 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-002",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec T♠ 3♥. Tapis : toi 5 BB, grosse blinde 5 BB (tapis effectif 5 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-003",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♣ T♠. Tapis : toi 6 BB, grosse blinde 6 BB (tapis effectif 6 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-004",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec T♠ 3♥. Tapis : toi 6 BB, grosse blinde 6 BB (tapis effectif 6 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-005",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♣ A♦. Tapis : toi 7 BB, grosse blinde 7 BB (tapis effectif 7 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-006",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec 6♠ 3♦. Tapis : toi 7 BB, grosse blinde 7 BB (tapis effectif 7 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-007",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♥ T♦. Tapis : toi 8 BB, grosse blinde 8 BB (tapis effectif 8 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-008",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec 7♠ 3♥. Tapis : toi 8 BB, grosse blinde 8 BB (tapis effectif 8 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-009",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♠ A♦. Tapis : toi 9 BB, grosse blinde 9 BB (tapis effectif 9 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-010",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec 7♠ 2♥. Tapis : toi 9 BB, grosse blinde 9 BB (tapis effectif 9 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-011",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♠ K♦. Tapis : toi 10 BB, grosse blinde 10 BB (tapis effectif 10 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-012",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec T♥ 3♣. Tapis : toi 10 BB, grosse blinde 10 BB (tapis effectif 10 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-013",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♥ T♣. Tapis : toi 5 BB, grosse blinde 5 BB (tapis effectif 5 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-014",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec 7♥ 2♥. Tapis : toi 5 BB, grosse blinde 5 BB (tapis effectif 5 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-015",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en petite blinde (bouton) avec A♦ Q♦. Tapis : toi 7 BB, grosse blinde 7 BB (tapis effectif 7 BB, sans ante). Personne n'a encore parlé. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (paie la range Nash)."
+  },
+  {
+   "id": "cal-016",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec A♠ A♣. La petite blinde (bouton) fait tapis 5 BB. Tapis : toi 5 BB, elle 5 BB (tapis effectif 5 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-017",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec 7♦ 4♠. La petite blinde (bouton) fait tapis 5 BB. Tapis : toi 5 BB, elle 5 BB (tapis effectif 5 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-018",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec A♣ J♣. La petite blinde (bouton) fait tapis 6 BB. Tapis : toi 6 BB, elle 6 BB (tapis effectif 6 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-019",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec 9♥ 4♣. La petite blinde (bouton) fait tapis 6 BB. Tapis : toi 6 BB, elle 6 BB (tapis effectif 6 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-020",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec A♣ J♣. La petite blinde (bouton) fait tapis 8 BB. Tapis : toi 8 BB, elle 8 BB (tapis effectif 8 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-021",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec T♣ 2♦. La petite blinde (bouton) fait tapis 8 BB. Tapis : toi 8 BB, elle 8 BB (tapis effectif 8 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-022",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec K♥ K♦. La petite blinde (bouton) fait tapis 10 BB. Tapis : toi 10 BB, elle 10 BB (tapis effectif 10 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-023",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec 9♣ 4♥. La petite blinde (bouton) fait tapis 10 BB. Tapis : toi 10 BB, elle 10 BB (tapis effectif 10 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-024",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec A♦ K♦. La petite blinde (bouton) fait tapis 12 BB. Tapis : toi 12 BB, elle 12 BB (tapis effectif 12 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-025",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "street": "preflop",
+   "text": "Tête-à-tête, tu es en grosse blinde avec 9♠ 3♥. La petite blinde (bouton) fait tapis 12 BB. Tapis : toi 12 BB, elle 12 BB (tapis effectif 12 BB). Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : adversaire à l'équilibre (pousse la range Nash)."
+  },
+  {
+   "id": "cal-026",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec K♠ T♠. Tapis : toi 5 BB, petite blinde 5 BB, grosse blinde 5 BB (tapis effectif 5 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-027",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec 3♥ 2♦. Tapis : toi 5 BB, petite blinde 5 BB, grosse blinde 5 BB (tapis effectif 5 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-028",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec A♣ Q♦. Tapis : toi 6 BB, petite blinde 6 BB, grosse blinde 6 BB (tapis effectif 6 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-029",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec 5♠ 3♥. Tapis : toi 6 BB, petite blinde 6 BB, grosse blinde 6 BB (tapis effectif 6 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-030",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec K♣ K♦. Tapis : toi 8 BB, petite blinde 8 BB, grosse blinde 8 BB (tapis effectif 8 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-031",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec 5♥ 2♥. Tapis : toi 8 BB, petite blinde 8 BB, grosse blinde 8 BB (tapis effectif 8 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-032",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec 9♥ 9♠. Tapis : toi 10 BB, petite blinde 10 BB, grosse blinde 10 BB (tapis effectif 10 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-033",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec 7♥ 3♦. Tapis : toi 10 BB, petite blinde 10 BB, grosse blinde 10 BB (tapis effectif 10 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-034",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec A♥ J♣. Tapis : toi 12 BB, petite blinde 12 BB, grosse blinde 12 BB (tapis effectif 12 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-035",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es au bouton avec 4♦ 2♣. Tapis : toi 12 BB, petite blinde 12 BB, grosse blinde 12 BB (tapis effectif 12 BB). Personne n'a parlé. Que fais-tu ? (sous 10 BB le bouton joue tapis ou jeter)\nHypothèse d'adversaire donnée au joueur : blindes à l'équilibre (paient les ranges Nash)."
+  },
+  {
+   "id": "cal-036",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en petite blinde avec T♣ 2♥. Le bouton fait tapis 6 BB. Tapis : bouton 6 BB, petite blinde 6 BB, grosse blinde 6 BB (tapis effectif 6 BB). La grosse blinde parle après toi. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-037",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec A♠ 9♠. Le bouton fait tapis 8 BB. Tapis : bouton 8 BB, petite blinde 8 BB, grosse blinde 8 BB (tapis effectif 8 BB). La petite blinde a jeté. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-038",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en petite blinde avec 5♥ 4♦. Le bouton fait tapis 10 BB. Tapis : bouton 10 BB, petite blinde 10 BB, grosse blinde 10 BB (tapis effectif 10 BB). La grosse blinde parle après toi. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-039",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec A♥ Q♣. Le bouton fait tapis 10 BB. Tapis : bouton 10 BB, petite blinde 10 BB, grosse blinde 10 BB (tapis effectif 10 BB). La petite blinde a jeté. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-040",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en petite blinde avec T♣ 4♣. Le bouton fait tapis 12 BB. Tapis : bouton 12 BB, petite blinde 12 BB, grosse blinde 12 BB (tapis effectif 12 BB). La grosse blinde parle après toi. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-041",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec 9♥ 9♦. Le bouton fait tapis 12 BB. Tapis : bouton 12 BB, petite blinde 12 BB, grosse blinde 12 BB (tapis effectif 12 BB). La petite blinde a jeté. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-042",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec 6♣ 4♥. Le bouton fait tapis 15 BB. Tapis : bouton 15 BB, petite blinde 15 BB, grosse blinde 15 BB (tapis effectif 15 BB). La petite blinde a jeté. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-043",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en petite blinde avec 8♦ 8♠. Le bouton fait tapis 8 BB. Tapis : bouton 8 BB, petite blinde 8 BB, grosse blinde 8 BB (tapis effectif 8 BB). La grosse blinde parle après toi. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash (RangeMyHand), les autres jouent Nash."
+  },
+  {
+   "id": "cal-044",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec A♦ A♥. Tapis : bouton 8 BB, petite blinde 8 BB, toi 8 BB. Le bouton fait tapis 8 BB, la petite blinde paie. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash, la petite blinde paie sa range Nash."
+  },
+  {
+   "id": "cal-045",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec A♠ K♠. Tapis : bouton 8 BB, petite blinde 8 BB, toi 8 BB. Le bouton fait tapis 8 BB, la petite blinde paie. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash, la petite blinde paie sa range Nash."
+  },
+  {
+   "id": "cal-046",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec 6♥ 2♦. Tapis : bouton 8 BB, petite blinde 8 BB, toi 8 BB. Le bouton fait tapis 8 BB, la petite blinde paie. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash, la petite blinde paie sa range Nash."
+  },
+  {
+   "id": "cal-047",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec J♥ 3♦. Tapis : bouton 8 BB, petite blinde 8 BB, toi 8 BB. Le bouton fait tapis 8 BB, la petite blinde paie. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash, la petite blinde paie sa range Nash."
+  },
+  {
+   "id": "cal-048",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "street": "preflop",
+   "text": "À 3 joueurs, tu es en grosse blinde avec Q♥ Q♠. Tapis : bouton 8 BB, petite blinde 8 BB, toi 8 BB. Le bouton fait tapis 8 BB, la petite blinde paie. Que fais-tu ?\nHypothèse d'adversaire donnée au joueur : le bouton pousse la grille Nash, la petite blinde paie sa range Nash."
+  },
+  {
+   "id": "cal-049",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "flop",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 15/30.\nTapis au début de la main : toi (BB) 16,2 BB au départ ; Joueur 2 (BTN, bouton) 22,5 BB au départ, étiquette : récréatif (limpeur) ; Joueur 3 (SB) 11,3 BB au départ, étiquette : récréatif (grosses mises).\nTu es grosse blinde avec 4♠ 2♥.\nPréflop : Joueur 2 (BTN) suit 1.0 BB ; Joueur 3 (SB) suit 0.5 BB ; toi (BB) parole.\nFlop 4♣ K♠ K♥ : Joueur 3 (SB) parole ; toi (BB) mise 1.0 BB ; Joueur 2 (BTN) relance à 4.9 BB ; Joueur 3 (SB) suit 4.9 BB.\nMaintenant (flop) : pot 13,8 BB, à payer 3,9 BB ; tapis restants : toi 14,2 BB, Joueur 2 16,6 BB, Joueur 3 5,4 BB. C'est à toi."
+  },
+  {
+   "id": "cal-050",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "flop",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 10/20.\nTapis au début de la main : Joueur 1 (SB) 25 BB au départ, étiquette : inconnu ; toi (BB) 25 BB au départ ; Joueur 3 (BTN, bouton) 25 BB au départ, étiquette : inconnu.\nTu es grosse blinde avec 9♠ 9♣.\nPréflop : Joueur 3 (BTN) relance à 2.0 BB ; Joueur 1 (SB) suit 1.5 BB ; toi (BB) suit 1.0 BB.\nFlop J♣ J♥ 8♠ : Joueur 1 (SB) parole ; toi (BB) mise 2.1 BB ; Joueur 3 (BTN) suit 2.1 BB ; Joueur 1 (SB) relance à 4.2 BB.\nMaintenant (flop) : pot 14,4 BB, à payer 2,1 BB ; tapis restants : Joueur 1 18,8 BB, toi 20,9 BB, Joueur 3 20,9 BB. C'est à toi."
+  },
+  {
+   "id": "cal-051",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "flop",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 10/20.\nTapis au début de la main : Joueur 1 (BTN, bouton) 23,5 BB au départ, étiquette : récréatif (limpeur) ; toi (SB) 22 BB au départ ; Joueur 3 (BB) 29,5 BB au départ, étiquette : récréatif (limpeur).\nTu es petite blinde avec 2♠ A♥.\nPréflop : Joueur 1 (BTN) suit 1.0 BB ; toi (SB) suit 0.5 BB ; Joueur 3 (BB) parole.\nFlop 7♣ A♠ 8♦ : toi (SB) mise 1.0 BB ; Joueur 3 (BB) suit 1.0 BB ; Joueur 1 (BTN) relance à 5.6 BB.\nMaintenant (flop) : pot 10,6 BB, à payer 4,6 BB ; tapis restants : Joueur 1 16,9 BB, toi 20 BB, Joueur 3 27,5 BB. C'est à toi."
+  },
+  {
+   "id": "cal-052",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "turn",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 10/20.\nTapis au début de la main : Joueur 1 (BTN, bouton) 25 BB au départ, étiquette : récréatif (limpeur) ; Joueur 2 (SB) 25 BB au départ, étiquette : inconnu ; toi (BB) 25 BB au départ.\nTu es grosse blinde avec J♣ A♦.\nPréflop : Joueur 1 (BTN) suit 1.0 BB ; Joueur 2 (SB) se couche ; toi (BB) relance à 2.0 BB ; Joueur 1 (BTN) suit 1.0 BB.\nFlop 3♦ Q♥ 8♣ : toi (BB) mise 1.0 BB ; Joueur 1 (BTN) suit 1.0 BB.\nTurn 3♦ Q♥ 8♣ A♥ : toi (BB) mise 3.2 BB ; Joueur 1 (BTN) relance à 10.6 BB.\nMaintenant (turn) : pot 20,3 BB, à payer 7,3 BB ; tapis restants : Joueur 1 11,4 BB, toi 18,8 BB ; couchés : Joueur 2. C'est à toi."
+  },
+  {
+   "id": "cal-053",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "turn",
+   "text": "Expresso Winamax à 2 joueurs (table tête-à-tête), blindes 10/20.\nTapis au début de la main : Joueur 1 (SB, bouton) 47 BB au départ, étiquette : récréatif (limpeur) ; toi (BB) 28 BB au départ.\nTu es grosse blinde avec J♥ 8♦.\nPréflop : Joueur 1 (SB) suit 0.5 BB ; toi (BB) relance à 2.0 BB ; Joueur 1 (SB) suit 1.0 BB.\nFlop K♦ K♣ J♠ : toi (BB) mise 1.0 BB ; Joueur 1 (SB) suit 1.0 BB.\nTurn K♦ K♣ J♠ 5♠ : toi (BB) mise 3.0 BB ; Joueur 1 (SB) relance à 15.0 BB.\nMaintenant (turn) : pot 24 BB, à payer 12 BB ; tapis restants : Joueur 1 29 BB, toi 22 BB. C'est à toi."
+  },
+  {
+   "id": "cal-054",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "river",
+   "text": "Expresso Winamax à 2 joueurs (table tête-à-tête), blindes 30/60.\nTapis au début de la main : Joueur 1 (BB) 9,5 BB au départ, étiquette : récréatif (limpeur) ; toi (SB, bouton) 15,5 BB au départ.\nTu es petite blinde avec 2♣ K♠.\nPréflop : toi (SB) relance à 2.0 BB ; Joueur 1 (BB) suit 1.0 BB.\nFlop 9♥ A♦ 9♣ : Joueur 1 (BB) parole ; toi (SB) parole.\nTurn 9♥ A♦ 9♣ 5♠ : Joueur 1 (BB) parole ; toi (SB) mise 2.0 BB ; Joueur 1 (BB) suit 2.0 BB.\nRiver 9♥ A♦ 9♣ 5♠ A♣ : Joueur 1 (BB) parole.\nMaintenant (river) : pot 8 BB, à payer 0 BB ; tapis restants : Joueur 1 5,5 BB, toi 11,5 BB. C'est à toi."
+  },
+  {
+   "id": "cal-055",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "river",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 20/40.\nTapis au début de la main : toi (BB) 12,9 BB au départ ; Joueur 2 (BTN, bouton) 12,2 BB au départ, étiquette : inconnu ; Joueur 3 (SB) 12,3 BB au départ, étiquette : récréatif (limpeur).\nTu es grosse blinde avec Q♥ 8♣.\nPréflop : Joueur 2 (BTN) se couche ; Joueur 3 (SB) suit 0.5 BB ; toi (BB) parole.\nFlop 8♠ J♠ 7♦ : Joueur 3 (SB) parole ; toi (BB) mise 1.0 BB ; Joueur 3 (SB) suit 1.0 BB.\nTurn 8♠ J♠ 7♦ 6♣ : Joueur 3 (SB) parole ; toi (BB) parole.\nRiver 8♠ J♠ 7♦ 6♣ A♥ : Joueur 3 (SB) parole.\nMaintenant (river) : pot 4 BB, à payer 0 BB ; tapis restants : toi 10,9 BB, Joueur 3 10,3 BB ; couchés : Joueur 2. C'est à toi."
+  },
+  {
+   "id": "cal-056",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "preflop",
+   "text": "Expresso Winamax à 2 joueurs (table tête-à-tête), blindes 20/40.\nTapis au début de la main : toi (BB) 25 BB au départ ; Joueur 2 (SB, bouton) 12,5 BB au départ, étiquette : récréatif (passive).\nTu es grosse blinde avec 8♠ K♦.\nPréflop : Joueur 2 (SB) relance à 12.5 BB (tapis).\nMaintenant (préflop) : pot 13,5 BB, à payer 11,5 BB ; tapis restants : toi 24 BB, Joueur 2 0 BB. C'est à toi."
+  },
+  {
+   "id": "cal-057",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "flop",
+   "text": "Expresso Winamax à 2 joueurs (table tête-à-tête), blindes 20/40.\nTapis au début de la main : toi (BB) 17,1 BB au départ ; Joueur 2 (SB, bouton) 20,4 BB au départ, étiquette : récréatif (limpeur).\nTu es grosse blinde avec 9♠ K♣.\nPréflop : Joueur 2 (SB) suit 0.5 BB ; toi (BB) parole.\nFlop 8♣ 7♥ A♦ : toi (BB) parole ; Joueur 2 (SB) mise 2.0 BB.\nMaintenant (flop) : pot 4 BB, à payer 2 BB ; tapis restants : toi 16,1 BB, Joueur 2 17,4 BB. C'est à toi."
+  },
+  {
+   "id": "cal-058",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "river",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 10/20.\nTapis au début de la main : Joueur 1 (BTN, bouton) 23 BB au départ, étiquette : récréatif (limpeur) ; Joueur 2 (SB) 22 BB au départ, étiquette : inconnu ; toi (BB) 30 BB au départ.\nTu es grosse blinde avec 6♦ J♠.\nPréflop : Joueur 1 (BTN) suit 1.0 BB ; Joueur 2 (SB) suit 0.5 BB ; toi (BB) parole.\nFlop K♥ 6♥ T♦ : Joueur 2 (SB) parole ; toi (BB) mise 1.0 BB ; Joueur 1 (BTN) suit 1.0 BB ; Joueur 2 (SB) se couche.\nTurn K♥ 6♥ T♦ 9♣ : toi (BB) parole ; Joueur 1 (BTN) parole.\nRiver K♥ 6♥ T♦ 9♣ J♥ : toi (BB) mise 4.0 BB ; Joueur 1 (BTN) relance à 21.0 BB (tapis).\nMaintenant (river) : pot 30 BB, à payer 17 BB ; tapis restants : Joueur 1 0 BB, toi 24 BB ; couchés : Joueur 2. C'est à toi."
+  },
+  {
+   "id": "cal-059",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "river",
+   "text": "Expresso Winamax à 3 joueurs (table à 3), blindes 10/20.\nTapis au début de la main : toi (BTN, bouton) 27 BB au départ ; Joueur 2 (SB) 24 BB au départ, étiquette : inconnu ; Joueur 3 (BB) 24 BB au départ, étiquette : récréatif (limpeur).\nTu es bouton avec Q♣ Q♠.\nPréflop : toi (BTN) relance à 2.0 BB ; Joueur 2 (SB) se couche ; Joueur 3 (BB) suit 1.0 BB.\nFlop T♠ 6♦ 9♠ : Joueur 3 (BB) parole ; toi (BTN) mise 1.6 BB ; Joueur 3 (BB) suit 1.6 BB.\nTurn T♠ 6♦ 9♠ 3♥ : Joueur 3 (BB) parole ; toi (BTN) mise 3.9 BB ; Joueur 3 (BB) suit 3.9 BB.\nRiver T♠ 6♦ 9♠ 3♥ 4♦ : Joueur 3 (BB) parole.\nMaintenant (river) : pot 15,4 BB, à payer 0 BB ; tapis restants : toi 19,6 BB, Joueur 3 16,6 BB ; couchés : Joueur 2. C'est à toi."
+  },
+  {
+   "id": "cal-060",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "street": "flop",
+   "text": "Expresso Winamax à 2 joueurs (table tête-à-tête), blindes 15/30.\nTapis au début de la main : toi (BB) 26 BB au départ ; Joueur 2 (SB, bouton) 24 BB au départ, étiquette : récréatif (maniaque).\nTu es grosse blinde avec 8♠ 9♠.\nPréflop : Joueur 2 (SB) relance à 3.0 BB ; toi (BB) suit 2.0 BB.\nFlop 8♥ 5♣ 2♦ : toi (BB) mise 2.1 BB ; Joueur 2 (SB) relance à 21.0 BB (tapis).\nMaintenant (flop) : pot 29,1 BB, à payer 18,9 BB ; tapis restants : toi 20,9 BB, Joueur 2 0 BB. C'est à toi."
+  }
+ ]
+}

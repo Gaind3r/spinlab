@@ -1,0 +1,985 @@
+{
+ "meta": {
+  "seed": 1,
+  "n": 60
+ },
+ "answers": [
+  {
+   "id": "cal-001",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +2.07 BB face à la range de call Nash (jeter = 0)",
+   "hand": "TT",
+   "S": 5
+  },
+  {
+   "id": "cal-002",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.15 BB face à la range de call Nash (jeter = 0)",
+   "hand": "T3o",
+   "S": 5
+  },
+  {
+   "id": "cal-003",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +1.59 BB face à la range de call Nash (jeter = 0)",
+   "hand": "ATo",
+   "S": 6
+  },
+  {
+   "id": "cal-004",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.19 BB face à la range de call Nash (jeter = 0)",
+   "hand": "T3o",
+   "S": 6
+  },
+  {
+   "id": "cal-005",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +3.26 BB face à la range de call Nash (jeter = 0)",
+   "hand": "AA",
+   "S": 7
+  },
+  {
+   "id": "cal-006",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.25 BB face à la range de call Nash (jeter = 0)",
+   "hand": "63o",
+   "S": 7
+  },
+  {
+   "id": "cal-007",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove",
+    "limp"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +1.68 BB face à la range de call Nash (jeter = 0)",
+   "hand": "ATo",
+   "S": 8
+  },
+  {
+   "id": "cal-008",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.36 BB face à la range de call Nash (jeter = 0)",
+   "hand": "73o",
+   "S": 8
+  },
+  {
+   "id": "cal-009",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove",
+    "limp"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +3.43 BB face à la range de call Nash (jeter = 0)",
+   "hand": "AA",
+   "S": 9
+  },
+  {
+   "id": "cal-010",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.48 BB face à la range de call Nash (jeter = 0)",
+   "hand": "72o",
+   "S": 9
+  },
+  {
+   "id": "cal-011",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove",
+    "limp"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +2.17 BB face à la range de call Nash (jeter = 0)",
+   "hand": "AKo",
+   "S": 10
+  },
+  {
+   "id": "cal-012",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.31 BB face à la range de call Nash (jeter = 0)",
+   "hand": "T3o",
+   "S": 10
+  },
+  {
+   "id": "cal-013",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +1.53 BB face à la range de call Nash (jeter = 0)",
+   "hand": "ATo",
+   "S": 5
+  },
+  {
+   "id": "cal-014",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = -0.15 BB face à la range de call Nash (jeter = 0)",
+   "hand": "72s",
+   "S": 5
+  },
+  {
+   "id": "cal-015",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "Nash HU indépendant : EV(tapis) = +1.99 BB face à la range de call Nash (jeter = 0)",
+   "hand": "AQs",
+   "S": 7
+  },
+  {
+   "id": "cal-016",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = +4.50 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "AA",
+   "S": 5
+  },
+  {
+   "id": "cal-017",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = -0.56 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "74o",
+   "S": 5
+  },
+  {
+   "id": "cal-018",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = +2.68 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "AJs",
+   "S": 6
+  },
+  {
+   "id": "cal-019",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = -0.83 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "94o",
+   "S": 6
+  },
+  {
+   "id": "cal-020",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = +3.16 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "AJs",
+   "S": 8
+  },
+  {
+   "id": "cal-021",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = -1.45 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "T2o",
+   "S": 8
+  },
+  {
+   "id": "cal-022",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = +6.94 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "KK",
+   "S": 10
+  },
+  {
+   "id": "cal-023",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = -2.21 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "94o",
+   "S": 10
+  },
+  {
+   "id": "cal-024",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = +4.96 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "AKs",
+   "S": 12
+  },
+  {
+   "id": "cal-025",
+   "kind": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "Nash HU indépendant : EV(payer) = -3.14 BB face à la range de tapis Nash (jeter = 0)",
+   "hand": "93o",
+   "S": 12
+  },
+  {
+   "id": "cal-026",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 5 BB : fréquence de tapis 100%",
+   "hand": "KTs",
+   "S": 5
+  },
+  {
+   "id": "cal-027",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 5 BB : fréquence de tapis 0%",
+   "hand": "32o",
+   "S": 5
+  },
+  {
+   "id": "cal-028",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 6 BB : fréquence de tapis 100%",
+   "hand": "AQo",
+   "S": 6
+  },
+  {
+   "id": "cal-029",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 6 BB : fréquence de tapis 0%",
+   "hand": "53o",
+   "S": 6
+  },
+  {
+   "id": "cal-030",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove",
+    "minraise"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 8 BB : fréquence de tapis 100%",
+   "hand": "KK",
+   "S": 8
+  },
+  {
+   "id": "cal-031",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 8 BB : fréquence de tapis 0%",
+   "hand": "52s",
+   "S": 8
+  },
+  {
+   "id": "cal-032",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove",
+    "minraise"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 10 BB : fréquence de tapis 100%",
+   "hand": "99",
+   "S": 10
+  },
+  {
+   "id": "cal-033",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 10 BB : fréquence de tapis 0%",
+   "hand": "73o",
+   "S": 10
+  },
+  {
+   "id": "cal-034",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove",
+    "minraise"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 12 BB : fréquence de tapis 100%",
+   "hand": "AJo",
+   "S": 12
+  },
+  {
+   "id": "cal-035",
+   "kind": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "grille RangeMyHand (CC BY 4.0) à 12 BB : fréquence de tapis 0%",
+   "hand": "42o",
+   "S": 12
+  },
+  {
+   "id": "cal-036",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "hand": "T2o",
+   "S": 6,
+   "pos": "SB"
+  },
+  {
+   "id": "cal-037",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "hand": "A9s",
+   "S": 8,
+   "pos": "BB"
+  },
+  {
+   "id": "cal-038",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "hand": "54o",
+   "S": 10,
+   "pos": "SB"
+  },
+  {
+   "id": "cal-039",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "hand": "AQo",
+   "S": 10,
+   "pos": "BB"
+  },
+  {
+   "id": "cal-040",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "hand": "T4s",
+   "S": 12,
+   "pos": "SB"
+  },
+  {
+   "id": "cal-041",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "hand": "99",
+   "S": 12,
+   "pos": "BB"
+  },
+  {
+   "id": "cal-042",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "hand": "64o",
+   "S": 15,
+   "pos": "BB"
+  },
+  {
+   "id": "cal-043",
+   "kind": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "proof": "calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "hand": "88",
+   "S": 8,
+   "pos": "SB"
+  },
+  {
+   "id": "cal-044",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "call"
+   ],
+   "proof": "équité à 3 (Monte Carlo indépendant) ≈ 72% contre 29% nécessaires (7 BB à payer pour un pot final de 24 BB)",
+   "hand": "AA",
+   "S": 8
+  },
+  {
+   "id": "cal-045",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "call"
+   ],
+   "proof": "équité à 3 (Monte Carlo indépendant) ≈ 44% contre 29% nécessaires (7 BB à payer pour un pot final de 24 BB)",
+   "hand": "AKs",
+   "S": 8
+  },
+  {
+   "id": "cal-046",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "équité à 3 (Monte Carlo indépendant) ≈ 20% contre 29% nécessaires (7 BB à payer pour un pot final de 24 BB)",
+   "hand": "62o",
+   "S": 8
+  },
+  {
+   "id": "cal-047",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "équité à 3 (Monte Carlo indépendant) ≈ 21% contre 29% nécessaires (7 BB à payer pour un pot final de 24 BB)",
+   "hand": "J3o",
+   "S": 8
+  },
+  {
+   "id": "cal-048",
+   "kind": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "call"
+   ],
+   "proof": "équité à 3 (Monte Carlo indépendant) ≈ 54% contre 29% nécessaires (7 BB à payer pour un pot final de 24 BB)",
+   "hand": "QQ",
+   "S": 8
+  },
+  {
+   "id": "cal-049",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "R1 : deux paires bas (44) sur K-K-4 face à une relance >120 % d'un joueur à 22,5 BB → jeter (bilan 14, 6 violations coûteuses)",
+   "label": "4s2h 15/10 15h57",
+   "street": "flop",
+   "spot_id": 14524,
+   "state_min": {
+    "pot_bb": 13.8,
+    "to_call_bb": 3.9,
+    "street": "flop",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 14.2,
+      "committed_bb": 1.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-050",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold",
+    "call"
+   ],
+   "proof": "R1 : petite paire (99 sur J-J-8) face à un check-raise d'un joueur à 25 BB → jeter ; audit : payer une mini-relance à 7 contre 1 avec 99 est aussi défendable (le tapis est l'erreur prouvée)",
+   "label": "99 20/10 16h46",
+   "street": "flop",
+   "spot_id": 20247,
+   "state_min": {
+    "pot_bb": 14.4,
+    "to_call_bb": 2.1,
+    "street": "flop",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 20.9,
+      "committed_bb": 2.1
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-051",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "R1 : top paire kicker 2 face à une relance pot d'un joueur à 23,5 BB → jeter",
+   "label": "A2o 19/10 21h14",
+   "street": "flop",
+   "spot_id": 18790,
+   "state_min": {
+    "pot_bb": 10.6,
+    "to_call_bb": 4.6,
+    "street": "flop",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 20.0,
+      "committed_bb": 1.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-052",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold",
+    "call",
+    "shove"
+   ],
+   "proof": "R1 : top paire face à une relance turn d'un joueur à 25 BB → jeter ; audit : range de relance turn mesurée 44 % deux paires+ → payer est défendable (le re-tapis perdu n'est pas une preuve)",
+   "label": "AJo 19/10 21h52",
+   "street": "turn",
+   "spot_id": 19115,
+   "state_min": {
+    "pot_bb": 20.3,
+    "to_call_bb": 7.3,
+    "street": "turn",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 18.8,
+      "committed_bb": 3.25
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-053",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "R1 : paire de valets sur K-K-J face à une relance 12 BB d'un limpeur à 47 BB (range montrée : 25 % d'équité) → jeter",
+   "label": "J8o 21/10 18h22",
+   "street": "turn",
+   "spot_id": 22142,
+   "state_min": {
+    "pot_bb": 24.0,
+    "to_call_bb": 12.0,
+    "street": "turn",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 22.0,
+      "committed_bb": 3.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-054",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "check"
+   ],
+   "proof": "R2 : rien en main à la river, adversaire 5,5 BB restant < pot 8 BB → pas de bluff, checker",
+   "label": "Ks2c 15/10 15h33",
+   "street": "river",
+   "spot_id": 14408,
+   "state_min": {
+    "pot_bb": 8.0,
+    "to_call_bb": 0.0,
+    "street": "river",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 11.5,
+      "committed_bb": 0.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "check",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-055",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "check",
+    "bet",
+    "bet_small"
+   ],
+   "proof": "R2 : petite paire à la river → check (bilan 8 : fuite −11/partie) ; audit : 3.4 river « paire moyenne → petite mise 25–40 % contre un passif », 1 BB en pot limpé est défendable",
+   "label": "Qh8c 15/10 4h07",
+   "street": "river",
+   "spot_id": 13975,
+   "state_min": {
+    "pot_bb": 4.0,
+    "to_call_bb": 0.0,
+    "street": "river",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 10.9,
+      "committed_bb": 0.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "check",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-056",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "R3 : K8o hors grille de call face à un tapis de 12,5 BB (33+, A5s+, A7o+, KTs+, KJo+) → jeter",
+   "label": "K8o 21/10 16h23",
+   "street": "preflop",
+   "spot_id": 21143,
+   "state_min": {
+    "pot_bb": 13.5,
+    "to_call_bb": 11.5,
+    "street": "preflop",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 24.0,
+      "committed_bb": 1.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-057",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold",
+    "call"
+   ],
+   "proof": "R7 : check-raise à tapis sans rien sur 8-7-A → interdit ; jeter (ou payer une petite mise) est juste",
+   "label": "K9 15/10 15h15",
+   "street": "flop",
+   "spot_id": 14168,
+   "state_min": {
+    "pot_bb": 4.0,
+    "to_call_bb": 2.0,
+    "street": "flop",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 16.1,
+      "committed_bb": 0.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    },
+    {
+     "id": "call",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-058",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "proof": "EV : deux paires bas face à un tapis river après une mise, population 26/31 ≥ deux paires → jeter",
+   "label": "J6o 21/10 21h32",
+   "street": "river",
+   "spot_id": 22466,
+   "state_min": {
+    "pot_bb": 30.0,
+    "to_call_bb": 17.0,
+    "street": "river",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 24.0,
+      "committed_bb": 4.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "fold",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-059",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "bet",
+    "check"
+   ],
+   "proof": "EV : overpaire à la river, tapis 19,6 BB dans 15,5 BB = sur-mise avec une paire (bilan) → mise moyenne ou check, pas tapis",
+   "label": "QQ 20/10 15h45",
+   "street": "river",
+   "spot_id": 19778,
+   "state_min": {
+    "pot_bb": 15.4,
+    "to_call_bb": 0.0,
+    "street": "river",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 19.6,
+      "committed_bb": 0.0
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "bet",
+     "amount_bb": null
+    },
+    {
+     "id": "check",
+     "amount_bb": null
+    }
+   ]
+  },
+  {
+   "id": "cal-060",
+   "kind": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "call"
+   ],
+   "proof": "top paire 8 sur 8-5-2 face à un tapis HU à 24 BB (SPR ≈ 4, flop sec) : payer jugé correct dans les bilans",
+   "label": "98s 20/10 15h25",
+   "street": "flop",
+   "spot_id": 19581,
+   "state_min": {
+    "pot_bb": 29.1,
+    "to_call_bb": 18.9,
+    "street": "flop",
+    "seats": [
+     {
+      "is_hero": true,
+      "stack_bb": 20.9,
+      "committed_bb": 2.1
+     }
+    ]
+   },
+   "menu": [
+    {
+     "id": "call",
+     "amount_bb": null
+    }
+   ]
+  }
+ ]
+}

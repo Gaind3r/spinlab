@@ -17,7 +17,7 @@ sont prises « au plus raisonnable » et consignées ici.
 - Tests V1 (`tests/test_v1_parser.py`) : 15 tests fixtures + 2 tests `fulldata` (sautés sans `data/raw`).
 
 **Décisions**
-- Les historiques fournis sont `history.zip` (et non `historiques.zip`) ; la spec est `SPINLAB_CAHIER_DES_CHARGES_v2.md`
+- Les historiques fournis sont `history.zip` (et non `historiques.zip`) ; la spec est `docs/CAHIER_DES_CHARGES.md`
   (et non `SPEC.md`). Décompressés dans `data/raw/history/` (870 historiques dont 1 freeroll WiPT, 864 résumés).
 - **Multiplicateur = prizepool ÷ cave** (x4 = 8 € à 2 €). La formule « Prizepool ÷ (3 × mise nette) » de la section 5.1 ne
   rend pas d'entier sur les fichiers réels (8 / (3 × 1,86) = 1,43).
@@ -285,7 +285,7 @@ V11 unitaires (Wilson, rétrécissement, R9, SM-2). V12 (adaptation) et V13 (cla
 - Détails : `web/NOTES_WEB.md`.
 
 ## M8 — finition (24/10/2026)
-- `lancer.command`, `LISEZMOI.md`, `README.md`, tableau de bord, `spinlab validate` 102/102, suites de tests vertes.
+- `lancer.command`, `docs/LISEZMOI.md`, `README.md`, tableau de bord, `spinlab validate` 102/102, suites de tests vertes.
 - Non fait : M9 (bibliothèque solveur), voir « Reste / non fait ».
 
 ## Refonte frontend (24/10/2026)
@@ -498,3 +498,35 @@ contre nous : notre 62o ne réalisera pas son équité.
 
 **Reste** : en SB face au tapis du bouton, la BB qui parle encore n'est pas comptée dans les spots réels (elle l'est
 dans les drills « calls à 3 ») ; effet plus petit, à traiter si une main le montre.
+
+## Audit indépendant du moteur (25–27/10/2026 ; finalisation et nettoyage du dépôt le 21/12/2026)
+Brief : `docs/PROMPT_AUDIT_INDEPENDANT.md`. Rapport : `docs/AUDIT_INDEPENDANT.md`. Sorties agrégées : `docs/audit/`.
+
+**Fait**
+- Relecture complète du moteur ; vérification indépendante des références (Nash HU recalculé, RangeMyHand relu, R3, Wilson,
+  rétrécissement, équités) ; audit des distributions sur les 24 357 décisions (`tools/audit_recommendations.py`).
+- Huit causes racines corrigées (`core/decision/`, tests `tests/test_audit_engine.py`) : pot payable face à un tapis plus gros
+  que le sien (565 spots) ; profondeur de la range du pousseur ; garde-fous cohérents avec la réponse enseignée (234 verdicts
+  enseignaient l'action interdite) ; liste publiée du bouton et ordre des mains par EV de tapis Nash ; comptabilité du pot
+  préflop ; option 3-bet à 18–25 BB ; min-raise SB HU écarté à 8–10 BB sans données ; relance libre ≠ tapis, « calculé »
+  réservé aux ranges exactes. Explications : fréquence sur prior étiquetée. Base ré-évaluée deux fois, `validate` 102/102.
+- Instrument de mesure en aveugle (`tools/blind_judge.py`) : échantillon stratifié de 487 décisions, 60 situations
+  d'étalonnage, agrégation Wilson, dossiers de vérification contradictoire ; briefs des trois juges versionnés. Étalonnage :
+  60/60 pour les trois juges après correction de trois réponses attendues trop strictes.
+- Jeu d'or permanent : `tests/golden/golden.json` (55 situations), `make test-golden`, sérialisation `core/parser/serialize.py`.
+
+**Non fait**
+- Le passage principal des juges (75 lots × 3) n'a pas abouti : quota de calcul des agents épuisé à deux reprises, puis crédits
+  terminés. Aucun taux de décisions justes n'est donc publié ; le rapport le dit en clair.
+
+**Décisions**
+- Règle violée sans données : coût minimal 0,5 BB (le modèle ne chiffre pas la ligne) ; actions bloquées écartées du menu.
+- Zones préflop : liste publiée quand elle existe, sinon ordre par EV de tapis Nash à la profondeur du spot ([NASH + CALCUL]).
+- Priors ajoutés (étiquetés « approximation ») : fold-to-3bet 0,45 / 0,50, 4-bet 0,10, re-tapis sur relance 0,25 / 0,10.
+- Les réponses d'étalonnage fixées depuis les règles personnelles (R1, R2) ont été élargies quand les trois juges s'accordaient
+  sur une autre ligne défendable : on n'a pas re-briefé les juges vers le moteur.
+
+**Écarts / incidents**
+- Le brouillon de session a été effacé en cours d'audit : les fichiers de travail sont désormais sous `data/audit/`.
+- Nettoyage pour publication (21/12/2026) : `history.zip` (historiques réels) retiré du dépôt et de son historique git ;
+  cahier des charges et mode d'emploi déplacés dans `docs/` ; licence MIT ; CI GitHub Actions ; README.

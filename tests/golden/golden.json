@@ -1,1 +1,4958 @@
-{"version": 1, "date": "2026-10-26", "entries": []}
+{
+ "version": 1,
+ "date": "2026-12-21",
+ "entries": [
+  {
+   "id": "cal-001",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +2.07 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "TT",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-002",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.15 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "T3o",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-003",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +1.59 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "ATo",
+    "eff_stack_bb": 6
+   }
+  },
+  {
+   "id": "cal-004",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.19 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "T3o",
+    "eff_stack_bb": 6
+   }
+  },
+  {
+   "id": "cal-005",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +3.26 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "AA",
+    "eff_stack_bb": 7
+   }
+  },
+  {
+   "id": "cal-006",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.25 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "63o",
+    "eff_stack_bb": 7
+   }
+  },
+  {
+   "id": "cal-007",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove",
+    "limp"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +1.68 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "ATo",
+    "eff_stack_bb": 8
+   }
+  },
+  {
+   "id": "cal-008",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.36 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "73o",
+    "eff_stack_bb": 8
+   }
+  },
+  {
+   "id": "cal-009",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove",
+    "limp"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +3.43 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "AA",
+    "eff_stack_bb": 9
+   }
+  },
+  {
+   "id": "cal-010",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.48 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "72o",
+    "eff_stack_bb": 9
+   }
+  },
+  {
+   "id": "cal-011",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove",
+    "limp"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +2.17 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "AKo",
+    "eff_stack_bb": 10
+   }
+  },
+  {
+   "id": "cal-012",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.31 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "T3o",
+    "eff_stack_bb": 10
+   }
+  },
+  {
+   "id": "cal-013",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +1.53 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "ATo",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-014",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = -0.15 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "72s",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-015",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(tapis) = +1.99 BB face à la range de call Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_push",
+    "hand": "AQs",
+    "eff_stack_bb": 7
+   }
+  },
+  {
+   "id": "cal-016",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = +4.50 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "AA",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-017",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = -0.56 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "74o",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-018",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = +2.68 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "AJs",
+    "eff_stack_bb": 6
+   }
+  },
+  {
+   "id": "cal-019",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = -0.83 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "94o",
+    "eff_stack_bb": 6
+   }
+  },
+  {
+   "id": "cal-020",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = +3.16 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "AJs",
+    "eff_stack_bb": 8
+   }
+  },
+  {
+   "id": "cal-021",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = -1.45 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "T2o",
+    "eff_stack_bb": 8
+   }
+  },
+  {
+   "id": "cal-022",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = +6.94 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "KK",
+    "eff_stack_bb": 10
+   }
+  },
+  {
+   "id": "cal-023",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = -2.21 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "94o",
+    "eff_stack_bb": 10
+   }
+  },
+  {
+   "id": "cal-024",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = +4.96 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "AKs",
+    "eff_stack_bb": 12
+   }
+  },
+  {
+   "id": "cal-025",
+   "kind": "drill",
+   "family": "étalonnage : call face à tapis HU",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : Nash HU indépendant : EV(payer) = -3.14 BB face à la range de tapis Nash (jeter = 0)",
+   "drill": {
+    "kind": "hu_call",
+    "hand": "93o",
+    "eff_stack_bb": 12
+   }
+  },
+  {
+   "id": "cal-026",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 5 BB : fréquence de tapis 100%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "KTs",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-027",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 5 BB : fréquence de tapis 0%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "32o",
+    "eff_stack_bb": 5
+   }
+  },
+  {
+   "id": "cal-028",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 6 BB : fréquence de tapis 100%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "AQo",
+    "eff_stack_bb": 6
+   }
+  },
+  {
+   "id": "cal-029",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 6 BB : fréquence de tapis 0%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "53o",
+    "eff_stack_bb": 6
+   }
+  },
+  {
+   "id": "cal-030",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove",
+    "minraise"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 8 BB : fréquence de tapis 100%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "KK",
+    "eff_stack_bb": 8
+   }
+  },
+  {
+   "id": "cal-031",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 8 BB : fréquence de tapis 0%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "52s",
+    "eff_stack_bb": 8
+   }
+  },
+  {
+   "id": "cal-032",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove",
+    "minraise"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 10 BB : fréquence de tapis 100%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "99",
+    "eff_stack_bb": 10
+   }
+  },
+  {
+   "id": "cal-033",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 10 BB : fréquence de tapis 0%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "73o",
+    "eff_stack_bb": 10
+   }
+  },
+  {
+   "id": "cal-034",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "shove",
+    "minraise"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 12 BB : fréquence de tapis 100%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "AJo",
+    "eff_stack_bb": 12
+   }
+  },
+  {
+   "id": "cal-035",
+   "kind": "drill",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : grille RangeMyHand (CC BY 4.0) à 12 BB : fréquence de tapis 0%",
+   "drill": {
+    "kind": "btn_push",
+    "hand": "42o",
+    "eff_stack_bb": 12
+   }
+  },
+  {
+   "id": "cal-036",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "T2o",
+    "eff_stack_bb": 6,
+    "position": "SB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 6
+   }
+  },
+  {
+   "id": "cal-037",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "A9s",
+    "eff_stack_bb": 8,
+    "position": "BB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 8
+   }
+  },
+  {
+   "id": "cal-038",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "54o",
+    "eff_stack_bb": 10,
+    "position": "SB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 10
+   }
+  },
+  {
+   "id": "cal-039",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "AQo",
+    "eff_stack_bb": 10,
+    "position": "BB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 10
+   }
+  },
+  {
+   "id": "cal-040",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "T4s",
+    "eff_stack_bb": 12,
+    "position": "SB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 12
+   }
+  },
+  {
+   "id": "cal-041",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "99",
+    "eff_stack_bb": 12,
+    "position": "BB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 12
+   }
+  },
+  {
+   "id": "cal-042",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 0% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "64o",
+    "eff_stack_bb": 15,
+    "position": "BB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 15
+   }
+  },
+  {
+   "id": "cal-043",
+   "kind": "drill",
+   "family": "étalonnage : calls à 3",
+   "evidence": "calcule",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 5,
+   "source": "étalonnage : calls à 3 (point fixe, bouton = grille RangeMyHand) : fréquence de call 100% ; vérifié loin de la frontière",
+   "drill": {
+    "kind": "call_vs_shove_nash",
+    "hand": "88",
+    "eff_stack_bb": 8,
+    "position": "SB",
+    "players": 3,
+    "reference": "nash",
+    "villain_bb": 8
+   }
+  },
+  {
+   "id": "cal-049",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (4s2h 15/10 15h57) : R1 : deux paires bas (44) sur K-K-4 face à une relance >120 % d'un joueur à 22,5 BB → jeter (bilan 14, 6 violations coûteuses)",
+   "stake": 1.0,
+   "villain_type": "rec",
+   "action_ord": 9,
+   "hand": {
+    "id": "golden-916344298",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 10,
+    "played_at": "2026-10-15T13:57:29+00:00",
+    "level": 2,
+    "sb": 15,
+    "bb": 30,
+    "ante": 0,
+    "button_seat": 2,
+    "hero": "Hero",
+    "hero_cards": "4s 2h",
+    "board": [
+     "4c",
+     "Ks",
+     "Kh",
+     "Qd",
+     "8s"
+    ],
+    "total_pot": 1309,
+    "went_to_showdown": true,
+    "buyin": 0.93,
+    "fee": 0.07,
+    "players": [
+     {
+      "name": "Hero",
+      "seat": 1,
+      "stack_start": 485,
+      "position": "BB",
+      "cards": "4s 2h",
+      "committed": 485,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 2,
+      "stack_start": 676,
+      "position": "BTN",
+      "cards": "Kc 7c",
+      "committed": 485,
+      "collected": 292,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Joueur 3",
+      "seat": 3,
+      "stack_start": 339,
+      "position": "SB",
+      "cards": "Kd 4d",
+      "committed": 339,
+      "collected": 1017,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 3",
+      "type": "post_sb",
+      "amount": 15,
+      "to_amount": 15,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 339,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 30,
+      "to_amount": 30,
+      "pot_before": 15,
+      "to_call": 15,
+      "stack_before": 485,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 2",
+      "type": "call",
+      "amount": 30,
+      "to_amount": 30,
+      "pot_before": 45,
+      "to_call": 30,
+      "stack_before": 676,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 15,
+      "to_amount": 30,
+      "pot_before": 75,
+      "to_call": 15,
+      "stack_before": 324,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 30,
+      "pot_before": 90,
+      "to_call": 0,
+      "stack_before": 455,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 90,
+      "to_call": 0,
+      "stack_before": 309,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 30,
+      "to_amount": 30,
+      "pot_before": 90,
+      "to_call": 0,
+      "stack_before": 455,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 2",
+      "type": "raise",
+      "amount": 147,
+      "to_amount": 147,
+      "pot_before": 120,
+      "to_call": 30,
+      "stack_before": 646,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 8,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 147,
+      "to_amount": 147,
+      "pot_before": 267,
+      "to_call": 147,
+      "stack_before": 309,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 9,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 425,
+      "to_amount": 455,
+      "pot_before": 414,
+      "to_call": 117,
+      "stack_before": 425,
+      "is_allin": true
+     },
+     {
+      "street": "flop",
+      "ord": 10,
+      "player": "Joueur 2",
+      "type": "call",
+      "amount": 308,
+      "to_amount": 455,
+      "pot_before": 839,
+      "to_call": 308,
+      "stack_before": 499,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 11,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 162,
+      "to_amount": 309,
+      "pot_before": 1147,
+      "to_call": 162,
+      "stack_before": 162,
+      "is_allin": true
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Hero": "4s 2h",
+     "Joueur 2": "Kc 7c",
+     "Joueur 3": "Kd 4d"
+    }
+   },
+   "population": [
+    [
+     "flop|3|BB|raise_postflop|8–12|>120",
+     "8–12",
+     "rec",
+     "fold_to_shove_post",
+     0.0,
+     2.0
+    ],
+    [
+     "flop|3|BB|raise_postflop|8–12|>120",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     0.0,
+     2.0
+    ],
+    [
+     "flop|3|BB|raise_postflop|8–12|>120",
+     "8–12",
+     "all",
+     "fold_to_shove_post",
+     0.0,
+     2.0
+    ],
+    [
+     "flop|3|BB|raise_postflop|8–12|>120",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     0.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-050",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "fold",
+    "call"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (99 20/10 16h46) : R1 : petite paire (99 sur J-J-8) face à un check-raise d'un joueur à 25 BB → jeter ; audit : payer une mini-relance à 7 contre 1 avec 99 est aussi défendable (le tapis est l'erreur prouvée)",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 9,
+   "hand": {
+    "id": "golden-554264285",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 1,
+    "played_at": "2026-10-20T14:46:46+00:00",
+    "level": 1,
+    "sb": 10,
+    "bb": 20,
+    "ante": 0,
+    "button_seat": 3,
+    "hero": "Hero",
+    "hero_cards": "9s 9c",
+    "board": [
+     "Jc",
+     "Jh",
+     "8s",
+     "Ac",
+     "Ks"
+    ],
+    "total_pot": 1082,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Joueur 1",
+      "seat": 1,
+      "stack_start": 500,
+      "position": "SB",
+      "cards": "6d Jd",
+      "committed": 500,
+      "collected": 1082,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     },
+     {
+      "name": "Hero",
+      "seat": 2,
+      "stack_start": 500,
+      "position": "BB",
+      "cards": "9s 9c",
+      "committed": 500,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 3",
+      "seat": 3,
+      "stack_start": 500,
+      "position": "BTN",
+      "cards": null,
+      "committed": 82,
+      "collected": 0,
+      "folded_street": "flop",
+      "is_allin": false,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 1",
+      "type": "post_sb",
+      "amount": 10,
+      "to_amount": 10,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 10,
+      "to_call": 10,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 3",
+      "type": "raise",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 30,
+      "to_call": 20,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 30,
+      "to_amount": 40,
+      "pot_before": 70,
+      "to_call": 30,
+      "stack_before": 490,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 100,
+      "to_call": 20,
+      "stack_before": 480,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 1",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 120,
+      "to_call": 0,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 42,
+      "to_amount": 42,
+      "pot_before": 120,
+      "to_call": 0,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 42,
+      "to_amount": 42,
+      "pot_before": 162,
+      "to_call": 42,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 8,
+      "player": "Joueur 1",
+      "type": "raise",
+      "amount": 84,
+      "to_amount": 84,
+      "pot_before": 204,
+      "to_call": 42,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 9,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 418,
+      "to_amount": 460,
+      "pot_before": 288,
+      "to_call": 42,
+      "stack_before": 418,
+      "is_allin": true
+     },
+     {
+      "street": "flop",
+      "ord": 10,
+      "player": "Joueur 3",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 42,
+      "pot_before": 706,
+      "to_call": 418,
+      "stack_before": 418,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 11,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 376,
+      "to_amount": 460,
+      "pot_before": 706,
+      "to_call": 376,
+      "stack_before": 376,
+      "is_allin": true
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Joueur 1": "6d Jd",
+     "Hero": "9s 9c"
+    }
+   },
+   "population": [
+    [
+     "flop|3|BB|checkraise|18–25|<45",
+     "18–25",
+     "unknown",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|BB|checkraise|18–25|<45",
+     "all",
+     "unknown",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|BB|checkraise|18–25|<45",
+     "18–25",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|BB|checkraise|18–25|<45",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-051",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (A2o 19/10 21h14) : R1 : top paire kicker 2 face à une relance pot d'un joueur à 23,5 BB → jeter",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 8,
+   "hand": {
+    "id": "golden-814097110",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 3,
+    "played_at": "2026-10-19T19:14:06+00:00",
+    "level": 1,
+    "sb": 10,
+    "bb": 20,
+    "ante": 0,
+    "button_seat": 1,
+    "hero": "Hero",
+    "hero_cards": "2s Ah",
+    "board": [
+     "7c",
+     "As",
+     "8d",
+     "Jc",
+     "8h"
+    ],
+    "total_pot": 920,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Joueur 1",
+      "seat": 1,
+      "stack_start": 470,
+      "position": "BTN",
+      "cards": "Js Ad",
+      "committed": 440,
+      "collected": 920,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Hero",
+      "seat": 2,
+      "stack_start": 440,
+      "position": "SB",
+      "cards": "2s Ah",
+      "committed": 440,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 3",
+      "seat": 3,
+      "stack_start": 590,
+      "position": "BB",
+      "cards": null,
+      "committed": 40,
+      "collected": 0,
+      "folded_street": "flop",
+      "is_allin": false,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Hero",
+      "type": "post_sb",
+      "amount": 10,
+      "to_amount": 10,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Joueur 3",
+      "type": "post_bb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 10,
+      "to_call": 10,
+      "stack_before": 590,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 30,
+      "to_call": 20,
+      "stack_before": 470,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Hero",
+      "type": "call",
+      "amount": 10,
+      "to_amount": 20,
+      "pot_before": 50,
+      "to_call": 10,
+      "stack_before": 430,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 20,
+      "pot_before": 60,
+      "to_call": 0,
+      "stack_before": 570,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 60,
+      "to_call": 0,
+      "stack_before": 420,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 80,
+      "to_call": 20,
+      "stack_before": 570,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 1",
+      "type": "raise",
+      "amount": 112,
+      "to_amount": 112,
+      "pot_before": 100,
+      "to_call": 20,
+      "stack_before": 450,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 8,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 400,
+      "to_amount": 420,
+      "pot_before": 212,
+      "to_call": 92,
+      "stack_before": 400,
+      "is_allin": true
+     },
+     {
+      "street": "flop",
+      "ord": 9,
+      "player": "Joueur 3",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 20,
+      "pot_before": 612,
+      "to_call": 400,
+      "stack_before": 550,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 10,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 308,
+      "to_amount": 420,
+      "pot_before": 612,
+      "to_call": 308,
+      "stack_before": 338,
+      "is_allin": false
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Joueur 1": "Js Ad",
+     "Hero": "2s Ah"
+    }
+   },
+   "population": [
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "18–25",
+     "rec",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "18–25",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "18–25",
+     "rec",
+     "v_fold_vs_raise",
+     1.0,
+     1.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "all",
+     "rec",
+     "v_fold_vs_raise",
+     1.0,
+     1.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "18–25",
+     "all",
+     "v_fold_vs_raise",
+     1.0,
+     1.0
+    ],
+    [
+     "flop|3|SB|raise_postflop|18–25|80–120",
+     "all",
+     "all",
+     "v_fold_vs_raise",
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-052",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "fold",
+    "call",
+    "shove"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (AJo 19/10 21h52) : R1 : top paire face à une relance turn d'un joueur à 25 BB → jeter ; audit : range de relance turn mesurée 44 % deux paires+ → payer est défendable (le re-tapis perdu n'est pas une preuve)",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 10,
+   "hand": {
+    "id": "golden-432490632",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 1,
+    "played_at": "2026-10-19T19:52:25+00:00",
+    "level": 1,
+    "sb": 10,
+    "bb": 20,
+    "ante": 0,
+    "button_seat": 1,
+    "hero": "Hero",
+    "hero_cards": "Jc Ad",
+    "board": [
+     "3d",
+     "Qh",
+     "8c",
+     "Ah",
+     "8d"
+    ],
+    "total_pot": 1010,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Joueur 1",
+      "seat": 1,
+      "stack_start": 500,
+      "position": "BTN",
+      "cards": "3c 3h",
+      "committed": 500,
+      "collected": 1010,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 2,
+      "stack_start": 500,
+      "position": "SB",
+      "cards": null,
+      "committed": 10,
+      "collected": 0,
+      "folded_street": "preflop",
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Hero",
+      "seat": 3,
+      "stack_start": 500,
+      "position": "BB",
+      "cards": "Jc Ad",
+      "committed": 500,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 2",
+      "type": "post_sb",
+      "amount": 10,
+      "to_amount": 10,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 10,
+      "to_call": 10,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 30,
+      "to_call": 20,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 2",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 10,
+      "pot_before": 50,
+      "to_call": 10,
+      "stack_before": 490,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 50,
+      "to_call": 0,
+      "stack_before": 480,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 5,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 70,
+      "to_call": 20,
+      "stack_before": 480,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 90,
+      "to_call": 0,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 110,
+      "to_call": 20,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 8,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 65,
+      "to_amount": 65,
+      "pot_before": 130,
+      "to_call": 0,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 9,
+      "player": "Joueur 1",
+      "type": "raise",
+      "amount": 211,
+      "to_amount": 211,
+      "pot_before": 195,
+      "to_call": 65,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 10,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 375,
+      "to_amount": 440,
+      "pot_before": 406,
+      "to_call": 146,
+      "stack_before": 375,
+      "is_allin": true
+     },
+     {
+      "street": "turn",
+      "ord": 11,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 229,
+      "to_amount": 440,
+      "pot_before": 781,
+      "to_call": 229,
+      "stack_before": 229,
+      "is_allin": true
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Joueur 1": "3c 3h",
+     "Hero": "Jc Ad"
+    }
+   },
+   "population": [
+    [
+     "turn|2|BB|raise_postflop|18–25|80–120",
+     "18–25",
+     "rec",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "turn|2|BB|raise_postflop|18–25|80–120",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "turn|2|BB|raise_postflop|18–25|80–120",
+     "18–25",
+     "all",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "turn|2|BB|raise_postflop|18–25|80–120",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-053",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (J8o 21/10 18h22) : R1 : paire de valets sur K-K-J face à une relance 12 BB d'un limpeur à 47 BB (range montrée : 25 % d'équité) → jeter",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 9,
+   "hand": {
+    "id": "golden-122896947",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 5,
+    "played_at": "2026-10-21T16:22:48+00:00",
+    "level": 1,
+    "sb": 10,
+    "bb": 20,
+    "ante": 0,
+    "button_seat": 1,
+    "hero": "Hero",
+    "hero_cards": "Jh 8d",
+    "board": [
+     "Kd",
+     "Kc",
+     "Js",
+     "5s",
+     "Td"
+    ],
+    "total_pot": 1120,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Joueur 1",
+      "seat": 1,
+      "stack_start": 940,
+      "position": "SB",
+      "cards": "9c Tc",
+      "committed": 560,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Hero",
+      "seat": 3,
+      "stack_start": 560,
+      "position": "BB",
+      "cards": "Jh 8d",
+      "committed": 560,
+      "collected": 1120,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 1",
+      "type": "post_sb",
+      "amount": 10,
+      "to_amount": 10,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 940,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 10,
+      "to_call": 10,
+      "stack_before": 560,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 10,
+      "to_amount": 20,
+      "pot_before": 30,
+      "to_call": 10,
+      "stack_before": 930,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 40,
+      "to_call": 0,
+      "stack_before": 540,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 60,
+      "to_call": 20,
+      "stack_before": 920,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 520,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 100,
+      "to_call": 20,
+      "stack_before": 900,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 7,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 60,
+      "to_amount": 60,
+      "pot_before": 120,
+      "to_call": 0,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 8,
+      "player": "Joueur 1",
+      "type": "raise",
+      "amount": 300,
+      "to_amount": 300,
+      "pot_before": 180,
+      "to_call": 60,
+      "stack_before": 880,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 9,
+      "player": "Hero",
+      "type": "call",
+      "amount": 240,
+      "to_amount": 300,
+      "pot_before": 480,
+      "to_call": 240,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 10,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 720,
+      "to_call": 0,
+      "stack_before": 200,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 11,
+      "player": "Joueur 1",
+      "type": "bet",
+      "amount": 200,
+      "to_amount": 200,
+      "pot_before": 720,
+      "to_call": 0,
+      "stack_before": 580,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 12,
+      "player": "Hero",
+      "type": "call",
+      "amount": 200,
+      "to_amount": 200,
+      "pot_before": 920,
+      "to_call": 200,
+      "stack_before": 200,
+      "is_allin": true
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Joueur 1": "9c Tc",
+     "Hero": "Jh 8d"
+    }
+   },
+   "population": []
+  },
+  {
+   "id": "cal-054",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "check"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (Ks2c 15/10 15h33) : R2 : rien en main à la river, adversaire 5,5 BB restant < pot 8 BB → pas de bluff, checker",
+   "stake": 1.0,
+   "villain_type": "rec",
+   "action_ord": 10,
+   "hand": {
+    "id": "golden-167781169",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 14,
+    "played_at": "2026-10-15T13:33:41+00:00",
+    "level": 4,
+    "sb": 30,
+    "bb": 60,
+    "ante": 0,
+    "button_seat": 3,
+    "hero": "Hero",
+    "hero_cards": "2c Ks",
+    "board": [
+     "9h",
+     "Ad",
+     "9c",
+     "5s",
+     "Ac"
+    ],
+    "total_pot": 1195,
+    "went_to_showdown": true,
+    "buyin": 0.93,
+    "fee": 0.07,
+    "players": [
+     {
+      "name": "Joueur 1",
+      "seat": 1,
+      "stack_start": 571,
+      "position": "BB",
+      "cards": "9s Qh",
+      "committed": 571,
+      "collected": 1142,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     },
+     {
+      "name": "Hero",
+      "seat": 3,
+      "stack_start": 929,
+      "position": "SB",
+      "cards": "2c Ks",
+      "committed": 624,
+      "collected": 53,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": true
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Hero",
+      "type": "post_sb",
+      "amount": 30,
+      "to_amount": 30,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 929,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Joueur 1",
+      "type": "post_bb",
+      "amount": 60,
+      "to_amount": 60,
+      "pot_before": 30,
+      "to_call": 30,
+      "stack_before": 571,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 90,
+      "to_amount": 120,
+      "pot_before": 90,
+      "to_call": 30,
+      "stack_before": 899,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 60,
+      "to_amount": 120,
+      "pot_before": 180,
+      "to_call": 60,
+      "stack_before": 511,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 4,
+      "player": "Joueur 1",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 240,
+      "to_call": 0,
+      "stack_before": 451,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 240,
+      "to_call": 0,
+      "stack_before": 809,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 6,
+      "player": "Joueur 1",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 240,
+      "to_call": 0,
+      "stack_before": 451,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 7,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 120,
+      "to_amount": 120,
+      "pot_before": 240,
+      "to_call": 0,
+      "stack_before": 809,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 8,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 120,
+      "to_amount": 120,
+      "pot_before": 360,
+      "to_call": 120,
+      "stack_before": 451,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 9,
+      "player": "Joueur 1",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 480,
+      "to_call": 0,
+      "stack_before": 331,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 10,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 384,
+      "to_amount": 384,
+      "pot_before": 480,
+      "to_call": 0,
+      "stack_before": 689,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 11,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 331,
+      "to_amount": 331,
+      "pot_before": 864,
+      "to_call": 331,
+      "stack_before": 331,
+      "is_allin": true
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Joueur 1": "9s Qh",
+     "Hero": "2c Ks"
+    }
+   },
+   "population": [
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "v_bet_rate",
+     17.0,
+     78.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "v_bet_rate",
+     17.0,
+     78.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "v_bet_rate",
+     18.0,
+     79.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "v_bet_rate",
+     18.0,
+     79.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "v_river_bet_rate",
+     28.0,
+     95.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "v_river_bet_rate",
+     28.0,
+     95.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "v_river_bet_rate",
+     30.0,
+     97.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "v_river_bet_rate",
+     30.0,
+     97.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "call_river_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "call_river_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "call_river_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "call_river_bet@80–120",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "v_donk_rate",
+     4.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "v_donk_rate",
+     4.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "v_donk_rate",
+     4.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "v_donk_rate",
+     4.0,
+     4.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "v_bet_rate",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "v_bet_rate",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "v_river_bet_rate",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "v_river_bet_rate",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_bet@45–80",
+     3.0,
+     8.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_bet@45–80",
+     3.0,
+     8.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_bet@45–80",
+     4.0,
+     9.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_bet@45–80",
+     4.0,
+     9.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "call_river_bet@45–80",
+     5.0,
+     8.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "call_river_bet@45–80",
+     5.0,
+     8.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "call_river_bet@45–80",
+     5.0,
+     9.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "call_river_bet@45–80",
+     5.0,
+     9.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_shove_post",
+     6.0,
+     8.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     6.0,
+     8.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_shove_post",
+     6.0,
+     10.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     6.0,
+     10.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "fold_to_bet@45–80",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "fold_to_bet@45–80",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "call_river_bet@45–80",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "call_river_bet@45–80",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "reg",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "reg",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|SB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-055",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "check",
+    "bet_small",
+    "bet_small",
+    "bet_medium"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (Qh8c 15/10 4h07) : R2 : petite paire à la river → check (bilan 8 : fuite −11/partie) ; audit : 3.4 river « paire moyenne → petite mise 25–40 % contre un passif », 1 BB en pot limpé est défendable",
+   "stake": 1.0,
+   "villain_type": "rec",
+   "action_ord": 11,
+   "hand": {
+    "id": "golden-554444804",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 8,
+    "played_at": "2026-10-15T02:07:00+00:00",
+    "level": 3,
+    "sb": 20,
+    "bb": 40,
+    "ante": 0,
+    "button_seat": 2,
+    "hero": "Hero",
+    "hero_cards": "Qh 8c",
+    "board": [
+     "8s",
+     "Js",
+     "7d",
+     "6c",
+     "Ah"
+    ],
+    "total_pot": 416,
+    "went_to_showdown": true,
+    "buyin": 0.93,
+    "fee": 0.07,
+    "players": [
+     {
+      "name": "Hero",
+      "seat": 1,
+      "stack_start": 518,
+      "position": "BB",
+      "cards": "Qh 8c",
+      "committed": 208,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 2,
+      "stack_start": 488,
+      "position": "BTN",
+      "cards": null,
+      "committed": 0,
+      "collected": 0,
+      "folded_street": "preflop",
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Joueur 3",
+      "seat": 3,
+      "stack_start": 494,
+      "position": "SB",
+      "cards": "8h Kc",
+      "committed": 208,
+      "collected": 416,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 3",
+      "type": "post_sb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 494,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 20,
+      "to_call": 20,
+      "stack_before": 518,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 2",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 60,
+      "to_call": 40,
+      "stack_before": 488,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 60,
+      "to_call": 20,
+      "stack_before": 474,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 40,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 478,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 454,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 478,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 120,
+      "to_call": 40,
+      "stack_before": 454,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 8,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 160,
+      "to_call": 0,
+      "stack_before": 414,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 9,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 160,
+      "to_call": 0,
+      "stack_before": 438,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 10,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 160,
+      "to_call": 0,
+      "stack_before": 414,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 11,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 128,
+      "to_amount": 128,
+      "pot_before": 160,
+      "to_call": 0,
+      "stack_before": 438,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 12,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 128,
+      "to_amount": 128,
+      "pot_before": 288,
+      "to_call": 128,
+      "stack_before": 414,
+      "is_allin": false
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Hero": "Qh 8c",
+     "Joueur 3": "8h Kc"
+    }
+   },
+   "population": [
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "v_bet_rate",
+     18.0,
+     69.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "v_bet_rate",
+     18.0,
+     69.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "v_bet_rate",
+     19.0,
+     76.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "v_bet_rate",
+     19.0,
+     76.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "v_river_bet_rate",
+     26.0,
+     82.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "v_river_bet_rate",
+     26.0,
+     82.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "v_river_bet_rate",
+     27.0,
+     90.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "v_river_bet_rate",
+     27.0,
+     90.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_bet@45–80",
+     5.0,
+     11.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_bet@45–80",
+     5.0,
+     11.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_bet@45–80",
+     5.0,
+     13.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_bet@45–80",
+     5.0,
+     13.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "call_river_bet@45–80",
+     6.0,
+     11.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "call_river_bet@45–80",
+     6.0,
+     11.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "call_river_bet@45–80",
+     8.0,
+     13.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "call_river_bet@45–80",
+     8.0,
+     13.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "v_bet_rate",
+     1.0,
+     5.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "v_bet_rate",
+     1.0,
+     5.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "v_river_bet_rate",
+     1.0,
+     6.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "v_river_bet_rate",
+     1.0,
+     6.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "reg",
+     "v_bet_rate",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "reg",
+     "v_bet_rate",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "reg",
+     "v_river_bet_rate",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "reg",
+     "v_river_bet_rate",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_bet@80–120",
+     2.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_bet@80–120",
+     2.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_bet@80–120",
+     2.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_bet@80–120",
+     2.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "call_river_bet@80–120",
+     5.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "call_river_bet@80–120",
+     5.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "call_river_bet@80–120",
+     5.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "call_river_bet@80–120",
+     5.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "fold_to_bet@45–80",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "fold_to_bet@45–80",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "call_river_bet@45–80",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "call_river_bet@45–80",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_shove_post",
+     4.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     4.0,
+     7.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_shove_post",
+     4.0,
+     8.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     4.0,
+     8.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "unknown",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "unknown",
+     "fold_to_shove_post",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "fold_to_bet@>120",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "fold_to_bet@>120",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "fold_to_bet@>120",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "fold_to_bet@>120",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "rec",
+     "call_river_bet@>120",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "rec",
+     "call_river_bet@>120",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "8–12",
+     "all",
+     "call_river_bet@>120",
+     0.0,
+     2.0
+    ],
+    [
+     "river|2|BB|nothing|8–12|-",
+     "all",
+     "all",
+     "call_river_bet@>120",
+     0.0,
+     2.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-056",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "calcule",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (K8o 21/10 16h23) : R3 : K8o hors grille de call face à un tapis de 12,5 BB (33+, A5s+, A7o+, KTs+, KJo+) → jeter",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 3,
+   "hand": {
+    "id": "golden-984508539",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 14,
+    "played_at": "2026-10-21T14:23:34+00:00",
+    "level": 3,
+    "sb": 20,
+    "bb": 40,
+    "ante": 0,
+    "button_seat": 3,
+    "hero": "Hero",
+    "hero_cards": "8s Kd",
+    "board": [
+     "9c",
+     "2d",
+     "Qh",
+     "7h",
+     "4h"
+    ],
+    "total_pot": 1000,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Hero",
+      "seat": 2,
+      "stack_start": 1000,
+      "position": "BB",
+      "cards": "8s Kd",
+      "committed": 500,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 3,
+      "stack_start": 500,
+      "position": "SB",
+      "cards": "Js Ad",
+      "committed": 500,
+      "collected": 1000,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 2",
+      "type": "post_sb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 20,
+      "to_call": 20,
+      "stack_before": 1000,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 2",
+      "type": "raise",
+      "amount": 480,
+      "to_amount": 500,
+      "pot_before": 60,
+      "to_call": 20,
+      "stack_before": 480,
+      "is_allin": true
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Hero",
+      "type": "call",
+      "amount": 460,
+      "to_amount": 500,
+      "pot_before": 540,
+      "to_call": 460,
+      "stack_before": 960,
+      "is_allin": false
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Hero": "8s Kd",
+     "Joueur 2": "Js Ad"
+    }
+   },
+   "population": [
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "all",
+     "rec",
+     "v_call_shove_rate",
+     14.0,
+     35.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "13–17",
+     "rec",
+     "v_call_shove_rate",
+     14.0,
+     35.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "all",
+     "all",
+     "v_call_shove_rate",
+     18.0,
+     51.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "13–17",
+     "all",
+     "v_call_shove_rate",
+     18.0,
+     51.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "all",
+     "unknown",
+     "v_call_shove_rate",
+     4.0,
+     15.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "13–17",
+     "unknown",
+     "v_call_shove_rate",
+     4.0,
+     15.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "all",
+     "reg",
+     "v_call_shove_rate",
+     0.0,
+     1.0
+    ],
+    [
+     "preflop|2|BB|shove|13–17|all-in",
+     "13–17",
+     "reg",
+     "v_call_shove_rate",
+     0.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-057",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "regle",
+   "acceptable": [
+    "fold",
+    "call"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (K9 15/10 15h15) : R7 : check-raise à tapis sans rien sur 8-7-A → interdit ; jeter (ou payer une petite mise) est juste",
+   "stake": 1.0,
+   "villain_type": "rec",
+   "action_ord": 6,
+   "hand": {
+    "id": "golden-541276814",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 15,
+    "played_at": "2026-10-15T13:15:27+00:00",
+    "level": 3,
+    "sb": 20,
+    "bb": 40,
+    "ante": 0,
+    "button_seat": 3,
+    "hero": "Hero",
+    "hero_cards": "9s Kc",
+    "board": [
+     "8c",
+     "7h",
+     "Ad"
+    ],
+    "total_pot": 805,
+    "went_to_showdown": false,
+    "buyin": 0.93,
+    "fee": 0.07,
+    "players": [
+     {
+      "name": "Hero",
+      "seat": 1,
+      "stack_start": 685,
+      "position": "BB",
+      "cards": "9s Kc",
+      "committed": 685,
+      "collected": 805,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 3,
+      "stack_start": 815,
+      "position": "SB",
+      "cards": null,
+      "committed": 120,
+      "collected": 0,
+      "folded_street": "flop",
+      "is_allin": false,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 2",
+      "type": "post_sb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 815,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 20,
+      "to_call": 20,
+      "stack_before": 685,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 2",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 60,
+      "to_call": 20,
+      "stack_before": 795,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 40,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 645,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 645,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 2",
+      "type": "bet",
+      "amount": 80,
+      "to_amount": 80,
+      "pot_before": 80,
+      "to_call": 0,
+      "stack_before": 775,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 645,
+      "to_amount": 645,
+      "pot_before": 160,
+      "to_call": 80,
+      "stack_before": 645,
+      "is_allin": true
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 2",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 80,
+      "pot_before": 805,
+      "to_call": 565,
+      "stack_before": 695,
+      "is_allin": false
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Hero": "9s Kc"
+    }
+   },
+   "population": [
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "unknown",
+     "v_fold_vs_bet@80–120",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "unknown",
+     "v_fold_vs_bet@80–120",
+     1.0,
+     2.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "all",
+     "v_fold_vs_bet@80–120",
+     4.0,
+     8.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "all",
+     "v_fold_vs_bet@80–120",
+     4.0,
+     8.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "unknown",
+     "v_raise_vs_bet@80–120",
+     0.0,
+     2.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "unknown",
+     "v_raise_vs_bet@80–120",
+     0.0,
+     2.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "all",
+     "v_raise_vs_bet@80–120",
+     0.0,
+     8.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "all",
+     "v_raise_vs_bet@80–120",
+     0.0,
+     8.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "rec",
+     "v_fold_vs_bet@80–120",
+     3.0,
+     6.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "rec",
+     "v_fold_vs_bet@80–120",
+     3.0,
+     6.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "rec",
+     "v_raise_vs_bet@80–120",
+     0.0,
+     6.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "rec",
+     "v_raise_vs_bet@80–120",
+     0.0,
+     6.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     1.0,
+     1.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "rec",
+     "fold_to_shove_post",
+     1.0,
+     1.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     1.0
+    ],
+    [
+     "flop|2|BB|bet|13–17|80–120",
+     "13–17",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-058",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "modele",
+   "acceptable": [
+    "fold"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (J6o 21/10 21h32) : EV : deux paires bas face à un tapis river après une mise, population 26/31 ≥ deux paires → jeter",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 13,
+   "hand": {
+    "id": "golden-767461087",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 2,
+    "played_at": "2026-10-21T19:32:47+00:00",
+    "level": 1,
+    "sb": 10,
+    "bb": 20,
+    "ante": 0,
+    "button_seat": 1,
+    "hero": "Hero",
+    "hero_cards": "6d Js",
+    "board": [
+     "Kh",
+     "6h",
+     "Td",
+     "9c",
+     "Jh"
+    ],
+    "total_pot": 940,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Joueur 1",
+      "seat": 1,
+      "stack_start": 460,
+      "position": "BTN",
+      "cards": "Qd Ts",
+      "committed": 460,
+      "collected": 940,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 2,
+      "stack_start": 440,
+      "position": "SB",
+      "cards": null,
+      "committed": 20,
+      "collected": 0,
+      "folded_street": "flop",
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Hero",
+      "seat": 3,
+      "stack_start": 600,
+      "position": "BB",
+      "cards": "6d Js",
+      "committed": 460,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": true
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 2",
+      "type": "post_sb",
+      "amount": 10,
+      "to_amount": 10,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 10,
+      "to_call": 10,
+      "stack_before": 600,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 30,
+      "to_call": 20,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 2",
+      "type": "call",
+      "amount": 10,
+      "to_amount": 20,
+      "pot_before": 50,
+      "to_call": 10,
+      "stack_before": 430,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 20,
+      "pot_before": 60,
+      "to_call": 0,
+      "stack_before": 580,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 2",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 60,
+      "to_call": 0,
+      "stack_before": 420,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 60,
+      "to_call": 0,
+      "stack_before": 580,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 1",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 80,
+      "to_call": 20,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 8,
+      "player": "Joueur 2",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 100,
+      "to_call": 20,
+      "stack_before": 420,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 9,
+      "player": "Hero",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 100,
+      "to_call": 0,
+      "stack_before": 560,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 10,
+      "player": "Joueur 1",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 100,
+      "to_call": 0,
+      "stack_before": 420,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 11,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 80,
+      "to_amount": 80,
+      "pot_before": 100,
+      "to_call": 0,
+      "stack_before": 560,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 12,
+      "player": "Joueur 1",
+      "type": "raise",
+      "amount": 420,
+      "to_amount": 420,
+      "pot_before": 180,
+      "to_call": 80,
+      "stack_before": 420,
+      "is_allin": true
+     },
+     {
+      "street": "river",
+      "ord": 13,
+      "player": "Hero",
+      "type": "call",
+      "amount": 340,
+      "to_amount": 420,
+      "pot_before": 600,
+      "to_call": 340,
+      "stack_before": 480,
+      "is_allin": false
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Joueur 1": "Qd Ts",
+     "Hero": "6d Js"
+    }
+   },
+   "population": [
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "18–25",
+     "reg",
+     "v_fold_vs_raise",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "all",
+     "reg",
+     "v_fold_vs_raise",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "18–25",
+     "all",
+     "v_fold_vs_raise",
+     5.0,
+     10.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "all",
+     "all",
+     "v_fold_vs_raise",
+     5.0,
+     10.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "18–25",
+     "unknown",
+     "v_fold_vs_raise",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "all",
+     "unknown",
+     "v_fold_vs_raise",
+     2.0,
+     4.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "18–25",
+     "rec",
+     "v_fold_vs_raise",
+     2.0,
+     5.0
+    ],
+    [
+     "river|2|BB|shove|18–25|all-in",
+     "all",
+     "rec",
+     "v_fold_vs_raise",
+     2.0,
+     5.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-059",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "modele",
+   "acceptable": [
+    "check",
+    "bet_small",
+    "bet_medium"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (QQ 20/10 15h45) : EV : overpaire à la river, tapis 19,6 BB dans 15,5 BB = sur-mise avec une paire (bilan) → mise moyenne ou check, pas tapis",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 12,
+   "hand": {
+    "id": "golden-669356855",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 2,
+    "played_at": "2026-10-20T13:45:10+00:00",
+    "level": 1,
+    "sb": 10,
+    "bb": 20,
+    "ante": 0,
+    "button_seat": 1,
+    "hero": "Hero",
+    "hero_cards": "Qc Qs",
+    "board": [
+     "Ts",
+     "6d",
+     "9s",
+     "3h",
+     "4d"
+    ],
+    "total_pot": 1030,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Hero",
+      "seat": 1,
+      "stack_start": 540,
+      "position": "BTN",
+      "cards": "Qc Qs",
+      "committed": 540,
+      "collected": 60,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 2,
+      "stack_start": 480,
+      "position": "SB",
+      "cards": null,
+      "committed": 10,
+      "collected": 0,
+      "folded_street": "preflop",
+      "is_allin": false,
+      "is_hero": false
+     },
+     {
+      "name": "Joueur 3",
+      "seat": 3,
+      "stack_start": 480,
+      "position": "BB",
+      "cards": "Th 6s",
+      "committed": 480,
+      "collected": 970,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 2",
+      "type": "post_sb",
+      "amount": 10,
+      "to_amount": 10,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 480,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Joueur 3",
+      "type": "post_bb",
+      "amount": 20,
+      "to_amount": 20,
+      "pot_before": 10,
+      "to_call": 10,
+      "stack_before": 480,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Hero",
+      "type": "raise",
+      "amount": 40,
+      "to_amount": 40,
+      "pot_before": 30,
+      "to_call": 20,
+      "stack_before": 540,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Joueur 2",
+      "type": "fold",
+      "amount": 0,
+      "to_amount": 10,
+      "pot_before": 70,
+      "to_call": 30,
+      "stack_before": 470,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 4,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 20,
+      "to_amount": 40,
+      "pot_before": 70,
+      "to_call": 20,
+      "stack_before": 460,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 90,
+      "to_call": 0,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 32,
+      "to_amount": 32,
+      "pot_before": 90,
+      "to_call": 0,
+      "stack_before": 500,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 7,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 32,
+      "to_amount": 32,
+      "pot_before": 122,
+      "to_call": 32,
+      "stack_before": 440,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 8,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 154,
+      "to_call": 0,
+      "stack_before": 408,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 9,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 77,
+      "to_amount": 77,
+      "pot_before": 154,
+      "to_call": 0,
+      "stack_before": 468,
+      "is_allin": false
+     },
+     {
+      "street": "turn",
+      "ord": 10,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 77,
+      "to_amount": 77,
+      "pot_before": 231,
+      "to_call": 77,
+      "stack_before": 408,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 11,
+      "player": "Joueur 3",
+      "type": "check",
+      "amount": 0,
+      "to_amount": 0,
+      "pot_before": 308,
+      "to_call": 0,
+      "stack_before": 331,
+      "is_allin": false
+     },
+     {
+      "street": "river",
+      "ord": 12,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 391,
+      "to_amount": 391,
+      "pot_before": 308,
+      "to_call": 0,
+      "stack_before": 391,
+      "is_allin": true
+     },
+     {
+      "street": "river",
+      "ord": 13,
+      "player": "Joueur 3",
+      "type": "call",
+      "amount": 331,
+      "to_amount": 331,
+      "pot_before": 699,
+      "to_call": 331,
+      "stack_before": 331,
+      "is_allin": true
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Hero": "Qc Qs",
+     "Joueur 3": "Th 6s"
+    }
+   },
+   "population": [
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "v_bet_rate",
+     11.0,
+     42.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "v_bet_rate",
+     11.0,
+     42.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "v_bet_rate",
+     13.0,
+     44.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "v_bet_rate",
+     13.0,
+     44.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "v_river_bet_rate",
+     25.0,
+     65.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "v_river_bet_rate",
+     25.0,
+     65.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "v_river_bet_rate",
+     27.0,
+     68.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "v_river_bet_rate",
+     27.0,
+     68.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "fold_to_bet@45–80",
+     6.0,
+     6.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "fold_to_bet@45–80",
+     6.0,
+     6.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "fold_to_bet@45–80",
+     8.0,
+     8.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "fold_to_bet@45–80",
+     8.0,
+     8.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "call_river_bet@45–80",
+     0.0,
+     6.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "call_river_bet@45–80",
+     0.0,
+     6.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "call_river_bet@45–80",
+     0.0,
+     8.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "call_river_bet@45–80",
+     0.0,
+     8.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "fold_to_bet@80–120",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "fold_to_bet@80–120",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "fold_to_bet@80–120",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "fold_to_bet@80–120",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "call_river_bet@80–120",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "call_river_bet@80–120",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "call_river_bet@80–120",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "call_river_bet@80–120",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "unknown",
+     "v_bet_rate",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "unknown",
+     "v_bet_rate",
+     2.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "unknown",
+     "v_river_bet_rate",
+     2.0,
+     3.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "unknown",
+     "v_river_bet_rate",
+     2.0,
+     3.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "unknown",
+     "fold_to_bet@45–80",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "unknown",
+     "fold_to_bet@45–80",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "unknown",
+     "call_river_bet@45–80",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "unknown",
+     "call_river_bet@45–80",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "fold_to_shove_post",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "fold_to_bet@<45",
+     2.0,
+     3.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "fold_to_bet@<45",
+     2.0,
+     3.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "fold_to_bet@<45",
+     3.0,
+     5.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "fold_to_bet@<45",
+     3.0,
+     5.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "call_river_bet@<45",
+     1.0,
+     3.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "call_river_bet@<45",
+     1.0,
+     3.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "call_river_bet@<45",
+     2.0,
+     5.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "call_river_bet@<45",
+     2.0,
+     5.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "reg",
+     "fold_to_bet@45–80",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "reg",
+     "fold_to_bet@45–80",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "reg",
+     "call_river_bet@45–80",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "reg",
+     "call_river_bet@45–80",
+     0.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "unknown",
+     "fold_to_bet@<45",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "unknown",
+     "fold_to_bet@<45",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "unknown",
+     "call_river_bet@<45",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "unknown",
+     "call_river_bet@<45",
+     1.0,
+     2.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "rec",
+     "v_donk_rate",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "rec",
+     "v_donk_rate",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "18–25",
+     "all",
+     "v_donk_rate",
+     1.0,
+     1.0
+    ],
+    [
+     "river|2|BTN|nothing|18–25|-",
+     "all",
+     "all",
+     "v_donk_rate",
+     1.0,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "cal-060",
+   "kind": "real",
+   "family": "étalonnage : mains de référence des bilans",
+   "evidence": "modele",
+   "acceptable": [
+    "call"
+   ],
+   "confidence": 4,
+   "source": "étalonnage (98s 20/10 15h25) : top paire 8 sur 8-5-2 face à un tapis HU à 24 BB (SPR ≈ 4, flop sec) : payer jugé correct dans les bilans",
+   "stake": 2.0,
+   "villain_type": "rec",
+   "action_ord": 6,
+   "hand": {
+    "id": "golden-74394002",
+    "tournament_id": 0,
+    "tournament_name": "Expresso",
+    "idx": 10,
+    "played_at": "2026-10-20T13:25:23+00:00",
+    "level": 2,
+    "sb": 15,
+    "bb": 30,
+    "ante": 0,
+    "button_seat": 3,
+    "hero": "Hero",
+    "hero_cards": "8s 9s",
+    "board": [
+     "8h",
+     "5c",
+     "2d",
+     "Jc",
+     "5d"
+    ],
+    "total_pot": 1440,
+    "went_to_showdown": true,
+    "buyin": 1.86,
+    "fee": 0.14,
+    "players": [
+     {
+      "name": "Hero",
+      "seat": 2,
+      "stack_start": 780,
+      "position": "BB",
+      "cards": "8s 9s",
+      "committed": 720,
+      "collected": 1440,
+      "folded_street": null,
+      "is_allin": false,
+      "is_hero": true
+     },
+     {
+      "name": "Joueur 2",
+      "seat": 3,
+      "stack_start": 720,
+      "position": "SB",
+      "cards": "4h 3s",
+      "committed": 720,
+      "collected": 0,
+      "folded_street": null,
+      "is_allin": true,
+      "is_hero": false
+     }
+    ],
+    "actions": [
+     {
+      "street": "preflop",
+      "ord": 0,
+      "player": "Joueur 2",
+      "type": "post_sb",
+      "amount": 15,
+      "to_amount": 15,
+      "pot_before": 0,
+      "to_call": 0,
+      "stack_before": 720,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 1,
+      "player": "Hero",
+      "type": "post_bb",
+      "amount": 30,
+      "to_amount": 30,
+      "pot_before": 15,
+      "to_call": 15,
+      "stack_before": 780,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 2,
+      "player": "Joueur 2",
+      "type": "raise",
+      "amount": 75,
+      "to_amount": 90,
+      "pot_before": 45,
+      "to_call": 15,
+      "stack_before": 705,
+      "is_allin": false
+     },
+     {
+      "street": "preflop",
+      "ord": 3,
+      "player": "Hero",
+      "type": "call",
+      "amount": 60,
+      "to_amount": 90,
+      "pot_before": 120,
+      "to_call": 60,
+      "stack_before": 750,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 4,
+      "player": "Hero",
+      "type": "bet",
+      "amount": 63,
+      "to_amount": 63,
+      "pot_before": 180,
+      "to_call": 0,
+      "stack_before": 690,
+      "is_allin": false
+     },
+     {
+      "street": "flop",
+      "ord": 5,
+      "player": "Joueur 2",
+      "type": "raise",
+      "amount": 630,
+      "to_amount": 630,
+      "pot_before": 243,
+      "to_call": 63,
+      "stack_before": 630,
+      "is_allin": true
+     },
+     {
+      "street": "flop",
+      "ord": 6,
+      "player": "Hero",
+      "type": "call",
+      "amount": 567,
+      "to_amount": 630,
+      "pot_before": 873,
+      "to_call": 567,
+      "stack_before": 627,
+      "is_allin": false
+     }
+    ],
+    "collected": [],
+    "shown": {
+     "Hero": "8s 9s",
+     "Joueur 2": "4h 3s"
+    }
+   },
+   "population": [
+    [
+     "flop|2|BB|shove|18–25|all-in",
+     "18–25",
+     "rec",
+     "v_fold_vs_raise",
+     5.0,
+     7.0
+    ],
+    [
+     "flop|2|BB|shove|18–25|all-in",
+     "all",
+     "rec",
+     "v_fold_vs_raise",
+     5.0,
+     7.0
+    ],
+    [
+     "flop|2|BB|shove|18–25|all-in",
+     "18–25",
+     "all",
+     "v_fold_vs_raise",
+     5.0,
+     8.0
+    ],
+    [
+     "flop|2|BB|shove|18–25|all-in",
+     "all",
+     "all",
+     "v_fold_vs_raise",
+     5.0,
+     8.0
+    ],
+    [
+     "flop|2|BB|shove|18–25|all-in",
+     "18–25",
+     "unknown",
+     "v_fold_vs_raise",
+     0.0,
+     1.0
+    ],
+    [
+     "flop|2|BB|shove|18–25|all-in",
+     "all",
+     "unknown",
+     "v_fold_vs_raise",
+     0.0,
+     1.0
+    ]
+   ]
+  }
+ ]
+}

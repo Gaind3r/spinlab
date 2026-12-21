@@ -1,0 +1,2017 @@
+{
+ "n_judged": 0,
+ "n_incomplete": 0,
+ "calibration": {
+  "exploit": {
+   "ok": 60,
+   "n": 60,
+   "rate": 1.0
+  },
+  "maths": {
+   "ok": 60,
+   "n": 60,
+   "rate": 1.0
+  },
+  "solveur": {
+   "ok": 60,
+   "n": 60,
+   "rate": 1.0
+  }
+ },
+ "calibration_errors": [],
+ "rows": [
+  {
+   "id": "cal-001",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-002",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-003",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-004",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-005",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-006",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-007",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "limp",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-008",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-009",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "limp",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-010",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-011",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "limp",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-012",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-013",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-014",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-015",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter HU",
+   "calib_kind": "hu_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-016",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-017",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-018",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-019",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-020",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-021",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-022",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-023",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-024",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-025",
+   "status": "calibration",
+   "family": "étalonnage : call face à tapis HU",
+   "calib_kind": "hu_call",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-026",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-027",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-028",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-029",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-030",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "minraise",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-031",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-032",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "minraise",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "allin",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-033",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-034",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "minraise",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "shove",
+    "maths": "shove",
+    "solveur": "shove"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "raise",
+     "amount_bb": 2
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "raise",
+     "amount_bb": 2
+    }
+   }
+  },
+  {
+   "id": "cal-035",
+   "status": "calibration",
+   "family": "étalonnage : tapis/jeter bouton à 3",
+   "calib_kind": "btn_push",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-036",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-037",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-038",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-039",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-040",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-041",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-042",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-043",
+   "status": "calibration",
+   "family": "étalonnage : calls à 3",
+   "calib_kind": "call3",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-044",
+   "status": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-045",
+   "status": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-046",
+   "status": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-047",
+   "status": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-048",
+   "status": "calibration",
+   "family": "étalonnage : sur-call à trois",
+   "calib_kind": "overcall",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-049",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-050",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "call",
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-051",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-052",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "call",
+    "fold",
+    "shove"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "shove",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "allin",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-053",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-054",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "check"
+   ],
+   "mapped": {
+    "exploit": "check",
+    "maths": "check",
+    "solveur": "check"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "check",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "check",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "check",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-055",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "bet",
+    "bet_small",
+    "check"
+   ],
+   "mapped": {
+    "exploit": "check",
+    "maths": "check",
+    "solveur": "bet"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "check",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "check",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "bet",
+     "amount_bb": 1
+    }
+   }
+  },
+  {
+   "id": "cal-056",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-057",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "call",
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-058",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "fold"
+   ],
+   "mapped": {
+    "exploit": "fold",
+    "maths": "fold",
+    "solveur": "fold"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "fold",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "fold",
+     "amount_bb": null
+    }
+   }
+  },
+  {
+   "id": "cal-059",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "bet",
+    "check"
+   ],
+   "mapped": {
+    "exploit": "bet",
+    "maths": "bet",
+    "solveur": "bet"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "bet",
+     "amount_bb": 8
+    },
+    "maths": {
+     "action": "bet",
+     "amount_bb": 7.7
+    },
+    "solveur": {
+     "action": "bet",
+     "amount_bb": 10
+    }
+   }
+  },
+  {
+   "id": "cal-060",
+   "status": "calibration",
+   "family": "étalonnage : mains de référence des bilans",
+   "calib_kind": "ref",
+   "accepted": [
+    "call"
+   ],
+   "mapped": {
+    "exploit": "call",
+    "maths": "call",
+    "solveur": "call"
+   },
+   "per_judge_ok": {
+    "exploit": true,
+    "maths": true,
+    "solveur": true
+   },
+   "raw": {
+    "exploit": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "maths": {
+     "action": "call",
+     "amount_bb": null
+    },
+    "solveur": {
+     "action": "call",
+     "amount_bb": null
+    }
+   }
+  }
+ ]
+}
