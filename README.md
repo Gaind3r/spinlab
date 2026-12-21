@@ -1,6 +1,6 @@
 # SpinLab
 
-[![CI](https://github.com/Gaind3r/spinlab/actions/workflows/ci.yml/badge.svg)](https://github.com/Gaind3r/spinlab/actions/workflows/ci.yml)
+[![CI](https://github.com/tim-queriaux/spinlab/actions/workflows/ci.yml/badge.svg)](https://github.com/tim-queriaux/spinlab/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![React 18 · Vite · TypeScript](https://img.shields.io/badge/web-React%2018%20%C2%B7%20Vite%20%C2%B7%20TS-61dafb)
 ![No runtime AI](https://img.shields.io/badge/runtime%20AI-none-success)
