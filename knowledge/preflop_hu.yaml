@@ -8,7 +8,7 @@
 version: 1
 date: 2026-10-23
 label: "[SOLVEUR + NASH] fréquences cibles préflop tête-à-tête (cahier des charges §3.3)"
-source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.3, §3.5 (R4, R5), §6.3"
+source: "docs/CAHIER_DES_CHARGES.md §3.3, §3.5 (R4, R5), §6.3"
 stack_convention: "tapis effectif = plus petit tapis avant de poster, en BB, sans ante"
 depth_bands:                      # bandes d'affichage et de statistiques (CLAUDE.md, §2)
   - {name: "<=7", stack_min: 0, stack_max: 8}

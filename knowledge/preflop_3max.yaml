@@ -8,7 +8,7 @@
 version: 2
 date: 2026-10-26
 label: "[SOLVEUR + NASH] fréquences cibles préflop à 3 joueurs (cahier des charges §3.2)"
-source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.2, §3.3, §3.5"
+source: "docs/CAHIER_DES_CHARGES.md §3.2, §3.3, §3.5"
 stack_convention: "tapis effectif = plus petit tapis avant de poster, en BB, sans ante"
 fixed_rules:
   - "le bouton ouvre toujours à 2 BB et ne limpe jamais"

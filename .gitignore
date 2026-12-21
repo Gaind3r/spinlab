@@ -25,3 +25,7 @@ npm-debug.log*
 .idea/
 .vscode/
 *.log
+
+# Historiques réels (archive) : jamais versionnés
+history.zip
+*.zip

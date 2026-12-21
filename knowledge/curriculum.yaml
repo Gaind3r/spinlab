@@ -4,7 +4,7 @@
 version: 1
 date: 2026-10-23
 label: "[COACH] cursus de l'entraîneur (cahier des charges §3.9, §7.4)"
-source: "SPINLAB_CAHIER_DES_CHARGES_v2.md §3.9 (cursus), §7.4 (entraîneur), §3.7 (solveurs : drills espacés, entrelacés, notés en EV perdue)"
+source: "docs/CAHIER_DES_CHARGES.md §3.9 (cursus), §7.4 (entraîneur), §3.7 (solveurs : drills espacés, entrelacés, notés en EV perdue)"
 unlock:
   min_accuracy: 0.90          # ≥ 90 % de bonnes réponses
   max_ev_lost_bb: 0.20        # ET EV perdue moyenne < 0,2 BB par question

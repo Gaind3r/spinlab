@@ -16,7 +16,7 @@ Par défaut, tu doutes. Un chiffre dont tu ne peux pas retrouver l'origine est f
 
 ## 1. Le projet en deux minutes
 
-- Dépôt : branche `claude/sweet-goldberg-k43xrz`. Lis d'abord `CLAUDE.md`, puis `SPINLAB_CAHIER_DES_CHARGES_v2.md`
+- Dépôt : branche `claude/sweet-goldberg-k43xrz`. Lis d'abord `CLAUDE.md`, puis `docs/CAHIER_DES_CHARGES.md`
   (la spec, qui fait foi ; sections 2, 3.2–3.5, 6.3–6.6, 7.4, 8), puis `NOTES.md` (journal de l'auteur, dont les
   sections « Audit des recommandations », « Correctif moteur : tapis sur limp », « Correctif moteur : sur-call »).
 - Contraintes dures : **zéro IA à l'exécution** (le moteur est du calcul + des gabarits ; tu ne dois pas y ajouter de
