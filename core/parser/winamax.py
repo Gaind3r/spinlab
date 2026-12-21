@@ -22,7 +22,7 @@ import yaml
 from core import CONFIG_DIR
 from core.models import Action, Hand, HandPlayer, Tournament, TournamentSummary
 
-HERO_DEFAULT = "Hero"
+HERO_DEFAULT = "Hero"      # nom du héros des fixtures anonymisées ; à l'import réel, le héros est détecté (« Dealt to »)
 
 
 class ParseError(ValueError):
@@ -40,6 +40,15 @@ _HEADER_RE = re.compile(
 _TABLE_RE = re.compile(r"^Table: '(?P<table>.+?)' (?P<max>\d+)-max .*Seat #(?P<btn>\d+) is the button")
 _SEAT_RE = re.compile(r"^Seat (?P<seat>\d+): (?P<name>.+?) \((?P<stack>[\d.,kKmM]+)\)\s*$")
 _DEALT_RE = re.compile(r"^Dealt to (?P<name>.+?) \[(?P<cards>[^\]]+)\]")
+
+
+def detect_hero(text: str) -> Optional[str]:
+    """Pseudo du héros d'un historique Winamax : le seul joueur dont les cartes sont distribuées (« Dealt to <pseudo> »)."""
+    for line in text.splitlines():
+        m = _DEALT_RE.match(line.strip())
+        if m:
+            return m.group("name")
+    return None
 _STREET_RE = re.compile(r"^\*\*\* (?P<street>ANTE/BLINDS|PRE-FLOP|FLOP|TURN|RIVER|SHOW DOWN|SUMMARY) \*\*\*(?P<rest>.*)$")
 _COLLECTED_RE = re.compile(r"^(?P<name>.+?) collected (?P<amt>[\d.,kKmM]+) from (?P<pot>pot|main pot|side pot \d+)")
 _SHOWS_RE = re.compile(r"^(?P<name>.+?) shows \[(?P<cards>[^\]]+)\]")
@@ -353,7 +362,9 @@ def _assign_positions(hand: Hand, sb_poster: Optional[str], bb_poster: Optional[
                 pass
 
 
-def parse_history_text(text: str, hero: str = HERO_DEFAULT, source: str = "") -> Tournament:
+def parse_history_text(text: str, hero: Optional[str] = None, source: str = "") -> Tournament:
+    if not hero or hero == "auto":
+        hero = detect_hero(text) or HERO_DEFAULT
     blocks = _split_hands(text)
     if not blocks:
         raise ParseError(f"aucune main dans {source or 'le texte'}")
@@ -374,7 +385,7 @@ def parse_history_text(text: str, hero: str = HERO_DEFAULT, source: str = "") ->
     return t
 
 
-def parse_history_file(path: Path, hero: str = HERO_DEFAULT) -> Tournament:
+def parse_history_file(path: Path, hero: Optional[str] = None) -> Tournament:
     return parse_history_text(read_text(path), hero=hero, source=path.name)
 
 
@@ -442,10 +453,12 @@ def is_history_name(name: str) -> bool:
 def load_exclusions(path: Optional[Path] = None) -> dict:
     p = path or (CONFIG_DIR / "exclusions.yaml")
     if not p.exists():
-        return {"overrides": {}, "hero": HERO_DEFAULT}
+        return {"overrides": {}, "hero": None}
     data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
     data.setdefault("overrides", {})
-    data.setdefault("hero", HERO_DEFAULT)
+    data.setdefault("hero", None)
+    if data["hero"] in ("auto", ""):
+        data["hero"] = None
     return data
 
 
@@ -524,7 +537,7 @@ def load_source(source: Path, hero: Optional[str] = None, exclusions: Optional[d
     """Charge un zip ou un dossier : apparie historiques et résumés, applique les conventions."""
     source = Path(source)
     exclusions = exclusions if exclusions is not None else load_exclusions()
-    hero = hero or exclusions.get("hero", HERO_DEFAULT)
+    hero = hero or exclusions.get("hero") or None          # None : détecté dans chaque fichier (« Dealt to <pseudo> »)
     errors = errors if errors is not None else []
     if source.is_dir():
         files = list(_iter_files_dir(source))

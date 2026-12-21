@@ -8,9 +8,9 @@ La v2 intègre deux recherches documentaires (« Apprentissage des pros Expresso
 
 ## 0. Pour l'agent : lis ça d'abord
 
-**Qui est l'utilisateur.** le joueur, étudiant ingénieur (data/IA), Mac M3 Max, joue les Expresso sur Winamax sous le pseudo `Hero`, aux caves de 1 € et 2 €, sur 2 tables, 1 à 2 h par jour. Bankroll ≈ 150 €. Au 21/10 : 813 Expresso et 13 385 mains depuis le 20/07/2026, analysés quinze fois par Claude ; ces chiffres servent de **tests de validation** (section 8).
+**Qui est l'utilisateur.** Le joueur, étudiant ingénieur (data/IA), Mac M3 Max, joue les Expresso sur Winamax sous un pseudo (anonymisé ici), aux caves de 1 € et 2 €, sur 2 tables, 1 à 2 h par jour. Bankroll : non publiée. Au 21/10 : 813 Expresso et 13 385 mains depuis le 20/07/2026, analysés quinze fois par Claude ; ces chiffres servent de **tests de validation** (section 8).
 
-**L'enjeu.** le joueur veut monter de limite le plus vite possible : 5 € d'ici fin janvier 2027, puis 10 € sur 4 tables. Il n'a pas de coach et n'en veut pas. Cette plateforme doit faire ce qu'un stable fait pour ses joueurs : lui montrer, chiffres à l'appui, ce qui lui fait perdre et gagner des jetons ; l'entraîner dessus jusqu'à ce que les bonnes décisions soient automatiques ; décider quand il monte ; et **continuer à apprendre toute seule à chaque nouvel import de parties**. Il a 250 € de crédits Claude qui expirent dans 14 jours : tout doit être livré, testé et utilisable dans ce délai.
+**L'enjeu.** Le joueur veut monter de limite le plus vite possible : 5 € d'ici fin janvier 2027, puis 10 € sur 4 tables. Il n'a pas de coach et n'en veut pas. Cette plateforme doit faire ce qu'un stable fait pour ses joueurs : lui montrer, chiffres à l'appui, ce qui lui fait perdre et gagner des jetons ; l'entraîner dessus jusqu'à ce que les bonnes décisions soient automatiques ; décider quand il monte ; et **continuer à apprendre toute seule à chaque nouvel import de parties**. Il a 250 € de crédits Claude qui expirent dans 14 jours : tout doit être livré, testé et utilisable dans ce délai.
 
 **Les cinq contraintes dures.**
 1. **Zéro IA à l'exécution.** Pas d'appel à un modèle de langage dans l'application. Les explications sont des gabarits remplis avec des chiffres calculés. Tout tourne hors ligne, sur Mac, après la fin des crédits.
@@ -19,7 +19,7 @@ La v2 intègre deux recherches documentaires (« Apprentissage des pros Expresso
 4. **Validé contre les bilans existants** (section 8). Sans ça, rien n'est « fini ».
 5. **Adaptatif par construction.** Toute statistique, tout prior, tout seuil est recalculé à chaque import, par limite, par bande de tapis effectif et par type d'adversaire. Rien n'est codé en dur qui devrait venir des données (section 6.10).
 
-**Première action.** Demander à le joueur le zip de tous ses historiques Winamax (depuis le 20/07/2026) et l'emplacement du dossier d'export sur son Mac. Lire trois fichiers d'historique et trois fichiers de résumé à la main avant d'écrire le parser (section 5.1).
+**Première action.** Demander au joueur le zip de tous ses historiques Winamax (depuis le 20/07/2026) et l'emplacement du dossier d'export sur son Mac. Lire trois fichiers d'historique et trois fichiers de résumé à la main avant d'écrire le parser (section 5.1).
 
 **Comment travailler.** Un jalon à la fois (section 9), tests d'abord, commit à chaque jalon, pas de refonte globale. Blocage > 2 h : noter dans `NOTES.md`, contourner, continuer.
 
@@ -437,7 +437,7 @@ Règles : aucune stat ne quitte l'état « peu fiable » tant que n < 30 ; chang
 
 **V12 — Adaptation** : import incrémental = recalcul complet (mêmes chiffres) ; changement de limite → fenêtre remise à zéro ; une dérive injectée (fold-to-bet passé de 0,40 à 0,25 sur 150 occasions) déclenche l'alerte ; les items d'entraînement se régénèrent.
 
-**V13 — Classifieur** : le joueur à 47 BB de la main J8o (4 limps SB sur 4, aucune relance sauf un 3-bet K9o) → rec (limpeur) ; un adversaire qui limpe le bouton à 20 BB → rec fort ; un adversaire sans limp, 2 BB uniformes, open-shoves à 8–12 BB, c-bets ⅓ pot sur 12 mains → reg ; adversaire sans événement → unknown traité en rec sous 10 €.
+**V13 — Classifieur** : Le joueur à 47 BB de la main J8o (4 limps SB sur 4, aucune relance sauf un 3-bet K9o) → rec (limpeur) ; un adversaire qui limpe le bouton à 20 BB → rec fort ; un adversaire sans limp, 2 BB uniformes, open-shoves à 8–12 BB, c-bets ⅓ pot sur 12 mains → reg ; adversaire sans événement → unknown traité en rec sous 10 €.
 
 ---
 
@@ -450,7 +450,7 @@ Règles : aucune stat ne quitte l'état « peu fiable » tant que n < 30 ; chang
 | 4 | **M2 base de connaissances préflop** | Nash HU calculé ; import RangeMyHand ; calls à 3 ; `preflop_3max.yaml`, `preflop_hu.yaml` (tables 3.2–3.3) ; équité | V7 (Nash, RMH) ; tests d'équité |
 | 5–7 | **M3 typage + population + décision + verdicts** | classifieur, population par nœud × profondeur × type avec Wilson et rétrécissement, EV par option sous hypothèse, verdicts, familles, coût vs main réelle, audit de range, `postflop_rules.yaml`, `exploits.yaml` | V8, V9, V13 |
 | 8 | **M4 explications + bilan + replayer** | gabarits avec hypothèse d'adversaire, page bilan, replayer avec pré-décision | bilan 8 reproduit ; gabarit J8o conforme ; aucun champ vide |
-| 9–10 | **M5 entraîneur** | drills préflop/erreurs/population, SM-2, entrelacement, pression, RNG, EV perdue, transfert | le joueur s'entraîne une séance complète |
+| 9–10 | **M5 entraîneur** | drills préflop/erreurs/population, SM-2, entrelacement, pression, RNG, EV perdue, transfert | Le joueur s'entraîne une séance complète |
 | 11 | **M6 adaptation + coach** | pipeline 6.10 complet, alertes de dérive, rapport hebdo, thème, journal, export pack, détecteurs de tilt, R8/R9 | V12 complet ; V11 |
 | 12 | **M7 paliers + séance + Winamax** | échelle, simulateur, coach de séance (scripts mental, chrono, Overdrive/Challenge), panneau « vu par les regs » | V10 ; le joueur fait un bilan seul |
 | 13 | **M8 finition** | tableau de bord, polish, documentation utilisateur, `NOTES.md` à jour | relecture complète par le joueur |

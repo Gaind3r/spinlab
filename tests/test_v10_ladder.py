@@ -235,7 +235,7 @@ def test_step_for_positions():
 
 
 def test_current_step_tim_21_10():
-    r = current_step(168, 2, TIM, tables_played=2, stats_by_tables=BILAN9, today=date(2026, 10, 23))
+    r = current_step(150, 2, TIM, tables_played=2, stats_by_tables=BILAN9, today=date(2026, 10, 23))
     assert r["mode"] == "palier" and r["current"]["id"] == 1 and r["next"]["id"] == 2
     by_id = {k["id"]: k for k in r["criteria"]}
     assert by_id["games"]["value"] == 292 and by_id["games"]["remaining"] == 708 and not by_id["games"]["done"]
@@ -296,7 +296,7 @@ def test_tables_warning_rules():
 
 
 def test_progress_report_shape_and_texts():
-    r = progress_report(168, 2, TIM, tables_played=2, stats_by_tables=BILAN9, today=date(2026, 10, 23))
+    r = progress_report(150, 2, TIM, tables_played=2, stats_by_tables=BILAN9, today=date(2026, 10, 23))
     assert r["config"]["version"] == 1 and r["config"]["date"] == "2026-10-23"
     assert [s["status"] for s in r["ladder"]] == ["courant", "suivant", "à venir", "à venir", "à venir"]
     assert r["variance"]["ci_half_width"] == pytest.approx(49.3, abs=0.1)
@@ -311,6 +311,6 @@ def test_progress_report_shape_and_texts():
     r3 = progress_report(50, 0.5, {}, tables_played=1)
     assert r3["current"] is None and r3["next"]["id"] == 1 and "hors de l'échelle" in r3["texts"][0]
     # CEV brut à défaut de corrigé : signalé
-    r4 = progress_report(168, 2, {2: {"games": 100, "cev": 30}}, tables_played=2)
+    r4 = progress_report(150, 2, {2: {"games": 100, "cev": 30}}, tables_played=2)
     k = [c for c in r4["criteria"] if c["id"] == "cev_corrected"][0]
     assert k["corrected"] is False and "brut" in k["note"]

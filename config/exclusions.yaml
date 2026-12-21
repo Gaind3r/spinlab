@@ -13,4 +13,4 @@ overrides: {}
 #   1191554652: { treat_as: loss }       # coupée mais comptée comme défaite
 #   1197386638: { treat_as: excluded }   # hors totaux, mains analysées
 #   1234567890: { treat_as: ignore }     # ni totaux ni mains
-hero: Hero
+hero: auto   # pseudo du héros : détecté dans chaque historique (« Dealt to <pseudo> ») ; mettre un pseudo pour forcer

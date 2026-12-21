@@ -1,6 +1,6 @@
 """V13 — classifieur d'adversaire (6.9, section 8).
 
-(a) partie de référence du 21/10 18h22 Paris : le joueur à 47 BB de la main J8o (4 limps SB sur 4) → rec, limpeur ;
+(a) partie de référence du 21/10 18h22 Paris : Le joueur à 47 BB de la main J8o (4 limps SB sur 4) → rec, limpeur ;
 (b) open-limp du bouton à 20 BB → rec fort (score ≥ 3) ; (c) zéro limp, 2 BB uniformes, open-shoves 8–12 BB, c-bets ⅓ pot
 sur 12 mains → reg ; (d) sans événement → unknown traité en rec sous 10 € ; (e) fixtures : invariants ; (f) data/raw :
 distribution plausible. Les mains synthétiques sont écrites en format Winamax et lues par `parse_history_text`.

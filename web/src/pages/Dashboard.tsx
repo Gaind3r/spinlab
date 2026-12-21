@@ -195,7 +195,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
       <form className="filters bare" onSubmit={submit}>
         <label className="field" style={{ flex: 1, minWidth: 220 }}>
           Chemin sur ce Mac
-          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="~/Documents/Winamax Poker/accounts/Hero/history" spellCheck={false} style={{ width: '100%' }} />
+          <input type="text" value={source} onChange={(e) => setSource(e.target.value)} placeholder="~/Documents/Winamax Poker/accounts/<pseudo>/history" spellCheck={false} style={{ width: '100%' }} />
         </label>
         <button type="submit" className="btn btn-primary" disabled={busy || !source.trim()}>
           {busy ? 'Import en cours…' : 'Importer'}

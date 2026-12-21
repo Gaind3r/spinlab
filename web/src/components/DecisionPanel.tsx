@@ -43,7 +43,7 @@ export function DecisionPanel({ spot, label, index, mode, answer, onAnswer, onSk
         {spot && mode === 'ask' && <span className="badge badge-accent">à toi de jouer</span>}
       </div>
 
-      {!spot && <p className="muted small">{note ?? "Aucune décision du héros à cette étape : avance jusqu'à une action de Hero pour voir son verdict."}</p>}
+      {!spot && <p className="muted small">{note ?? "Aucune décision du héros à cette étape : avance jusqu'à une action du héros pour voir son verdict."}</p>}
 
       {spot && <Situation spot={spot} />}
 

@@ -130,7 +130,7 @@ sont prises « au plus raisonnable » et consignées ici.
 - `core/parser/spots.py` + `handclass.py` (sous-agent) : une ligne par décision volontaire du héros (23 834 spots sur
   868 parties), classe de main relative au tableau, texture, tapis effectif avant de poster, bandes, SPR de début de
   rue, nœud de population `street|players|position|facing|bande|taille`. Détails : `core/parser/NOTES_SPOTS.md`.
-- `core/typing/` (sous-agent) : classifieur événementiel piloté par `knowledge/markers.yaml` ; **V13** : le joueur à
+- `core/typing/` (sous-agent) : classifieur événementiel piloté par `knowledge/markers.yaml` ; **V13** : Le joueur à
   47 BB de la main J8o → rec (limpeur : 4 limps SB sur 4) ; open-limp bouton 20 BB → rec fort ; profil reg 12 mains →
   reg ; sans événement → unknown traité en rec sous 10 €. Sur la base : 74,7 % rec / 2,2 % reg / 23,1 % unknown (1 736
   adversaires). Détails : `core/typing/NOTES_TYPING.md`.

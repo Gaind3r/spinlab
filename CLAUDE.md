@@ -2,7 +2,7 @@
 
 ## Ce que c'est
 Plateforme personnelle, **hors ligne**, d'analyse et d'entraînement pour l'Expresso Winamax (Spin & Go 3 joueurs, 500 jetons,
-25 BB) du joueur (pseudo `Hero`, caves 1 € et 2 €, objectif 5 € fin janvier 2027 puis 10 €). Elle fait ce qu'un stable fait :
+25 BB) du joueur (pseudo anonymisé, caves 1 € et 2 €, objectif 5 € fin janvier 2027 puis 10 €). Elle fait ce qu'un stable fait :
 montrer chiffres à l'appui ce qui fait perdre/gagner des jetons, entraîner dessus, décider quand monter, et **réapprendre à
 chaque import**.
 

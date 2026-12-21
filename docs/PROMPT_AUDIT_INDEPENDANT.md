@@ -37,7 +37,7 @@ Par défaut, tu doutes. Un chiffre dont tu ne peux pas retrouver l'origine est f
   `api/routes_trainer.py` (séances : par défaut `solid=1`, seules les décisions au niveau de preuve calculé / mesuré /
   tendance / règle sont servies ; les « modélisées » sont exclues).
 - Données : `data/` n'est **pas versionné**. Les historiques réels sont dans `data/raw/history/` (zip fourni par le joueur) ;
-  la base est `data/spinlab.db`. Si `data/raw/history` est absent dans ton environnement, demande à le joueur de joindre
+  la base est `data/spinlab.db`. Si `data/raw/history` est absent dans ton environnement, demande au joueur de joindre
   `history.zip` (dézippe-le dans `data/raw/history/`) ; en attendant, les 3 fixtures anonymisées de `tests/fixtures/`
   permettent de faire tourner le pipeline, pas d'auditer les distributions réelles.
 - Commandes : `make install` (venv `.venv`), `make test` (tests rapides), `make test-full` (+ données réelles, lents),
@@ -119,7 +119,7 @@ nombre d'items d'entraînement actifs concernés).
   perdue affichée est cohérente avec la table d'EV, et que le niveau de preuve affiché n'est pas trop flatteur.
 - **Seuil par famille.** Le 95 % global ne suffit pas : toute famille servie par défaut sous 90 % d'accord + acceptable
   (n ≥ 30) passe au niveau « modélisé » (donc hors séance par défaut) tant qu'elle n'est pas corrigée, et le rapport
-  le dit à le joueur en clair.
+  le dit au joueur en clair.
 - Boucle : corrige, ré-évalue la base, retire un nouvel échantillon, remesure. Arrête quand deux tours de suite ne
   trouvent plus de cause racine nouvelle, ou quand le taux est ≥ 95 % avec un intervalle qui ne descend pas sous 92 %
   et aucune famille servie sous 90 %.
@@ -188,7 +188,7 @@ nombre d'items d'entraînement actifs concernés).
   avant la fin.
 - Un commit par correction, message en français, terminé par les deux lignes d'attribution en vigueur dans la session.
 - Si tu es bloqué plus de deux heures sur un point, note-le dans `NOTES.md` et contourne.
-- Tu rends compte à le joueur en français simple, chiffres à l'appui, sans jargon non expliqué. Il n'est pas développeur :
+- Tu rends compte au joueur en français simple, chiffres à l'appui, sans jargon non expliqué. Il n'est pas développeur :
   ne lui pose aucune question technique ; quand une décision est à prendre, prends la plus raisonnable et note-la.
 - Utilise l'orchestration multi-agents (ultracode) pour les fan-out : juges en aveugle, vérifications contradictoires,
   relecture des formules par plusieurs lentilles, balayage des familles. Ne te fie à aucune conclusion d'un seul agent

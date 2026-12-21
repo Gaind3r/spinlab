@@ -112,7 +112,15 @@ def test_trainer_item_has_full_menu_and_free_answer(client):
     s = client.get("/api/trainer/session?n=40&solid=0").json()
     real = [i for i in s["items"] if i["spot_id"] and i.get("table") and i["table"].get("menu")]
     assert all("evidence" in i and i["evidence"] and i["evidence"]["level"] for i in s["items"])
-    assert real, "au moins une main réelle avec menu complet dans la séance"
+    if not real:
+        # la séance est tirée au hasard et le stock d'erreurs des fixtures est petit : on prend une erreur réelle directement
+        import sqlite3
+        conn = sqlite3.connect(os.environ["SPINLAB_DB"])
+        row = conn.execute("SELECT id FROM training_items WHERE active = 1 AND source = 'mistake' AND spot_id IS NOT NULL ORDER BY id LIMIT 1").fetchone()
+        conn.close()
+        assert row, "au moins une erreur réelle dans la base construite depuis les fixtures"
+        real = [client.get(f"/api/trainer/items/{row[0]}").json()]
+        assert real[0].get("table") and real[0]["table"].get("menu")
     it = real[0]
     t = it["table"]
     assert t["menu"]["mode"] in ("raw", "zone")

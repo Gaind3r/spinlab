@@ -253,7 +253,7 @@ def step_ladder(conn: sqlite3.Connection, rep: ImportReport) -> dict:
         from core.ladder.overdrive import plan
     except ImportError as exc:
         return {"skipped": repr(exc)}
-    bankroll = float(get_setting(conn, "bankroll_eur", "150") or 150)
+    bankroll = float(get_setting(conn, "bankroll_eur", "150") or 150)   # 150 € = départ du simulateur (config/ladder.yaml)
     last = conn.execute("SELECT stake FROM tournaments WHERE ignored = 0 ORDER BY started_at DESC LIMIT 1").fetchone()
     stake = float(last[0]) if last else 2.0
     stats = _stats_by_stake(conn)
